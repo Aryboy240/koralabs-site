@@ -84,6 +84,10 @@ See [`deploy/DEPLOY.md`](deploy/DEPLOY.md): build, `docker compose up -d` in `de
 
 The two WebGL effects (Galaxy and Meta Balls) are from React Bits, licensed MIT + Commons Clause. That allows using them in a site like this, but not redistributing the components themselves, so they're not in this repo. `npm run fetch:bits` downloads them into `app/src/components/bits/` with their licence header.
 
+## Icons
+
+Service logos on the Homelab page are from [Simple Icons](https://simpleicons.org) (CC0). Prowlarr, Lidarr, FlareSolverr, beets, slskd and the globe are simple line icons drawn for this site.
+
 ## Licence
 
 No open-source licence yet, so all rights are reserved. You’re welcome to read it and learn from it.

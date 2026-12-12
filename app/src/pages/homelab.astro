@@ -8,7 +8,10 @@ import lab from '../data/homelab.json';
 
 type GroupId = keyof typeof lab.groups;
 const groups = lab.groups;
-const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], size: n.big ? 80 : 60, i }));
+// service logos in public/lab-icons/ (Simple Icons, CC0, plus a few drawn to match); koralabs.uk uses the KL logo
+const ICONS = new Set(['web', 'cloudflare', 'nginx', 'pihole', 'immich', 'n8n', 'ollama', 'flaresolverr', 'prowlarr', 'sonarr', 'radarr', 'plex', 'lidarr', 'beets', 'slskd']);
+const iconOf = (id: string) => (id === 'spotify-to-plex' ? 'spotify' : ICONS.has(id) ? id : null);
+const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], size: n.big ? 80 : 60, i, icon: iconOf(n.id) }));
 const byGroup = (Object.keys(groups) as GroupId[]).map((id) => ({ id, ...groups[id], nodes: nodes.filter((n) => n.group === id) }));
 // a node pops in at 0.5s + 0.05s per index (see .node-in below); each link starts drawing once its later end is in
 const popAt = (id: string) => 0.5 + nodes.find((n) => n.id === id)!.i * 0.05;
@@ -68,7 +71,13 @@ const blobs = [
                     style={`width:${n.size}px;height:${n.size}px;background:radial-gradient(circle at 35% 30%, ${n.g.hi}, ${n.g.fill} 70%);box-shadow:0 0 26px ${n.g.color}, inset 0 1px 0 rgba(252,252,252,.5)`}
                   >
                     <span class="ring" aria-hidden="true" />
-                    <span class="abbr">{n.abbr}</span>
+                    {n.id === 'site' ? (
+                      <img class="glyph-img" src="/brand/kl-logo-240.webp" alt="" width="240" height="178" />
+                    ) : n.icon ? (
+                      <span class="glyph" style={`--icon:url(/lab-icons/${n.icon}.svg)`} />
+                    ) : (
+                      <span class="abbr">{n.abbr}</span>
+                    )}
                   </span>
                   <span class="name">{n.name}</span>
                 </span>
@@ -130,7 +139,13 @@ const blobs = [
                         aria-hidden="true"
                         style={`background:radial-gradient(circle at 35% 30%, ${g.hi}, ${g.fill} 70%);box-shadow:0 0 14px ${g.color}`}
                       >
-                        {n.abbr}
+                        {n.id === 'site' ? (
+                          <img class="glyph-img" src="/brand/kl-logo-240.webp" alt="" width="240" height="178" />
+                        ) : n.icon ? (
+                          <span class="glyph" style={`--icon:url(/lab-icons/${n.icon}.svg)`} />
+                        ) : (
+                          n.abbr
+                        )}
                       </span>
                       <span class="list-name">{n.name}</span>
                       <span class="list-status" data-list-status />
@@ -306,6 +321,20 @@ const blobs = [
     font-size: 13px;
     font-weight: 500;
     color: #03030a;
+  }
+  /* the logo is used as a mask, so every icon takes the same dark ink as the old labels */
+  .glyph {
+    display: block;
+    width: 44%;
+    height: 44%;
+    background: #03030a;
+    -webkit-mask: var(--icon) center / contain no-repeat;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  .glyph-img {
+    width: 62%;
+    height: auto;
+    filter: drop-shadow(0 0 6px rgba(48, 216, 240, 0.7));
   }
   .name {
     font-size: 14px;
