@@ -4,7 +4,7 @@
 // the real text stays in aria-label / the readable ghost.
 interface Props {
   lineA: string;
-  /** second line, gradient */
+  /** second line, gradient. Wrap words in ~~ to strike them out (drawn the moment the typing passes them). */
   lineB?: string;
   sub?: string;
   /** ms before the first line starts */
@@ -17,9 +17,21 @@ interface Props {
 const { lineA, lineB, sub, delay = 500, durA, durB, tint = 'cyan' } = Astro.props;
 const grad = tint === 'cyan' ? 'liquid-text' : `liquid-text liquid-${tint}`;
 const aOnly = !lineB;
+// "~~" toggles struck-out text: odd segments are struck. The typed copy gets the plain text.
+const segs = (lineB ?? '').split('~~').map((text, i) => ({ text, struck: i % 2 === 1 }));
+const plainB = segs.map((s) => s.text).join('');
+const spoken = segs.map((s) => (s.struck ? `${s.text.trim()} (crossed out) ` : s.text)).join('').replace(/\s+/g, ' ').trim();
+// when the typing reaches the end of each struck part (same timing as the scramble in effects.ts: 9ms per char by default)
+const msA = durA ?? lineA.length * 9;
+const msB = durB ?? plainB.length * 9;
+let seen = 0;
+const strikeAt = segs.map((s) => {
+  seen += s.text.length;
+  return delay + msA + Math.round((msB * seen) / Math.max(1, plainB.length));
+});
 ---
 
-<h1 class="hero-h1" aria-label={lineB ? `${lineA} ${lineB}` : lineA}>
+<h1 class="hero-h1" aria-label={lineB ? `${lineA} ${spoken}` : lineA}>
   <span class="line" aria-hidden="true">
     <span class:list={['ghost', { [grad]: aOnly }]}>{lineA}</span>
     <span class:list={['scr', { [grad]: aOnly }]} data-scramble="1" data-text={lineA} data-delay={delay} data-dur={durA}>{lineA}</span>
@@ -27,9 +39,11 @@ const aOnly = !lineB;
   {
     lineB && (
       <span class="line" aria-hidden="true">
-        <span class={`ghost ${grad}`}>{lineB}</span>
-        <span class={`scr ${grad}`} data-scramble="2" data-text={lineB} data-dur={durB}>
-          {lineB}
+        <span class={`ghost ${grad}`}>
+          {segs.map((s, i) => (s.struck ? <s class="strike" style={`--strike-at:${strikeAt[i]}ms`}>{s.text}</s> : s.text))}
+        </span>
+        <span class={`scr ${grad}`} data-scramble="2" data-text={plainB} data-dur={durB}>
+          {plainB}
         </span>
       </span>
     )
@@ -67,6 +81,31 @@ const aOnly = !lineB;
   }
   .ghost {
     visibility: hidden;
+  }
+  /* The strike is drawn on the invisible layout copy, so it sits exactly on the typed words (and wraps with them).
+     Only its background shows: the text itself stays transparent. */
+  .strike {
+    visibility: visible;
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(90deg, #ff6b81, #ff9fb0) 0 58% / 0% 0.09em no-repeat;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: strike-through 0.35s cubic-bezier(0.6, 0, 0.3, 1) var(--strike-at, 0ms) forwards;
+  }
+  @keyframes strike-through {
+    to {
+      background-size: 100% 0.09em;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strike {
+      animation: none;
+      background-size: 100% 0.09em;
+    }
   }
   /* the subtitle's ghost stays in the accessibility tree; the typed copy is aria-hidden */
   .ghost-read {
