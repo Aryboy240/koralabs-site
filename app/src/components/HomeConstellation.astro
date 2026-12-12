@@ -1,6 +1,7 @@
 ---
 // Home's solar system: KL logo core with the six page planets orbiting it (the site's nav).
 import { planets, orbitOrder } from '../data/planets';
+import PlanetIcon from './PlanetIcon.astro';
 
 const moons = orbitOrder.map((id, i) => {
   const p = planets[id];
@@ -42,7 +43,7 @@ const moons = orbitOrder.map((id, i) => {
                   class="orb-core body"
                   style={`width:${o.size}px;height:${o.size}px;background:radial-gradient(circle at 35% 30%, ${o.hi}, ${o.fill} 70%);box-shadow:0 0 24px ${o.glow}, inset 0 1px 0 rgba(252,252,252,.5)`}
                 >
-                  <span aria-hidden="true">{o.abbr}</span>
+                  <PlanetIcon id={o.id} size={Math.round(o.size * 0.4)} />
                 </span>
                 <span class="name"><span class="sr-only">Go to </span>{o.name}</span>
               </span>

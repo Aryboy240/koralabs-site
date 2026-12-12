@@ -3,6 +3,7 @@
 // this page's planet in the centre, KL (home) + sibling planets orbiting it.
 // Phones get a single KL planet that goes straight Home instead.
 import { planets, orbitOrder, type PlanetId } from '../data/planets';
+import PlanetIcon from './PlanetIcon.astro';
 
 interface Props {
   current: Exclude<PlanetId, 'home'>;
@@ -45,7 +46,7 @@ const moons = defs.map((p, i) => {
       data-arrive={current}
       style={`background:radial-gradient(circle at 35% 30%, ${me.hi}, ${me.fill} 70%);box-shadow:0 0 34px ${me.hi}, inset 0 1px 0 rgba(252,252,252,.5)`}
     >
-      {me.abbr}<span>{me.name}</span>
+      <PlanetIcon id={current} size={24} /><span>{me.name}</span>
     </a>
     <div class="spin orbit">
       {
@@ -64,7 +65,7 @@ const moons = defs.map((p, i) => {
                 class={`orb-core body${m.id === 'home' ? ' is-home' : ''}`}
                 style={`background:radial-gradient(circle at 35% 30%, ${m.hi}, ${m.fill} 70%);box-shadow:0 0 18px ${m.glow}, inset 0 1px 0 rgba(252,252,252,.45)`}
               >
-                {m.id === 'home' ? <img src="/brand/kl-logo-240.webp" alt="" width="240" height="178" /> : <span aria-hidden="true">{m.abbr}</span>}
+                {m.id === 'home' ? <img src="/brand/kl-logo-240.webp" alt="" width="240" height="178" /> : <PlanetIcon id={m.id} size={Math.round(m.size * 0.46)} />}
               </span>
               <span class="tip">{m.id === 'home' ? <><span class="sr-only">Back </span>Home<span class="sr-only"> to KoraLabs</span></> : <><span class="sr-only">Go to </span>{m.name}</>}</span>
             </span>
