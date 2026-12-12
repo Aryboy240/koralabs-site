@@ -165,9 +165,8 @@ function fillHall(s: Stats | null) {
   const zoom = document.querySelector<HTMLElement>('[data-hall-zoom]');
   if (!zoom) return;
   zoom.replaceChildren();
-  entries = [...(s?.anime?.top ?? [])]
-    .sort((a, b) => b.rating - a.rating || a.title.localeCompare(b.title))
-    .slice(0, SPOTS.length);
+  // stats.json already has them in rank order (rating, then my pinned picks), so keep that order
+  entries = (s?.anime?.top ?? []).slice(0, SPOTS.length);
   if (!entries.length) {
     zoom.append(h('p', { class: 'empty' }, 'No ratings yet.'));
     return;
