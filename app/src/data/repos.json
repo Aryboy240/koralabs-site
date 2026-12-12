@@ -1,0 +1,8 @@
+{
+  "$comment": "Controls the auto-filled 'More on my GitHub' grid on /projects. pin = shown first (in this order); hide = never shown; descriptions = replace a repo's GitHub description. The five headline projects and forks are always left out. Descriptions mentioning 'CV' are dropped unless overridden here.",
+  "pin": [],
+  "hide": ["Aryboy240", "koralabs", "HomeOptic"],
+  "descriptions": {
+    "koralabs-n8n-workflows": "Personal n8n automation suite featuring a multi-agent AI assistant (JARVIS) for managing emails, calendar and contacts via Telegram, plus an AI-powered job scraper."
+  }
+}

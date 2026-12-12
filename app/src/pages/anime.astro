@@ -1,0 +1,577 @@
+---
+// /anime: now-watching orb with progress ring, month stats, "This month" river, Hall of fame bubbles.
+// All numbers come from /data/stats.json at runtime (src/scripts/anime.ts).
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import HeroTitle from '../components/HeroTitle.astro';
+import NowMetaBalls from '../components/islands/NowMetaBalls';
+
+const blobs = [
+  { w: 860, top: -200, right: '-160px', bg: 'radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)' },
+  { w: 640, top: 420, left: '-220px', bg: 'radial-gradient(circle, #18CCE4, #0E5F70 55%, transparent 75%)', opacity: 0.35, dur: 28, delay: -9 },
+  { w: 760, top: 1300, left: '30%', bg: 'radial-gradient(circle, #5B4BC4, #1A1240 60%, transparent 75%)', opacity: 0.42, dur: 33, delay: -4 },
+];
+const year = new Date().getFullYear();
+const stats = [
+  { key: 'episodes', label: 'episodes this month', color: '#78F0FC', x: 30, y: 70, bob: 6, delay: 0 },
+  { key: 'hours', label: 'hours this month', color: '#9A8CF5', x: 440, y: 40, bob: 7, delay: -2 },
+  { key: 'finished', label: `finished in ${year}`, color: '#9A8CF5', x: 0, y: 470, bob: 6.5, delay: -1 },
+  { key: 'rating', label: 'average rating', color: '#78F0FC', x: 450, y: 480, bob: 7.5, delay: -3 },
+];
+---
+
+<Base
+  title="Anime · KoraLabs"
+  description="My anime log, live from Plex: what I'm watching now, this month's episodes and my all-time hall of fame."
+  planet="anime"
+  blobs={blobs}
+  starColor="#D4CCFF"
+>
+  <div data-anime>
+    <section class="hero">
+      <div class="intro" data-leave="text">
+        <p class="prompt" data-reveal style="--d: .2s">~/aryan/anime $ cat stats.json</p>
+        <HeroTitle
+          lineA="The anime"
+          lineB="log."
+          tint="violet"
+          durA={700}
+          durB={500}
+          delay={600}
+          sub="Everything here streams straight out of my Plex server, refreshed every 15 minutes. Ratings are mine, out of 10, and they are final."
+        />
+        <p class="synced mono" data-reveal data-hero-follow><span data-synced><span class="skeleton"></span></span></p>
+      </div>
+
+      <div class="now-wrap" data-reveal="pop" style="--d: .6s">
+        <div class="now-halo" aria-hidden="true"></div>
+        <div class="meta-slot" aria-hidden="true"><NowMetaBalls client:media="(min-width: 768px)" /></div>
+        <div class="now bob" data-now>
+          <svg class="ring" aria-hidden="true" width="320" height="320" viewBox="0 0 320 320">
+            <circle cx="160" cy="160" r="152" fill="none" stroke="rgba(84,240,252,.12)" stroke-width="6"></circle>
+            <circle
+              class="ring-fill"
+              data-ring
+              cx="160"
+              cy="160"
+              r="152"
+              fill="none"
+              stroke="#78F0FC"
+              stroke-width="6"
+              stroke-linecap="round"
+              stroke-dasharray="955"
+              stroke-dashoffset="955"></circle>
+          </svg>
+          <div class="now-card">
+            <span class="now-label" data-now-label>● now watching</span>
+            <span class="now-title" data-now-title><span class="skeleton" style="min-width:8ch"></span></span>
+            <span class="now-meta" data-now-meta></span>
+          </div>
+        </div>
+        {
+          stats.map((s) => (
+            <div class="stat bob" style={`left:${s.x}px;top:${s.y}px;animation-duration:${s.bob}s;animation-delay:${s.delay}s`}>
+              <span class="stat-v" data-stat={s.key} style={`color:${s.color};text-shadow:0 0 24px ${s.color}`}>
+                —
+              </span>
+              <span class="stat-l">{s.label}</span>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="month">
+      <div class="wrap">
+        <h2 data-reveal>This month</h2>
+        <p class="lede" data-reveal style="--d: .15s">Newest on the left, drifting into the past. Hover to hold the current.</p>
+      </div>
+      <div class="river-wrap" data-reveal="right" style="--d: .3s">
+        <svg class="river-wave" aria-hidden="true" viewBox="0 0 1440 220" preserveAspectRatio="none">
+          <path fill="none" stroke="#9A8CF5" stroke-width="1.5" opacity=".4" d="M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120">
+            <animate
+              attributeName="d"
+              dur="10s"
+              repeatCount="indefinite"
+              values="M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120;M0,120 C240,170 480,70 720,120 C960,170 1200,70 1440,120;M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120"
+            ></animate>
+          </path>
+        </svg>
+        <ol class="river" data-river aria-label="Episodes watched this month, newest first"></ol>
+      </div>
+    </section>
+
+    <section class="hall" data-hall>
+      <h2 data-reveal>Hall of fame</h2>
+      <p class="lede" data-reveal style="--d: .15s">My all-time top rated, sized by rank (ties A–Z). Pop one open.</p>
+      <div class="hall-stage" data-hall-stage>
+        <div class="hall-zoom" data-hall-zoom></div>
+        <aside class="panel" data-hall-panel aria-live="polite" hidden>
+          <button type="button" class="back" data-hall-back>← All of them</button>
+          <span class="panel-rank mono" data-p-rank></span>
+          <h3 data-p-title></h3>
+          <span class="panel-rating" data-p-rating></span>
+          <div class="panel-meta mono" data-p-meta></div>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <Footer synced />
+</Base>
+
+<script>
+  import '../scripts/anime';
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 900px;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    /* top padding keeps the floating 'hours' stat clear of the fixed corner system */
+    padding: 110px var(--gutter) 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .intro {
+    --h1-size: 66px;
+    --sub-size: 17px;
+    --sub-max: 480px;
+    flex: 1 1 460px;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .synced {
+    margin: 0;
+    font-size: 12px;
+    color: var(--label);
+  }
+
+  /* Now watching orb + floating stats (600px stage from the mockup) */
+  .now-wrap {
+    position: relative;
+    flex: 0 0 600px;
+    height: 600px;
+  }
+  .now-halo {
+    position: absolute;
+    left: 120px;
+    top: 120px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(154, 140, 245, 0.3), transparent 70%);
+  }
+  .meta-slot {
+    position: absolute;
+    left: 40px;
+    top: 40px;
+    width: 520px;
+    height: 520px;
+    pointer-events: none;
+    /* soft circular falloff instead of a hard clip */
+    mask-image: radial-gradient(circle, #000 45%, transparent 70%);
+    -webkit-mask-image: radial-gradient(circle, #000 45%, transparent 70%);
+  }
+  .now {
+    position: absolute;
+    left: 140px;
+    top: 140px;
+    width: 320px;
+    height: 320px;
+    animation-duration: 8s;
+  }
+  .ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+  .ring-fill {
+    filter: drop-shadow(0 0 10px #30d8f0);
+    transition: stroke-dashoffset 2.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .now-card {
+    position: absolute;
+    left: 22px;
+    top: 22px;
+    width: 276px;
+    height: 276px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    padding: 36px;
+    background: radial-gradient(circle at 35% 25%, #3b2a8f, #0b0a1e 75%);
+    box-shadow:
+      inset 0 1px 0 rgba(252, 252, 252, 0.35),
+      0 0 60px rgba(154, 140, 245, 0.35);
+  }
+  .now-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan-pale);
+  }
+  .now-title {
+    font-family: var(--font-head);
+    font-size: 24px;
+    line-height: 1.15;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .now-meta {
+    font-size: 14px;
+    color: #cfe6f2;
+  }
+  .stat {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-v {
+    font-family: var(--font-head);
+    font-size: 34px;
+    font-weight: 700;
+  }
+  .stat-l {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* This month river */
+  .month {
+    position: relative;
+    padding: 40px 0 60px;
+  }
+  .wrap {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+  h2 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .lede {
+    margin: 8px 0 0;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .river-wrap {
+    position: relative;
+    margin-top: 36px;
+    height: 220px;
+    overflow: hidden;
+  }
+  .river-wave {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .river {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+    padding: 0 0 0 48px;
+    list-style: none;
+    display: flex;
+    gap: 56px;
+    width: max-content;
+    animation: river 70s linear infinite;
+  }
+  .river-wrap:hover .river,
+  .river-wrap:focus-within .river {
+    animation-play-state: paused;
+  }
+  @keyframes river {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  .river :global(.ep) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: bob 6s ease-in-out infinite;
+  }
+  .river :global(.ep-orb) {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    transition: all 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+  .river :global(.ep:hover .ep-orb) {
+    transform: scale(1.2);
+    box-shadow: 0 0 30px #9a8cf5 !important;
+  }
+  .river :global(.ep-text) {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    white-space: nowrap;
+  }
+  .river :global(.ep-title) {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .river :global(.ep-meta) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .river :global(.empty) {
+    padding-top: 100px;
+    color: var(--muted);
+  }
+
+  /* Hall of fame */
+  .hall {
+    position: relative;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 60px var(--gutter) 80px;
+  }
+  .hall-stage {
+    position: relative;
+    height: 580px;
+    margin-top: 24px;
+    overflow: hidden;
+  }
+  .hall-zoom {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1248px;
+    height: 580px;
+    transform-origin: 0 0;
+    transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .hall-zoom :global(.bub) {
+    position: absolute;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: opacity 0.6s;
+  }
+  .hall-zoom :global(.bub-in) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hall-zoom :global(.bub-core) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    padding: 18px;
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .hall-zoom :global(.bub:hover .bub-core) {
+    transform: scale(1.06);
+  }
+  .hall-zoom :global(.bub-rank) {
+    font-family: var(--font-head);
+    line-height: 1;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .hall-zoom :global(.bub-title) {
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .hall-zoom :global(.bub-rating) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(3, 3, 10, 0.45);
+    color: var(--cyan-pale);
+  }
+  .hall-zoom :global(.empty) {
+    position: absolute;
+    left: 0;
+    top: 40px;
+    color: var(--muted);
+  }
+  .panel {
+    position: absolute;
+    right: 0;
+    top: 60px;
+    width: 380px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 30px;
+    border-radius: 32px;
+    background: rgba(11, 10, 30, 0.6);
+    border: 1px solid rgba(84, 240, 252, 0.16);
+    border-top-color: rgba(120, 240, 252, 0.34);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .back {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(84, 240, 252, 0.25);
+    background: none;
+    color: var(--cyan-pale);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .panel-rank {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--violet-soft);
+  }
+  .panel h3 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .panel-rating {
+    font-family: var(--font-head);
+    font-size: 44px;
+    font-weight: 700;
+    color: var(--cyan-hi);
+    text-shadow: 0 0 24px var(--cyan);
+  }
+  .panel-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .panel-meta:empty {
+    display: none;
+  }
+
+  @media (max-width: 1100px) {
+    .hero {
+      padding-top: 140px;
+      justify-content: center;
+    }
+    .intro {
+      --h1-size: 54px;
+    }
+  }
+  @media (max-width: 767px) {
+    .hero {
+      min-height: 0;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .intro {
+      flex: none;
+    }
+    /* scale the 600px orb stage down to the screen */
+    .now-wrap {
+      flex: none;
+      width: 600px;
+      zoom: 0.56;
+      align-self: center;
+    }
+    .stat-v {
+      font-size: 44px;
+    }
+    .stat-l {
+      font-size: 18px;
+    }
+    h2 {
+      font-size: 30px;
+    }
+    /* Hall: a wrapped cluster, panel below, no camera zoom */
+    .hall-stage {
+      height: auto;
+      overflow: visible;
+    }
+    .hall-zoom {
+      position: relative;
+      width: auto;
+      height: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      transform: none !important;
+    }
+    .hall-zoom :global(.bub) {
+      position: relative;
+      left: auto !important;
+      top: auto !important;
+      zoom: 0.62;
+    }
+    .panel {
+      position: relative;
+      right: auto;
+      top: auto;
+      width: auto;
+      margin-top: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .river,
+    .river :global(.ep),
+    .panel {
+      animation: none !important;
+    }
+    .river-wrap {
+      overflow-x: auto;
+    }
+    .hall-zoom,
+    .ring-fill {
+      transition: none;
+    }
+  }
+</style>

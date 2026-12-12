@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>koralabs.uk — About</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03030A}
+a{color:#54F0FC;text-decoration:none}a:hover{color:#A8F7FD}
+.live,.live *{cursor:none}
+@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%;transform:translate(0,0) rotate(0deg) scale(1)}33%{border-radius:63% 37% 41% 59%/58% 62% 38% 42%;transform:translate(6%,-4%) rotate(40deg) scale(1.08)}66%{border-radius:38% 62% 55% 45%/36% 49% 51% 64%;transform:translate(-5%,5%) rotate(-25deg) scale(.94)}}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes twinkle{0%,100%{opacity:.12}50%{opacity:.8}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+.moon .tip{opacity:0;transition:opacity .3s}.moon:hover .tip,.moon:focus-visible .tip{opacity:1}.moon:hover .orb-core{transform:scale(1.18)}.moon .orb-core{transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}
+[data-reveal]{opacity:0;transform:translateY(46px);filter:blur(10px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+[data-reveal="left"]{transform:translateX(-60px)}[data-reveal="right"]{transform:translateX(60px)}[data-reveal="pop"]{transform:scale(.6)}
+[data-reveal].in{opacity:1;transform:none;filter:none}
+.blob{position:absolute;filter:blur(80px);opacity:.5;animation:morph 24s ease-in-out infinite;mix-blend-mode:screen}
+.liquid-text{background:linear-gradient(100deg,#FFFFFF,#A8F7FD,#E6FBFF,#9A8CF5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bob{animation:bob 6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.card{transition:none}}
+@keyframes wave{to{transform:translateX(-50%)}}@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes dripfall{0%{transform:translateY(-4px) scale(.5);opacity:0}12%{opacity:1}75%{opacity:.95}100%{transform:translateY(66px) scale(1);opacity:0}}
+@keyframes crackdraw{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}@keyframes pool{0%,100%{transform:scaleX(.85);opacity:.35}50%{transform:scaleX(1.1);opacity:.6}}
+.crack{stroke-dasharray:200;animation:crackdraw 1.2s cubic-bezier(.6,0,.3,1) both}
+.drip{position:absolute;top:-2px;width:8px;height:12px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;box-shadow:0 0 8px currentColor;animation:dripfall 2.6s cubic-bezier(.5,0,.8,.6) infinite}
+.puddle{position:absolute;left:14px;top:70px;width:110px;height:14px;border-radius:50%;animation:pool 3.4s ease-in-out infinite}
+.wave{animation:wave 6s linear infinite}.tape{animation:wave 50s linear infinite}.tape-wrap:hover .tape{animation-play-state:paused}.pulse{animation:twinkle 2.4s ease-in-out infinite}
+.planet:hover .pcore{transform:scale(1.1)}.pcore{transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
+.spark{stroke-dasharray:520;stroke-dashoffset:520;animation:draw 1.8s cubic-bezier(.2,.8,.2,1) .3s forwards}
+.panel{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;background:rgba(11,10,30,.6);border:1px solid rgba(84,240,252,.16);border-top-color:rgba(120,240,252,.34);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+@media (hover:none){.cursor{display:none}.live,.live *{cursor:auto}}
+@media (prefers-reduced-motion:reduce){.blob,.liquid-text,.bob,.star,.spin,.unspin,.wave,.tape,.pulse,.spark,.drip,.puddle,.crack{animation:none}.spark{stroke-dashoffset:0}[data-reveal]{opacity:1;transform:none;filter:none;transition:none}}
+</style>
+</helmet>
+<div ref="{{rRoot}}" class="live" onMouseMove="{{move}}" onMouseDown="{{down}}" onMouseLeave="{{leave}}" style="position: relative; overflow: hidden; background: #03030A; color: #EAF9FF; font-family: Inter, system-ui, sans-serif">
+
+<div ref="{{rFar}}" aria-hidden="true" style="position: absolute; inset: -60px; pointer-events: none">
+<div class="blob" style="width: 880px; height: 880px; top: -220px; right: -180px; background: radial-gradient(circle at 40% 40%, #3B6FD8, #0B0A1E 60%, transparent 75%); opacity: .5"></div>
+<div class="blob" style="width: 700px; height: 700px; top: 560px; left: -240px; background: radial-gradient(circle, #3B2A8F, #1A1240 60%, transparent 75%); animation-duration: 28s; animation-delay: -9s"></div>
+<div class="blob" style="width: 760px; height: 760px; top: 1500px; right: 8%; background: radial-gradient(circle, #18CCE4, #0B0A1E 58%, transparent 75%); opacity: .4; animation-duration: 33s; animation-delay: -4s"></div>
+<div class="blob" style="width: 640px; height: 640px; top: 2500px; left: 12%; background: radial-gradient(circle, #3B6FD8, #0B0A1E 60%, transparent 75%); opacity: .35; animation-duration: 26s; animation-delay: -14s"></div>
+</div>
+<div ref="{{rMid}}" aria-hidden="true" style="position: absolute; inset: -40px; pointer-events: none">
+<sc-for list="{{stars}}" as="st" hint-placeholder-count="60">
+<span class="star" style="position: absolute; left: {{st.x}}%; top: {{st.y}}%; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #CCFFF6; animation: twinkle {{st.d}}s ease-in-out infinite; animation-delay: {{st.delay}}s"></span>
+</sc-for>
+</div>
+
+<div ref="{{rNear}}" style="position: relative">
+<section style="position: relative; max-width: 1344px; margin: 0 auto; padding: 170px 48px 20px; box-sizing: border-box">
+<div style="flex: 1 1 460px; max-width: 580px; display: flex; flex-direction: column; gap: 20px">
+<p data-reveal style="--d: .5s; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #E6FBFF">~/aryan $ whoami --more</p>
+<h1 aria-label="About me." style="margin: 0; font-family: Unbounded, sans-serif; font-size: 66px; line-height: 1.04; font-weight: 700; letter-spacing: -0.02em; color: #F2FCFF; min-height: 140px"><span aria-hidden="true">{{t.h1a}}</span><br><span aria-hidden="true" class="liquid-text">{{t.h1b}}</span></h1>
+<p style="position: relative; margin: 0; max-width: 500px; font-size: 17px; line-height: 1.65; color: #9AA9C7"><span style="color: transparent">The off-the-clock version: what I play, what I watch, what I run at home, and the machine I do it all on. It spins by itself, or take the wheel.</span><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0">{{t.sub}}</span></p>
+</div>
+</section>
+<section aria-roledescription="carousel" aria-label="Things about me" onMouseEnter="{{pause}}" onMouseLeave="{{resume}}" style="position: relative; padding: 40px 0 60px">
+<div data-reveal="pop" style="--d: 1.8s; position: relative; height: 560px; perspective: 1800px; perspective-origin: 50% 30%">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 470px; width: 900px; height: 120px; margin-left: -450px; border-radius: 50%; background: radial-gradient(ellipse, rgba(48,216,240,.22), transparent 70%)"></div>
+<div style="position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(-500px) rotateY({{angle}}deg); transition: transform 1.1s cubic-bezier(.6,0,.2,1)">
+<article class="card" aria-hidden="{{cards.c0.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c0.tf}}; opacity: {{cards.c0.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c0.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c0.glow}}px #F472D066; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #F472D033, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%"><defs><linearGradient id="g-game" x1="0" x2="1"><stop offset="0" stop-color="#F472D0"></stop><stop offset="1" stop-color="#FFD6F5"></stop></linearGradient></defs><path d="M20,110 C60,40 110,130 180,40" fill="none" stroke="url(#g-game)" stroke-width="14" stroke-linecap="round" opacity=".85" style="filter: drop-shadow(0 0 12px #F472D0)"></path><text x="100" y="92" text-anchor="middle" font-family="Unbounded, sans-serif" font-size="64" font-weight="700" fill="#F2FCFF" opacity=".92">33</text></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #F472D0">Favourite game</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">Clair Obscur: Expedition 33</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">[A line on why it is your favourite: the combat, the music, the story…]</p>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c1.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c1.tf}}; opacity: {{cards.c1.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c1.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c1.glow}}px #30D8F066; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #30D8F033, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%" fill="none" stroke="#A8F7FD" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><g style="filter: drop-shadow(0 0 8px #30D8F0)"><circle cx="100" cy="112" r="16" fill="#A8F7FD" stroke="none"></circle><path d="M86,104 L62,30 M100,96 L100,22 M114,104 L138,30 M93,100 L81,26 M107,100 L119,26"></path><path d="M62,30 C80,20 120,20 138,30"></path><path d="M70,58 C90,52 110,52 130,58"></path></g></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #30D8F0">Favourite sport</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">Badminton</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">[How often you play, who with, or your signature shot]</p>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c2.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c2.tf}}; opacity: {{cards.c2.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c2.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c2.glow}}px #D4CCFF66; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #D4CCFF33, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%"><g opacity=".35" fill="#D4CCFF"><rect x="40" y="95" width="20" height="20"></rect><rect x="80" y="95" width="20" height="20"></rect><rect x="120" y="95" width="20" height="20"></rect><rect x="60" y="115" width="20" height="20"></rect><rect x="100" y="115" width="20" height="20"></rect><rect x="140" y="115" width="20" height="20"></rect></g><path d="M78,112 H126 V103 H119 C121,86 124,72 122,57 C120,40 107,27 91,27 L85,18 L79,30 C69,36 61,48 63,58 L75,64 C81,60 89,58 95,60 C87,70 79,84 79,103 H78 Z" fill="#9A8CF5" stroke="#D4CCFF" stroke-width="2.5" stroke-linejoin="round" style="filter: drop-shadow(0 0 12px #9A8CF5)"></path><circle cx="84" cy="44" r="3" fill="#03030A"></circle></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #D4CCFF">Also play</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">Chess</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">[Your rating, favourite opening, or where you play]</p>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c3.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c3.tf}}; opacity: {{cards.c3.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c3.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c3.glow}}px #7FA8FF66; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #7FA8FF33, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%" fill="none" stroke="#7FA8FF" stroke-width="3" stroke-linecap="round"><g style="filter: drop-shadow(0 0 8px #7FA8FF)"><rect x="62" y="37" width="76" height="76" rx="10"></rect><rect x="82" y="57" width="36" height="36" rx="4" fill="rgba(127,168,255,.35)"></rect><path d="M75,37 V20 M100,37 V20 M125,37 V20 M75,113 V130 M100,113 V130 M125,113 V130 M62,50 H45 M62,75 H45 M62,100 H45 M138,50 H155 M138,75 H155 M138,100 H155"></path></g></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #7FA8FF">The battlestation</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">AM5 build, 64GB DDR5</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">ASUS ROG Strix B650-A · 64GB DDR5-6000 · CPU [model], Curve Optimiser −30 · GPU [model] · two OLED monitors</p>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c4.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c4.tf}}; opacity: {{cards.c4.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c4.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c4.glow}}px #9A8CF566; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #9A8CF533, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%"><circle cx="100" cy="75" r="46" fill="#5B4BC4" style="filter: drop-shadow(0 0 18px #9A8CF5)"></circle><circle cx="100" cy="75" r="56" fill="none" stroke="#D4CCFF" stroke-width="3" stroke-dasharray="230 400" stroke-linecap="round"></circle><path d="M92,60 L114,75 L92,90 Z" fill="#F2FCFF"></path></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #9A8CF5">Currently watching</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">[Current show]</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">Pulled live from my Plex. Everything I rate lives on the Anime page.</p>
+<a href="Anime.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: #9A8CF5">Anime page →</a>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c5.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c5.tf}}; opacity: {{cards.c5.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c5.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c5.glow}}px #F472D066; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #F472D033, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%"><circle cx="100" cy="75" r="56" fill="#15122E" stroke="rgba(255,214,245,.3)"></circle><circle cx="100" cy="75" r="40" fill="none" stroke="rgba(255,214,245,.15)"></circle><circle cx="100" cy="75" r="24" fill="#B0399A" style="filter: drop-shadow(0 0 12px #F472D0)"></circle><circle cx="100" cy="75" r="4" fill="#03030A"></circle></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #F472D0">On repeat</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">[Track — Artist]</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">Whatever I played most this week, straight from my music library.</p>
+<a href="Music.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: #F472D0">Music page →</a>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c6.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c6.tf}}; opacity: {{cards.c6.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c6.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c6.glow}}px #30D8F066; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #30D8F033, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%" stroke="#30D8F0" stroke-width="2" opacity=".95"><path d="M40,90 L80,50 L120,80 L160,40 M80,50 L100,115 L120,80 M40,90 L100,115 L160,100 L120,80" fill="none" opacity=".6"></path><g stroke="none" style="filter: drop-shadow(0 0 8px #30D8F0)"><circle cx="40" cy="90" r="9" fill="#E6FBFF"></circle><circle cx="80" cy="50" r="11" fill="#30D8F0"></circle><circle cx="120" cy="80" r="14" fill="#30D8F0"></circle><circle cx="160" cy="40" r="9" fill="#9A8CF5"></circle><circle cx="100" cy="115" r="10" fill="#5EEAD4"></circle><circle cx="160" cy="100" r="8" fill="#9A8CF5"></circle></g></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #30D8F0">Self-hosted</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">Seventeen services</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">Media, photo backup, ad-blocking and automation, all on one headless box.</p>
+<a href="Homelab.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: #30D8F0">Explore the lab →</a>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c7.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c7.tf}}; opacity: {{cards.c7.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c7.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c7.glow}}px #E6FBFF66; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #E6FBFF33, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%" fill="none" stroke="#E6FBFF" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g style="filter: drop-shadow(0 0 8px #A8F7FD)"><path d="M100,35 L170,65 L100,95 L30,65 Z" fill="rgba(168,247,253,.18)"></path><path d="M60,78 V105 C80,122 120,122 140,105 V78"></path><path d="M170,65 V100"></path><circle cx="170" cy="104" r="5" fill="#E6FBFF"></circle></g></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #E6FBFF">Studied</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">BSc Computer Science, First</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">First-class honours from Aston University, class of 2026.</p>
+</div>
+</article>
+<article class="card" aria-hidden="{{cards.c8.hidden}}" style="position: absolute; left: 50%; top: 0; width: 300px; height: 430px; margin-left: -150px; box-sizing: border-box; transform: {{cards.c8.tf}}; opacity: {{cards.c8.op}}; transition: transform 1.1s cubic-bezier(.6,0,.2,1), opacity .9s; z-index: {{cards.c8.z}}">
+<div style="height: 100%; display: flex; flex-direction: column; gap: 12px; padding: 22px; box-sizing: border-box; border-radius: 34px; background: linear-gradient(160deg, rgba(26,18,64,.75), rgba(6,10,24,.85)); border: 1px solid rgba(168,247,253,.18); border-top-color: rgba(230,251,255,.4); box-shadow: 0 0 {{cards.c8.glow}}px #5EEAD466; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px)">
+<div aria-hidden="true" style="height: 170px; border-radius: 24px; background: radial-gradient(circle at 50% 40%, #5EEAD433, rgba(3,3,10,.3) 70%); display: flex; align-items: center; justify-content: center; padding: 10px; box-sizing: border-box"><svg viewBox="0 0 200 150" style="width: 100%; height: 100%" stroke-linecap="round"><g style="filter: drop-shadow(0 0 8px #5EEAD4)"><path d="M30,110 C60,100 70,80 95,85 C120,90 130,55 170,40" fill="none" stroke="#5EEAD4" stroke-width="4"></path><path d="M60,60 V95 M95,55 V100 M130,40 V80" stroke="#CCFFF6" stroke-width="2" opacity=".6"></path><rect x="55" y="70" width="10" height="16" rx="2" fill="#5EEAD4"></rect><rect x="90" y="68" width="10" height="22" rx="2" fill="#9A8CF5"></rect><rect x="125" y="50" width="10" height="20" rx="2" fill="#5EEAD4"></rect></g></svg></div>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: .1em; color: #5EEAD4">Also into</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 21px; line-height: 1.2; font-weight: 700; color: #F2FCFF">Long-term investing</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #B8C6DE">[What got you into it, in a sentence]</p>
+<a href="Markets.dc.html" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 40px; font-size: 14px; font-weight: 600; color: #5EEAD4">Markets page →</a>
+</div>
+</article>
+</div>
+</div>
+<div data-reveal style="--d: 2s; display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 10px">
+<button type="button" onClick="{{prev}}" aria-label="Previous" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(168,247,253,.3); background: rgba(11,10,30,.5); color: #EAF9FF; font: inherit; font-size: 20px">←</button>
+<div style="display: flex; gap: 6px">
+<sc-for list="{{dots}}" as="dt" hint-placeholder-count="8">
+<button type="button" onClick="{{dt.go}}" aria-label="{{dt.aria}}" aria-current="{{dt.current}}" style="width: 28px; height: 44px; padding: 0; border: 0; background: none; display: flex; align-items: center; justify-content: center"><span style="width: {{dt.w}}px; height: 8px; border-radius: 4px; background: {{dt.c}}; transition: all .4s"></span></button>
+</sc-for>
+</div>
+<button type="button" onClick="{{next}}" aria-label="Next" style="width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(168,247,253,.3); background: rgba(11,10,30,.5); color: #EAF9FF; font: inherit; font-size: 20px">→</button>
+</div>
+<p aria-live="polite" style="margin: 14px 0 0; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8796B4">{{caption}}</p>
+</section>
+<footer data-reveal style="position: relative; max-width: 1344px; margin: 0 auto; padding: 32px 48px 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8796B4">
+<span style="display: inline-flex; align-items: center; gap: 10px"><img src="../assets/kl-logo.png" alt="KoraLabs" style="height: 18px; width: auto">© 2026 Aryan · koralabs.uk</span>
+<span>Made with too much coffee and a homelab that never sleeps</span>
+</footer>
+</div>
+
+<nav aria-label="Planets: site navigation" style="position: fixed; right: 14px; top: 14px; width: 230px; height: 230px; z-index: 40">
+<div aria-hidden="true" style="position: absolute; left: 33px; top: 33px; width: 164px; height: 164px; border-radius: 50%; border: 1px dashed rgba(84,240,252,.22)"></div>
+<div ref="{{rCore}}" aria-current="page" style="position: absolute; left: 77px; top: 77px; width: 76px; height: 76px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #FFFFFF, #8FB8C4 70%); box-shadow: 0 0 34px #E6FBFF, inset 0 1px 0 rgba(252,252,252,.5); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #03030A">ABT<span style="font-size: 9px; letter-spacing: .08em; text-transform: uppercase">About</span></div>
+<div class="spin" style="position: absolute; inset: 0; animation: spin 40s linear infinite">
+<sc-for list="{{sys}}" as="m" hint-placeholder-count="5">
+<a href="{{m.href}}" onClick="{{m.go}}" aria-label="{{m.aria}}" class="moon" style="position: absolute; left: {{m.left}}px; top: {{m.top}}px; width: {{m.size}}px; height: {{m.size}}px; display: block">
+<span class="unspin" style="position: relative; display: block; width: 100%; height: 100%; animation: unspin 40s linear infinite">
+<span data-core="1" class="orb-core" style="width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, {{m.hi}}, {{m.fill}} 70%); border: {{m.border}}; box-shadow: 0 0 18px {{m.glow}}, inset 0 1px 0 rgba(252,252,252,.45); font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #03030A">
+<sc-if value="{{m.logo}}" hint-placeholder-val="{{ false }}"><img src="../assets/kl-logo.png" alt="" style="width: 60%; height: auto; filter: drop-shadow(0 0 6px rgba(48,216,240,.8))"></sc-if>
+<sc-if value="{{m.text}}" hint-placeholder-val="{{ true }}"><span>{{m.abbr}}</span></sc-if>
+</span>
+<span class="tip" style="position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: #EAF9FF; text-shadow: 0 2px 10px #03030A">{{m.name}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</nav>
+<sc-if value="{{hasWarp}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{warp.left}}px; top: {{warp.top}}px; width: {{warp.size}}px; height: {{warp.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{warp.hi}}, {{warp.fill}} 70%); box-shadow: 0 0 80px {{warp.hi}}; transform: {{warp.tf}}; transition: transform .95s cubic-bezier(.7,0,.25,1); z-index: 70; pointer-events: none"></div>
+</sc-if>
+<sc-if value="{{hasArr}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{arr.left}}px; top: {{arr.top}}px; width: {{arr.size}}px; height: {{arr.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{arr.hi}}, {{arr.fill}} 70%); box-shadow: 0 0 80px {{arr.hi}}; transform: {{arr.tf}}; opacity: {{arr.op}}; transition: transform 1.15s cubic-bezier(.2,.8,.2,1), opacity .45s ease .85s; z-index: 70; pointer-events: none"></div>
+</sc-if>
+<div class="cursor" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 50; overflow: hidden">
+<svg width="0" height="0" style="position: absolute"><filter id="goo-about"><feGaussianBlur in="SourceGraphic" stdDeviation="9"></feGaussianBlur><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix></filter></svg>
+<div style="position: absolute; inset: 0; filter: url(#goo-about); mix-blend-mode: screen; opacity: .7">
+<div ref="{{rB0}}" style="position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; background: #30D8F0"></div>
+<div ref="{{rB1}}" style="position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: #18CCE4"></div>
+<div ref="{{rB2}}" style="position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB3}}" style="position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB4}}" style="position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #3B2A8F"></div>
+</div>
+<div ref="{{rLens}}" style="position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(120,240,252,.4); backdrop-filter: brightness(1.45) saturate(1.7); -webkit-backdrop-filter: brightness(1.45) saturate(1.7); box-shadow: 0 0 30px rgba(48,216,240,.25), inset 0 0 18px rgba(120,240,252,.3)"></div>
+<div ref="{{rDot}}" style="position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #F2FCFF; box-shadow: 0 0 10px #78F0FC"></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: 0, focus: null };
+    this.boot = Date.now(); this.ts = {}; this.until = this.boot + 3696;
+    this.els = {}; this.r = {};
+    ['root', 'core', 'far', 'mid', 'near', 'lens', 'dot', 'b0', 'b1', 'b2', 'b3', 'b4'].forEach((k) => { this.r[k] = (el) => { this.els[k] = el; }; });
+    this.t = { x: -300, y: -300 }; this.p = [0, 1, 2, 3, 4].map(() => ({ x: -300, y: -300 }));
+    this.m = { x: 0, y: 0 }; this.mc = { x: 0, y: 0 }; this.press = 0;
+  }
+  componentDidMount() {
+    const loop = () => {
+      const t = this.t, p = this.p, E = this.els;
+      p.forEach((q, i) => { const s = i ? p[i - 1] : t; const k = i ? 0.3 : 0.34; q.x += (s.x - q.x) * k; q.y += (s.y - q.y) * k; const el = E['b' + i]; if (el) el.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; });
+      if (E.dot) E.dot.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px)';
+      this.press *= 0.9;
+      if (E.lens) E.lens.style.transform = 'translate(' + p[0].x + 'px,' + p[0].y + 'px) scale(' + (1 + this.press * 0.7) + ')';
+      const mc = this.mc, m = this.m; mc.x += (m.x - mc.x) * 0.06; mc.y += (m.y - mc.y) * 0.06;
+      if (E.far) E.far.style.transform = 'translate(' + (mc.x * -30) + 'px,' + (mc.y * -22) + 'px)';
+      if (E.mid) E.mid.style.transform = 'translate(' + (mc.x * -14) + 'px,' + (mc.y * -10) + 'px)';
+      if (E.near) E.near.style.transform = 'translate(' + (mc.x * 10) + 'px,' + (mc.y * 7) + 'px)';
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    setTimeout(() => this.arriveAt(this.els.core, '#FFFFFF', '#8FB8C4'), 30);
+    setTimeout(() => this.revealSetup(), 60);
+    this.iv = setInterval(() => { if (Date.now() < this.until) this.setState({ now: Date.now() }); }, 45);
+  }
+  startWarp(e, hi, fill) {
+    if (this.leaving) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = e.currentTarget; const core = a.querySelector('[data-core]') || a; const r = core.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight; const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    this.leaving = true;
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ leaving: true, warp: { ...base, tf: 'translate(0px,0px) scale(1)' } });
+    setTimeout(() => this.setState({ warp: { ...base, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } }), 40);
+    setTimeout(() => { a.click(); }, 980);
+  }
+  arriveAt(el, hi, fill) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el ? el.getBoundingClientRect() : { left: W / 2 - 38, top: H / 2 - 38, width: 76 };
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ arr: { ...base, op: 1, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } });
+    setTimeout(() => this.setState({ arr: { ...base, op: 0, tf: 'translate(0px,0px) scale(1)' } }), 80);
+    setTimeout(() => this.setState({ arr: null }), 1800);
+  }
+  revealSetup() {
+    const root = this.els.root; if (!root) return;
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    this.io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.io.unobserve(en.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => this.io.observe(el));
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); if (this.spinner) clearInterval(this.spinner); cancelAnimationFrame(this.raf); clearInterval(this.iv); }
+  replay(k, wait) { this.ts[k] = Date.now() + (wait || 0); this.until = Math.max(this.until, Date.now() + (wait || 0) + 1700); this.setState({ now: Date.now() }); }
+  scr(k, text, delay, dur) {
+    const now = this.state.now || this.boot; const st = this.ts[k] || (this.boot + delay); const p = (now - st) / dur;
+    if (p >= 1) return text; if (p <= 0) return '';
+    const C = '!<>-_/[]{}=+*^?#%&$@01'; const n = Math.floor(p * text.length); let out = text.slice(0, n);
+    const tail = Math.min(5, text.length - n);
+    for (let i = 0; i < tail; i++) { const ch = text[n + i]; out += ch === ' ' ? ' ' : C[Math.floor(Math.random() * C.length)]; }
+    return out + '▌';
+  }
+  renderVals() {
+    const focus = this.state.focus;
+    const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 37.7) % 100, y: (i * 61.3 + 13) % 100, s: 1 + (i % 3), d: 3 + (i % 5), delay: -(i % 7) }));
+    const N = 9, STEP = 360 / N, R = 500;
+    const titles = ["Clair Obscur: Expedition 33", "Badminton", "Chess", "AM5 build, 64GB DDR5", "[Current show]", "[Track \u2014 Artist]", "Seventeen services", "BSc Computer Science, First", "Long-term investing"];
+    const angle = this.state.angle || 0;
+    const active = ((Math.round(-angle / STEP) % N) + N) % N;
+    if (!this.spinner) { this.spinner = setInterval(() => { if (!this.hold) this.setState({ angle: (this.state.angle || 0) - STEP }); }, 4200); }
+    const turn = (to) => { this.setState({ angle: to }); };
+    return {
+      rFar: this.r.far, rMid: this.r.mid, rNear: this.r.near, rRoot: this.r.root, hasWarp: !!this.state.warp, warp: this.state.warp || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none' },
+      hasArr: !!this.state.arr, arr: this.state.arr || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none', op: 0 },
+      rCore: this.r.core,
+      sys: (() => {
+        const defs = [
+          { name: 'Home', abbr: 'KL', href: 'Main.dc.html', hi: '#1A2A4A', fill: '#0B0A1E', glow: '#30D8F0', logo: true, warp: true, size: 54, border: '1px solid rgba(120,240,252,.5)' },
+          { name: 'Projects', abbr: 'DEV', href: 'Projects.dc.html', hi: '#DDEBFF', fill: '#3B6FD8', glow: '#7FA8FF', warp: true, size: 36 },
+          { name: 'Homelab', abbr: 'LAB', href: 'Homelab.dc.html', hi: '#A8F7FD', fill: '#18A9C4', glow: '#30D8F0', warp: true, size: 38 },
+          { name: 'Anime', abbr: 'ANI', href: 'Anime.dc.html', hi: '#D4CCFF', fill: '#5B4BC4', glow: '#9A8CF5', warp: true, size: 38 },
+          { name: 'Markets', abbr: 'MKT', href: 'Markets.dc.html', hi: '#CCFFF6', fill: '#0F8F84', glow: '#5EEAD4', warp: true, size: 38 },
+          { name: 'Music', abbr: 'MUS', href: 'Music.dc.html', hi: '#FFD6F5', fill: '#B0399A', glow: '#F472D0', warp: true, size: 34 },
+          { name: 'About', abbr: 'ABT', href: 'About.dc.html', hi: '#FFFFFF', fill: '#8FB8C4', glow: '#E6FBFF', warp: true, size: 32 }
+        ].filter((d) => d.name !== 'About');
+        return defs.map((d, i) => {
+          const a = (i / defs.length) * Math.PI * 2 - Math.PI / 2;
+          return { ...d, logo: !!d.logo, text: !d.logo, border: d.border || 'none', aria: d.name === 'Home' ? 'Back home to KoraLabs' : 'Go to ' + d.name,
+            left: Math.round(115 + Math.cos(a) * 82 - d.size / 2), top: Math.round(115 + Math.sin(a) * 82 - d.size / 2),
+            go: d.warp ? (e) => this.startWarp(e, d.hi, d.fill) : undefined };
+        });
+      })(),
+      rLens: this.r.lens, rDot: this.r.dot,
+      rB0: this.r.b0, rB1: this.r.b1, rB2: this.r.b2, rB3: this.r.b3, rB4: this.r.b4,
+      t: {
+        h1a: this.scr('h1', "About", 600, 600),
+        h1b: this.scr('h1b', "me.", 1150, 600), sub: this.scr('sub', "The off-the-clock version: what I play, what I watch, what I run at home, and the machine I do it all on. It spins by itself, or take the wheel.", 1900, 1296)
+      },
+      stars,
+      angle,
+      cards: Object.fromEntries(Array.from({ length: N }, (_, i) => { let rel = ((i * STEP + angle) % 360 + 540) % 360 - 180; const a = Math.abs(rel); return { tf: 'rotateY(' + (i * STEP) + 'deg) translateZ(' + R + 'px)', op: a > 100 ? 0.15 : 1 - a / 160, z: 100 - Math.round(a), glow: a < 10 ? 50 : 0, hidden: i === active ? 'false' : 'true' }; }).map((c, i) => ['c' + i, c])),
+      dots: Array.from({ length: N }, (_, i) => ({ w: i === active ? 22 : 8, c: i === active ? '#78F0FC' : 'rgba(168,247,253,.3)', current: i === active ? 'true' : 'false', aria: 'Show ' + titles[i], go: () => { const cur = active; let d = i - cur; if (d > N / 2) d -= N; if (d < -N / 2) d += N; turn(angle - d * STEP); } })),
+      caption: (active + 1) + ' / ' + N + ' · ' + titles[active],
+      prev: () => turn(angle + STEP), next: () => turn(angle - STEP),
+      pause: () => { this.hold = true; }, resume: () => { this.hold = false; },
+      clearFocus: (e) => { if (e) e.stopPropagation(); this.setState({ focus: null }); },
+      stop: (e) => { if (e) e.stopPropagation(); },
+      move: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.t.x = e.clientX - r.left; this.t.y = e.clientY - r.top; this.m.x = ((e.clientX - r.left) / r.width) * 2 - 1; this.m.y = (e.clientY / window.innerHeight) * 2 - 1; },
+      down: () => { this.press = 1; },
+      leave: () => { this.t.x = -300; this.t.y = -300; }
+    };
+  }
+}
+</script>
+</body>
+</html>

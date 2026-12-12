@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>koralabs.uk — Projects</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03030A}
+a{color:#54F0FC;text-decoration:none}a:hover{color:#A8F7FD}
+.live,.live *{cursor:none}
+@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%;transform:translate(0,0) rotate(0deg) scale(1)}33%{border-radius:63% 37% 41% 59%/58% 62% 38% 42%;transform:translate(6%,-4%) rotate(40deg) scale(1.08)}66%{border-radius:38% 62% 55% 45%/36% 49% 51% 64%;transform:translate(-5%,5%) rotate(-25deg) scale(.94)}}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes twinkle{0%,100%{opacity:.12}50%{opacity:.8}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+.moon .tip{opacity:0;transition:opacity .3s}.moon:hover .tip,.moon:focus-visible .tip{opacity:1}.moon:hover .orb-core{transform:scale(1.18)}.moon .orb-core{transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}
+[data-reveal]{opacity:0;transform:translateY(46px);filter:blur(10px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+[data-reveal="left"]{transform:translateX(-60px)}[data-reveal="right"]{transform:translateX(60px)}[data-reveal="pop"]{transform:scale(.6)}
+[data-reveal].in{opacity:1;transform:none;filter:none}
+.blob{position:absolute;filter:blur(80px);opacity:.5;animation:morph 24s ease-in-out infinite;mix-blend-mode:screen}
+.liquid-text{background:linear-gradient(100deg,#DDEBFF,#7FA8FF,#FCFCFC,#30D8F0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bob{animation:bob 6s ease-in-out infinite}
+.jumper .jcore{transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}.jumper:hover .jcore{transform:scale(1.15)}.repo:hover > span{border-color:rgba(127,168,255,.5);box-shadow:0 0 30px rgba(127,168,255,.2)}
+@keyframes wave{to{transform:translateX(-50%)}}@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes dripfall{0%{transform:translateY(-4px) scale(.5);opacity:0}12%{opacity:1}75%{opacity:.95}100%{transform:translateY(66px) scale(1);opacity:0}}
+@keyframes crackdraw{from{stroke-dashoffset:200}to{stroke-dashoffset:0}}@keyframes pool{0%,100%{transform:scaleX(.85);opacity:.35}50%{transform:scaleX(1.1);opacity:.6}}
+.crack{stroke-dasharray:200;animation:crackdraw 1.2s cubic-bezier(.6,0,.3,1) both}
+.drip{position:absolute;top:-2px;width:8px;height:12px;border-radius:50% 50% 50% 50%/62% 62% 38% 38%;box-shadow:0 0 8px currentColor;animation:dripfall 2.6s cubic-bezier(.5,0,.8,.6) infinite}
+.puddle{position:absolute;left:14px;top:70px;width:110px;height:14px;border-radius:50%;animation:pool 3.4s ease-in-out infinite}
+.wave{animation:wave 6s linear infinite}.tape{animation:wave 50s linear infinite}.tape-wrap:hover .tape{animation-play-state:paused}.pulse{animation:twinkle 2.4s ease-in-out infinite}
+.planet:hover .pcore{transform:scale(1.1)}.pcore{transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
+.spark{stroke-dasharray:520;stroke-dashoffset:520;animation:draw 1.8s cubic-bezier(.2,.8,.2,1) .3s forwards}
+.panel{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;background:rgba(11,10,30,.6);border:1px solid rgba(84,240,252,.16);border-top-color:rgba(120,240,252,.34);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+@media (hover:none){.cursor{display:none}.live,.live *{cursor:auto}}
+@media (prefers-reduced-motion:reduce){.blob,.liquid-text,.bob,.star,.spin,.unspin,.wave,.tape,.pulse,.spark,.drip,.puddle,.crack{animation:none}.spark{stroke-dashoffset:0}[data-reveal]{opacity:1;transform:none;filter:none;transition:none}}
+</style>
+</helmet>
+<div ref="{{rRoot}}" class="live" onMouseMove="{{move}}" onMouseDown="{{down}}" onMouseLeave="{{leave}}" style="position: relative; overflow: hidden; background: #03030A; color: #EAF9FF; font-family: Inter, system-ui, sans-serif">
+
+<div ref="{{rFar}}" aria-hidden="true" style="position: absolute; inset: -60px; pointer-events: none">
+<div class="blob" style="width: 880px; height: 880px; top: -220px; right: -180px; background: radial-gradient(circle at 40% 40%, #3B6FD8, #0B0A1E 60%, transparent 75%); opacity: .5"></div>
+<div class="blob" style="width: 700px; height: 700px; top: 560px; left: -240px; background: radial-gradient(circle, #3B2A8F, #1A1240 60%, transparent 75%); animation-duration: 28s; animation-delay: -9s"></div>
+<div class="blob" style="width: 760px; height: 760px; top: 1500px; right: 8%; background: radial-gradient(circle, #18CCE4, #0B0A1E 58%, transparent 75%); opacity: .4; animation-duration: 33s; animation-delay: -4s"></div>
+<div class="blob" style="width: 640px; height: 640px; top: 2500px; left: 12%; background: radial-gradient(circle, #3B6FD8, #0B0A1E 60%, transparent 75%); opacity: .35; animation-duration: 26s; animation-delay: -14s"></div>
+</div>
+<div ref="{{rMid}}" aria-hidden="true" style="position: absolute; inset: -40px; pointer-events: none">
+<sc-for list="{{stars}}" as="st" hint-placeholder-count="60">
+<span class="star" style="position: absolute; left: {{st.x}}%; top: {{st.y}}%; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #CCFFF6; animation: twinkle {{st.d}}s ease-in-out infinite; animation-delay: {{st.delay}}s"></span>
+</sc-for>
+</div>
+
+<div ref="{{rNear}}" style="position: relative">
+<section style="position: relative; height: 820px; max-width: 1344px; margin: 0 auto; padding: 0 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="flex: 1 1 460px; max-width: 580px; display: flex; flex-direction: column; gap: 20px">
+<p data-reveal style="--d: .5s; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #7FA8FF">~/aryan/projects $ ls -la</p>
+<h1 aria-label="Things I've built." style="margin: 0; font-family: Unbounded, sans-serif; font-size: 66px; line-height: 1.04; font-weight: 700; letter-spacing: -0.02em; color: #F2FCFF; min-height: 140px"><span aria-hidden="true">{{t.h1a}}</span><br><span aria-hidden="true" class="liquid-text">{{t.h1b}}</span></h1>
+<p style="position: relative; margin: 0; max-width: 500px; font-size: 17px; line-height: 1.65; color: #9AA9C7"><span style="color: transparent">Five headline projects, from a cloud video platform to an AI code reviewer a real team uses, plus everything else on my GitHub. Scroll through, or pick a planet to jump straight in.</span><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0">{{t.sub}}</span></p>
+</div>
+<nav aria-label="Jump to a project" data-reveal="pop" style="--d: 1s; position: relative; flex: 0 0 560px; height: 520px">
+<div aria-hidden="true" style="position: absolute; left: 30px; top: 230px; width: 500px; height: 60px; border-top: 1px dashed rgba(127,168,255,.25); border-radius: 50%"></div>
+<a href="#p1" class="jumper" style="position: absolute; left: 5px; top: 170px; width: 116px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #EAF9FF">
+<span class="bob" style="display: block; animation-duration: 5.5s; animation-delay: -0s"><span class="jcore" style="width: 108px; height: 108px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 28%, #A8F7FD, #18A9C4 72%); box-shadow: 0 0 30px #30D8F0, inset 0 1px 0 rgba(252,252,252,.45); font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 700; color: #03030A">01</span></span>
+<span style="font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 2px 10px #03030A">KoraLabs Video</span>
+</a>
+<a href="#p2" class="jumper" style="position: absolute; left: 113px; top: 270px; width: 116px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #EAF9FF">
+<span class="bob" style="display: block; animation-duration: 6.5s; animation-delay: -1s"><span class="jcore" style="width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 28%, #D4CCFF, #5B4BC4 72%); box-shadow: 0 0 30px #9A8CF5, inset 0 1px 0 rgba(252,252,252,.45); font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 700; color: #03030A">02</span></span>
+<span style="font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 2px 10px #03030A">AutoPR</span>
+</a>
+<a href="#p3" class="jumper" style="position: absolute; left: 221px; top: 120px; width: 116px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #EAF9FF">
+<span class="bob" style="display: block; animation-duration: 7.5s; animation-delay: -2s"><span class="jcore" style="width: 92px; height: 92px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 28%, #A8F7FD, #18A9C4 72%); box-shadow: 0 0 30px #30D8F0, inset 0 1px 0 rgba(252,252,252,.45); font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 700; color: #03030A">03</span></span>
+<span style="font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 2px 10px #03030A">HomeOptic</span>
+</a>
+<a href="#p4" class="jumper" style="position: absolute; left: 329px; top: 250px; width: 116px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #EAF9FF">
+<span class="bob" style="display: block; animation-duration: 8.5s; animation-delay: -3s"><span class="jcore" style="width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 28%, #D4CCFF, #5B4BC4 72%); box-shadow: 0 0 30px #9A8CF5, inset 0 1px 0 rgba(252,252,252,.45); font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 700; color: #03030A">04</span></span>
+<span style="font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 2px 10px #03030A">Optique</span>
+</a>
+<a href="#p5" class="jumper" style="position: absolute; left: 437px; top: 150px; width: 116px; display: flex; flex-direction: column; align-items: center; gap: 10px; color: #EAF9FF">
+<span class="bob" style="display: block; animation-duration: 9.5s; animation-delay: -4s"><span class="jcore" style="width: 84px; height: 84px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 28%, #FFD6F5, #B0399A 72%); box-shadow: 0 0 30px #F472D0, inset 0 1px 0 rgba(252,252,252,.45); font-family: Unbounded, sans-serif; font-size: 20px; font-weight: 700; color: #03030A">05</span></span>
+<span style="font-size: 14px; font-weight: 600; text-align: center; text-shadow: 0 2px 10px #03030A">Miku</span>
+</a>
+</nav>
+</section>
+<section id="p1" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 90px 48px; box-sizing: border-box">
+<svg aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none" style="position: absolute; left: 48px; right: 48px; top: 0; width: calc(100% - 96px); height: 40px; overflow: visible"><path fill="none" stroke="#30D8F0" stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"><animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"></animate></path></svg>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 56px">
+<div data-reveal="pop" style="--d: .15s; flex: 1 1 380px; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<div class="bob" style="position: relative; width: 300px; height: 300px; animation-duration: 8s">
+<div aria-hidden="true" style="position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, #30D8F055, transparent 68%)"></div>
+<div style="position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 35% 28%, #A8F7FD, #18A9C4 72%); box-shadow: 0 0 70px #30D8F0, inset 0 2px 0 rgba(252,252,252,.5)">
+<span style="font-family: Unbounded, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: #03030A">01</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #03030A">koralabs-video</span>
+</div>
+</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 10; border-radius: 24px; background: rgba(11,10,30,.6); border: 1px solid rgba(127,168,255,.22); display: flex; align-items: center; justify-content: center; color: #8796B4; font-size: 14px">Screenshot: watch page</div>
+</div>
+<div data-reveal="right" style="--d: .25s; flex: 1 1 520px; max-width: 640px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #30D8F0">Cloud · final-year project · 2025–26</span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.05; color: #F2FCFF">KoraLabs Video</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #EAF9FF">A video-sharing platform that turns any upload into smooth, adaptive streaming.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">The problem</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">I wanted to understand how platforms like YouTube really move video around: uploads, transcoding, and playback that adapts to your connection. So I built one end to end on real cloud infrastructure.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">How it works</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Videos upload straight from the browser to cloud storage through short-lived signed links. That triggers a containerised FFmpeg service that cuts each video into 360p to 1080p streams. A custom player starts low and sharpens as it learns your connection, while 30+ cloud functions run comments, likes, subscriptions, playlists and watch history.</p></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #30D8F0; box-shadow: 0 0 10px #30D8F0"></span>Watch page load cut from about 38s to 2–3s</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #30D8F0; box-shadow: 0 0 10px #30D8F0"></span>Thumbnails shrunk from ~1.8 MB to ~45 KB (97% lighter)</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #30D8F0; box-shadow: 0 0 10px #30D8F0"></span>Live processing stages in the creator studio, from upload to ready</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Next.js</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">React</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">TypeScript</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Firebase</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Cloud Run</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Pub/Sub</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">FFmpeg</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">hls.js</span></div>
+<a href="https://github.com/Aryboy240/video-share-project" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: linear-gradient(100deg, #DDEBFF, #7FA8FF); color: #03030A; font-weight: 600; font-size: 15px">View the code on GitHub →</a>
+</div>
+</div>
+</section>
+<section id="p2" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 90px 48px; box-sizing: border-box">
+<svg aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none" style="position: absolute; left: 48px; right: 48px; top: 0; width: calc(100% - 96px); height: 40px; overflow: visible"><path fill="none" stroke="#9A8CF5" stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"><animate attributeName="d" dur="10s" repeatCount="indefinite" values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"></animate></path></svg>
+<div style="display: flex; flex-wrap: wrap; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 56px">
+<div data-reveal="pop" style="--d: .15s; flex: 1 1 380px; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<div class="bob" style="position: relative; width: 300px; height: 300px; animation-duration: 8s">
+<div aria-hidden="true" style="position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, #9A8CF555, transparent 68%)"></div>
+<div style="position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 35% 28%, #D4CCFF, #5B4BC4 72%); box-shadow: 0 0 70px #9A8CF5, inset 0 2px 0 rgba(252,252,252,.5)">
+<span style="font-family: Unbounded, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: #03030A">02</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #03030A">autopr</span>
+</div>
+</div>
+</div>
+<div data-reveal="left" style="--d: .25s; flex: 1 1 520px; max-width: 640px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #9A8CF5">AI · in use by a dev team · 2026</span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.05; color: #F2FCFF">AutoPR</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #EAF9FF">An AI assistant that reviews code changes and writes the paperwork developers usually skip.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">The problem</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Every code change came with repetitive admin: checking it against the ticket, writing review comments and test notes, documenting the work. I wanted that groundwork done automatically, on AI models hosted in-house so code never leaves the network.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">How it works</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">A command-line tool gathers the ticket, the code changes and local build results, then queues a job where specialised AI “bots” check each requirement and draft the comments, test notes and docs. A chat mode can debug and edit code alongside the developer, with every step needing approval.</p></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #9A8CF5; box-shadow: 0 0 10px #9A8CF5"></span>Every command is allowed, needs typed confirmation, or is blocked; secrets never reach the AI</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #9A8CF5; box-shadow: 0 0 10px #9A8CF5"></span>Checkpoints let you undo any change the AI makes</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #9A8CF5; box-shadow: 0 0 10px #9A8CF5"></span>Survives dropped connections and model swaps; handles 2,000+ file repos</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Bash</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">jq</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Git</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">n8n</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">JavaScript</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Open WebUI</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Self-hosted LLMs</span></div>
+<span style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #8796B4">Private · work tool, so no code or screenshots</span>
+</div>
+</div>
+</section>
+<section id="p3" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 90px 48px; box-sizing: border-box">
+<svg aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none" style="position: absolute; left: 48px; right: 48px; top: 0; width: calc(100% - 96px); height: 40px; overflow: visible"><path fill="none" stroke="#30D8F0" stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"><animate attributeName="d" dur="11s" repeatCount="indefinite" values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"></animate></path></svg>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 56px">
+<div data-reveal="pop" style="--d: .15s; flex: 1 1 380px; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<div class="bob" style="position: relative; width: 300px; height: 300px; animation-duration: 8s">
+<div aria-hidden="true" style="position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, #30D8F055, transparent 68%)"></div>
+<div style="position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 35% 28%, #A8F7FD, #18A9C4 72%); box-shadow: 0 0 70px #30D8F0, inset 0 2px 0 rgba(252,252,252,.5)">
+<span style="font-family: Unbounded, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: #03030A">03</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #03030A">homeoptic</span>
+</div>
+</div>
+</div>
+<div data-reveal="right" style="--d: .25s; flex: 1 1 520px; max-width: 640px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #30D8F0">Web · full-stack app · 2026</span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.05; color: #F2FCFF">HomeOptic</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #EAF9FF">Practice management for opticians who visit patients at home.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">The problem</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Most optician software is built for high-street practices and handles home visits badly, so I built one around the home-visit workflow, from online booking to NHS forms.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">How it works</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Staff manage patients, a diary and four-tab eye-exam records; signing off an exam generates a PDF report in the background. Customers request a slot on a public booking page, and approving it creates the patient, the appointment and a confirmation email in one go. Reminders pick email, then SMS, then letter, and NHS form eligibility is worked out and pre-filled automatically.</p></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #30D8F0; box-shadow: 0 0 10px #30D8F0"></span>Six queued background jobs, verified from database event to delivered email</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #30D8F0; box-shadow: 0 0 10px #30D8F0"></span>Booking requests nudge the admin at 24 hours and auto-decline at 48</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #30D8F0; box-shadow: 0 0 10px #30D8F0"></span>Repository, Factory, Observer and Strategy patterns agreed before any code</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Laravel</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">PHP 8.3</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">SQLite</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Alpine.js</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Tailwind</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">DomPDF</span></div>
+<span style="display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: #8796B4">Private · prototype</span>
+</div>
+</div>
+</section>
+<section id="p4" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 90px 48px; box-sizing: border-box">
+<svg aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none" style="position: absolute; left: 48px; right: 48px; top: 0; width: calc(100% - 96px); height: 40px; overflow: visible"><path fill="none" stroke="#9A8CF5" stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"><animate attributeName="d" dur="12s" repeatCount="indefinite" values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"></animate></path></svg>
+<div style="display: flex; flex-wrap: wrap; flex-direction: row-reverse; align-items: center; justify-content: space-between; gap: 56px">
+<div data-reveal="pop" style="--d: .15s; flex: 1 1 380px; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<div class="bob" style="position: relative; width: 300px; height: 300px; animation-duration: 8s">
+<div aria-hidden="true" style="position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, #9A8CF555, transparent 68%)"></div>
+<div style="position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 35% 28%, #D4CCFF, #5B4BC4 72%); box-shadow: 0 0 70px #9A8CF5, inset 0 2px 0 rgba(252,252,252,.5)">
+<span style="font-family: Unbounded, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: #03030A">04</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #03030A">optique</span>
+</div>
+</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 10; border-radius: 24px; background: rgba(11,10,30,.6); border: 1px solid rgba(127,168,255,.22); display: flex; align-items: center; justify-content: center; color: #8796B4; font-size: 14px">Screenshot: shop page</div>
+</div>
+<div data-reveal="left" style="--d: .25s; flex: 1 1 520px; max-width: 640px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #9A8CF5">Web · team of nine · 2024–25</span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.05; color: #F2FCFF">Optique</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #EAF9FF">An online eyewear shop, built as a nine-person university team.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">The problem</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Our second-year team project: a complete e-commerce site for glasses, built together with proper version control and hosted as a live demo.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">How it works</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Customers browse and search frames, get suggestions based on their face shape, add to cart, check out and leave reviews. Admins manage products, stock, orders, customers and coupons from a dashboard.</p></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #9A8CF5; box-shadow: 0 0 10px #9A8CF5"></span>I built the landing, account, login and register pages</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #9A8CF5; box-shadow: 0 0 10px #9A8CF5"></span>Worked on the back end and hosted the live site</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #9A8CF5; box-shadow: 0 0 10px #9A8CF5"></span>Shop, checkout, reviews, wishlist and a full admin panel across the team</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Laravel 11</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Blade</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Tailwind</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Vite</span></div>
+<a href="https://github.com/Aryboy240/ecommerce-Project" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: linear-gradient(100deg, #DDEBFF, #7FA8FF); color: #03030A; font-weight: 600; font-size: 15px">View the code on GitHub →</a>
+</div>
+</div>
+</section>
+<section id="p5" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 90px 48px; box-sizing: border-box">
+<svg aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none" style="position: absolute; left: 48px; right: 48px; top: 0; width: calc(100% - 96px); height: 40px; overflow: visible"><path fill="none" stroke="#F472D0" stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"><animate attributeName="d" dur="13s" repeatCount="indefinite" values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"></animate></path></svg>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 56px">
+<div data-reveal="pop" style="--d: .15s; flex: 1 1 380px; max-width: 520px; display: flex; flex-direction: column; align-items: center; gap: 28px">
+<div class="bob" style="position: relative; width: 300px; height: 300px; animation-duration: 8s">
+<div aria-hidden="true" style="position: absolute; inset: -40px; border-radius: 50%; background: radial-gradient(circle, #F472D055, transparent 68%)"></div>
+<div style="position: absolute; inset: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 35% 28%, #FFD6F5, #B0399A 72%); box-shadow: 0 0 70px #F472D0, inset 0 2px 0 rgba(252,252,252,.5)">
+<span style="font-family: Unbounded, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: #03030A">05</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #03030A">miku</span>
+</div>
+</div>
+<div data-picture-slot style="width: 100%; aspect-ratio: 16 / 10; border-radius: 24px; background: rgba(11,10,30,.6); border: 1px solid rgba(127,168,255,.22); display: flex; align-items: center; justify-content: center; color: #8796B4; font-size: 14px">Screenshot: Now playing panel</div>
+</div>
+<div data-reveal="right" style="--d: .25s; flex: 1 1 520px; max-width: 640px; display: flex; flex-direction: column; gap: 18px">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: #F472D0">Discord bot · self-hosted · 2026</span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 44px; font-weight: 700; line-height: 1.05; color: #F2FCFF">Miku</h2>
+<p style="margin: 0; font-size: 21px; line-height: 1.5; color: #EAF9FF">A self-hosted Discord music bot: paste a link or type a song name and it plays in your voice channel.</p>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">The problem</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">I wanted a Rythm-style music bot that I fully control: running on my own server with Docker, and needing no API keys beyond the Discord bot token.</p></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #8796B4">How it works</span><p style="margin: 0; font-size: 16px; line-height: 1.65; color: #B8C6DE">Slash commands go to a TypeScript bot built on discord.js. Lavalink handles search and track details from YouTube, Spotify and SoundCloud, while the bot fetches each song with yt-dlp into a short-lived cache and streams it back through Lavalink. A live Now playing panel with buttons controls the whole queue.</p></div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #F472D0; box-shadow: 0 0 10px #F472D0"></span>The next song downloads while the current one plays, so tracks run back to back</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #F472D0; box-shadow: 0 0 10px #F472D0"></span>Spotify playlists, albums and artists load without a Spotify developer app</li>
+<li style="display: flex; gap: 12px; font-size: 15px; line-height: 1.55; color: #CFE6F2"><span aria-hidden="true" style="flex-shrink: 0; margin-top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #F472D0; box-shadow: 0 0 10px #F472D0"></span>Audio effects, synced lyrics, and a join chime synthesised from scratch with ffmpeg</li>
+</ul>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">TypeScript</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">discord.js</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Lavalink 4</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">yt-dlp</span><span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(127,168,255,.12); color: #C7D7FF">Docker Compose</span></div>
+<a href="https://github.com/Aryboy240/miku-music-bot" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: linear-gradient(100deg, #DDEBFF, #7FA8FF); color: #03030A; font-weight: 600; font-size: 15px">View the code on GitHub →</a>
+</div>
+</div>
+</section>
+<section id="more" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 100px 48px 60px; box-sizing: border-box">
+<h2 data-reveal style="margin: 0; font-family: Unbounded, sans-serif; font-size: 42px; font-weight: 700; color: #F2FCFF">More on my GitHub</h2>
+<p data-reveal style="--d: .15s; margin: 8px 0 0; max-width: 600px; font-size: 15px; line-height: 1.6; color: #9AA9C7">Smaller tools, experiments and automations. This list fills itself from my public repos, newest first.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 40px">
+<sc-for list="{{repos}}" as="rp" hint-placeholder-count="8">
+<a href="https://github.com/Aryboy240" data-reveal="pop" class="repo" style="--d: {{rp.d}}s; display: block; color: #EAF9FF">
+<span class="bob" style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 26px; background: rgba(11,10,30,.5); border: 1px solid rgba(127,168,255,.16); border-top-color: rgba(221,235,255,.3); animation-duration: {{rp.bob}}s; animation-delay: {{rp.delay}}s">
+<span style="display: flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 500; color: #F2FCFF"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{rp.lang}}; box-shadow: 0 0 10px {{rp.lang}}"></span>[repo-name]</span>
+<span style="font-size: 14px; line-height: 1.5; color: #9AA9C7">[One-line description from the repo]</span>
+<span style="display: flex; gap: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8796B4"><span>[Language]</span><span>★ [n]</span><span>updated [date]</span></span>
+</span>
+</a>
+</sc-for>
+</div>
+<a href="https://github.com/Aryboy240" data-reveal style="--d: .3s; display: inline-flex; align-items: center; min-height: 48px; margin-top: 32px; padding: 0 24px; border-radius: 999px; border: 1px solid rgba(127,168,255,.35); color: #DDEBFF; font-size: 15px; font-weight: 600">Everything on GitHub →</a>
+</section>
+<footer data-reveal style="position: relative; max-width: 1344px; margin: 0 auto; padding: 32px 48px 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8796B4">
+<span style="display: inline-flex; align-items: center; gap: 10px"><img src="../assets/kl-logo.png" alt="KoraLabs" style="height: 18px; width: auto">© 2026 Aryan · koralabs.uk</span>
+<span>Two of these are private, so only their descriptions are public</span>
+</footer>
+</div>
+
+<nav aria-label="Planets: site navigation" style="position: fixed; right: 14px; top: 14px; width: 230px; height: 230px; z-index: 40">
+<div aria-hidden="true" style="position: absolute; left: 33px; top: 33px; width: 164px; height: 164px; border-radius: 50%; border: 1px dashed rgba(84,240,252,.22)"></div>
+<div ref="{{rCore}}" aria-current="page" style="position: absolute; left: 77px; top: 77px; width: 76px; height: 76px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #DDEBFF, #3B6FD8 70%); box-shadow: 0 0 34px #7FA8FF, inset 0 1px 0 rgba(252,252,252,.5); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #03030A">DEV<span style="font-size: 9px; letter-spacing: .08em; text-transform: uppercase">Projects</span></div>
+<div class="spin" style="position: absolute; inset: 0; animation: spin 40s linear infinite">
+<sc-for list="{{sys}}" as="m" hint-placeholder-count="5">
+<a href="{{m.href}}" onClick="{{m.go}}" aria-label="{{m.aria}}" class="moon" style="position: absolute; left: {{m.left}}px; top: {{m.top}}px; width: {{m.size}}px; height: {{m.size}}px; display: block">
+<span class="unspin" style="position: relative; display: block; width: 100%; height: 100%; animation: unspin 40s linear infinite">
+<span data-core="1" class="orb-core" style="width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, {{m.hi}}, {{m.fill}} 70%); border: {{m.border}}; box-shadow: 0 0 18px {{m.glow}}, inset 0 1px 0 rgba(252,252,252,.45); font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #03030A">
+<sc-if value="{{m.logo}}" hint-placeholder-val="{{ false }}"><img src="../assets/kl-logo.png" alt="" style="width: 60%; height: auto; filter: drop-shadow(0 0 6px rgba(48,216,240,.8))"></sc-if>
+<sc-if value="{{m.text}}" hint-placeholder-val="{{ true }}"><span>{{m.abbr}}</span></sc-if>
+</span>
+<span class="tip" style="position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: #EAF9FF; text-shadow: 0 2px 10px #03030A">{{m.name}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</nav>
+<sc-if value="{{hasWarp}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{warp.left}}px; top: {{warp.top}}px; width: {{warp.size}}px; height: {{warp.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{warp.hi}}, {{warp.fill}} 70%); box-shadow: 0 0 80px {{warp.hi}}; transform: {{warp.tf}}; transition: transform .95s cubic-bezier(.7,0,.25,1); z-index: 70; pointer-events: none"></div>
+</sc-if>
+<sc-if value="{{hasArr}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{arr.left}}px; top: {{arr.top}}px; width: {{arr.size}}px; height: {{arr.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{arr.hi}}, {{arr.fill}} 70%); box-shadow: 0 0 80px {{arr.hi}}; transform: {{arr.tf}}; opacity: {{arr.op}}; transition: transform 1.15s cubic-bezier(.2,.8,.2,1), opacity .45s ease .85s; z-index: 70; pointer-events: none"></div>
+</sc-if>
+<div class="cursor" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 50; overflow: hidden">
+<svg width="0" height="0" style="position: absolute"><filter id="goo-projects"><feGaussianBlur in="SourceGraphic" stdDeviation="9"></feGaussianBlur><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix></filter></svg>
+<div style="position: absolute; inset: 0; filter: url(#goo-projects); mix-blend-mode: screen; opacity: .7">
+<div ref="{{rB0}}" style="position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; background: #30D8F0"></div>
+<div ref="{{rB1}}" style="position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: #18CCE4"></div>
+<div ref="{{rB2}}" style="position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB3}}" style="position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB4}}" style="position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #3B2A8F"></div>
+</div>
+<div ref="{{rLens}}" style="position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(120,240,252,.4); backdrop-filter: brightness(1.45) saturate(1.7); -webkit-backdrop-filter: brightness(1.45) saturate(1.7); box-shadow: 0 0 30px rgba(48,216,240,.25), inset 0 0 18px rgba(120,240,252,.3)"></div>
+<div ref="{{rDot}}" style="position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #F2FCFF; box-shadow: 0 0 10px #78F0FC"></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":6560}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: 0, focus: null };
+    this.boot = Date.now(); this.ts = {}; this.until = this.boot + 4029;
+    this.els = {}; this.r = {};
+    ['root', 'core', 'far', 'mid', 'near', 'lens', 'dot', 'b0', 'b1', 'b2', 'b3', 'b4'].forEach((k) => { this.r[k] = (el) => { this.els[k] = el; }; });
+    this.t = { x: -300, y: -300 }; this.p = [0, 1, 2, 3, 4].map(() => ({ x: -300, y: -300 }));
+    this.m = { x: 0, y: 0 }; this.mc = { x: 0, y: 0 }; this.press = 0;
+  }
+  componentDidMount() {
+    const loop = () => {
+      const t = this.t, p = this.p, E = this.els;
+      p.forEach((q, i) => { const s = i ? p[i - 1] : t; const k = i ? 0.3 : 0.34; q.x += (s.x - q.x) * k; q.y += (s.y - q.y) * k; const el = E['b' + i]; if (el) el.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; });
+      if (E.dot) E.dot.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px)';
+      this.press *= 0.9;
+      if (E.lens) E.lens.style.transform = 'translate(' + p[0].x + 'px,' + p[0].y + 'px) scale(' + (1 + this.press * 0.7) + ')';
+      const mc = this.mc, m = this.m; mc.x += (m.x - mc.x) * 0.06; mc.y += (m.y - mc.y) * 0.06;
+      if (E.far) E.far.style.transform = 'translate(' + (mc.x * -30) + 'px,' + (mc.y * -22) + 'px)';
+      if (E.mid) E.mid.style.transform = 'translate(' + (mc.x * -14) + 'px,' + (mc.y * -10) + 'px)';
+      if (E.near) E.near.style.transform = 'translate(' + (mc.x * 10) + 'px,' + (mc.y * 7) + 'px)';
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    setTimeout(() => this.arriveAt(this.els.core, '#DDEBFF', '#3B6FD8'), 30);
+    setTimeout(() => this.revealSetup(), 60);
+    this.iv = setInterval(() => { if (Date.now() < this.until) this.setState({ now: Date.now() }); }, 45);
+  }
+  startWarp(e, hi, fill) {
+    if (this.leaving) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = e.currentTarget; const core = a.querySelector('[data-core]') || a; const r = core.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight; const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    this.leaving = true;
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ leaving: true, warp: { ...base, tf: 'translate(0px,0px) scale(1)' } });
+    setTimeout(() => this.setState({ warp: { ...base, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } }), 40);
+    setTimeout(() => { a.click(); }, 980);
+  }
+  arriveAt(el, hi, fill) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el ? el.getBoundingClientRect() : { left: W / 2 - 38, top: H / 2 - 38, width: 76 };
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ arr: { ...base, op: 1, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } });
+    setTimeout(() => this.setState({ arr: { ...base, op: 0, tf: 'translate(0px,0px) scale(1)' } }), 80);
+    setTimeout(() => this.setState({ arr: null }), 1800);
+  }
+  revealSetup() {
+    const root = this.els.root; if (!root) return;
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    this.io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.io.unobserve(en.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => this.io.observe(el));
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); cancelAnimationFrame(this.raf); clearInterval(this.iv); }
+  replay(k, wait) { this.ts[k] = Date.now() + (wait || 0); this.until = Math.max(this.until, Date.now() + (wait || 0) + 1700); this.setState({ now: Date.now() }); }
+  scr(k, text, delay, dur) {
+    const now = this.state.now || this.boot; const st = this.ts[k] || (this.boot + delay); const p = (now - st) / dur;
+    if (p >= 1) return text; if (p <= 0) return '';
+    const C = '!<>-_/[]{}=+*^?#%&$@01'; const n = Math.floor(p * text.length); let out = text.slice(0, n);
+    const tail = Math.min(5, text.length - n);
+    for (let i = 0; i < tail; i++) { const ch = text[n + i]; out += ch === ' ' ? ' ' : C[Math.floor(Math.random() * C.length)]; }
+    return out + '▌';
+  }
+  renderVals() {
+    const focus = this.state.focus;
+    const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 37.7) % 100, y: (i * 61.3 + 13) % 100, s: 1 + (i % 3), d: 3 + (i % 5), delay: -(i % 7) }));
+    return {
+      rFar: this.r.far, rMid: this.r.mid, rNear: this.r.near, rRoot: this.r.root, hasWarp: !!this.state.warp, warp: this.state.warp || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none' },
+      hasArr: !!this.state.arr, arr: this.state.arr || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none', op: 0 },
+      rCore: this.r.core,
+      sys: (() => {
+        const defs = [
+          { name: 'Home', abbr: 'KL', href: 'Main.dc.html', hi: '#1A2A4A', fill: '#0B0A1E', glow: '#30D8F0', logo: true, warp: true, size: 54, border: '1px solid rgba(120,240,252,.5)' },
+          { name: 'Projects', abbr: 'DEV', href: 'Projects.dc.html', hi: '#DDEBFF', fill: '#3B6FD8', glow: '#7FA8FF', warp: true, size: 36 },
+          { name: 'Homelab', abbr: 'LAB', href: 'Homelab.dc.html', hi: '#A8F7FD', fill: '#18A9C4', glow: '#30D8F0', warp: true, size: 38 },
+          { name: 'Anime', abbr: 'ANI', href: 'Anime.dc.html', hi: '#D4CCFF', fill: '#5B4BC4', glow: '#9A8CF5', warp: true, size: 38 },
+          { name: 'Markets', abbr: 'MKT', href: 'Markets.dc.html', hi: '#CCFFF6', fill: '#0F8F84', glow: '#5EEAD4', warp: true, size: 38 },
+          { name: 'Music', abbr: 'MUS', href: 'Music.dc.html', hi: '#FFD6F5', fill: '#B0399A', glow: '#F472D0', warp: true, size: 34 },
+          { name: 'About', abbr: 'ABT', href: 'About.dc.html', hi: '#FFFFFF', fill: '#8FB8C4', glow: '#E6FBFF', warp: true, size: 32 }
+        ].filter((d) => d.name !== 'Projects');
+        return defs.map((d, i) => {
+          const a = (i / defs.length) * Math.PI * 2 - Math.PI / 2;
+          return { ...d, logo: !!d.logo, text: !d.logo, border: d.border || 'none', aria: d.name === 'Home' ? 'Back home to KoraLabs' : 'Go to ' + d.name,
+            left: Math.round(115 + Math.cos(a) * 82 - d.size / 2), top: Math.round(115 + Math.sin(a) * 82 - d.size / 2),
+            go: d.warp ? (e) => this.startWarp(e, d.hi, d.fill) : undefined };
+        });
+      })(),
+      rLens: this.r.lens, rDot: this.r.dot,
+      rB0: this.r.b0, rB1: this.r.b1, rB2: this.r.b2, rB3: this.r.b3, rB4: this.r.b4,
+      t: {
+        h1a: this.scr('h1', "Things I've", 600, 600),
+        h1b: this.scr('h1b', "built.", 1150, 600), sub: this.scr('sub', "Five headline projects, from a cloud video platform to an AI code reviewer a real team uses, plus everything else on my GitHub. Scroll through, or pick a planet to jump straight in.", 1900, 1629)
+      },
+      stars,
+      repos: Array.from({ length: 8 }, (_, i) => ({ d: 0.05 + i * 0.07, bob: 6 + (i % 4), delay: -i * 0.6, lang: ['#7FA8FF', '#5EEAD4', '#F472D0', '#9A8CF5'][i % 4] })),
+      clearFocus: (e) => { if (e) e.stopPropagation(); this.setState({ focus: null }); },
+      stop: (e) => { if (e) e.stopPropagation(); },
+      move: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.t.x = e.clientX - r.left; this.t.y = e.clientY - r.top; this.m.x = ((e.clientX - r.left) / r.width) * 2 - 1; this.m.y = (e.clientY / window.innerHeight) * 2 - 1; },
+      down: () => { this.press = 1; },
+      leave: () => { this.t.x = -300; this.t.y = -300; }
+    };
+  }
+}
+</script>
+</body>
+</html>

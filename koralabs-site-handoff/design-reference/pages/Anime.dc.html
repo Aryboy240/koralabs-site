@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>koralabs.uk — Anime</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03030A}
+a{color:#54F0FC;text-decoration:none}a:hover{color:#A8F7FD}
+.live,.live *{cursor:none}
+@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%;transform:translate(0,0) rotate(0deg) scale(1)}33%{border-radius:63% 37% 41% 59%/58% 62% 38% 42%;transform:translate(6%,-4%) rotate(40deg) scale(1.08)}66%{border-radius:38% 62% 55% 45%/36% 49% 51% 64%;transform:translate(-5%,5%) rotate(-25deg) scale(.94)}}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes twinkle{0%,100%{opacity:.12}50%{opacity:.8}}
+@keyframes river{to{transform:translateX(-50%)}}
+@keyframes ringfill{from{stroke-dashoffset:955}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+.moon .tip{opacity:0;transition:opacity .3s}.moon:hover .tip,.moon:focus-visible .tip{opacity:1}.moon:hover .orb-core{transform:scale(1.18)}.moon .orb-core{transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}
+[data-reveal]{opacity:0;transform:translateY(46px);filter:blur(10px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+[data-reveal="left"]{transform:translateX(-60px)}[data-reveal="right"]{transform:translateX(60px)}[data-reveal="pop"]{transform:scale(.6)}
+[data-reveal].in{opacity:1;transform:none;filter:none}
+.blob{position:absolute;filter:blur(80px);opacity:.5;animation:morph 24s ease-in-out infinite;mix-blend-mode:screen}
+.liquid-text{background:linear-gradient(100deg,#78F0FC,#30D8F0,#FCFCFC,#9A8CF5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bob{animation:bob 6s ease-in-out infinite}
+.river{animation:river 70s linear infinite}.river-wrap:hover .river{animation-play-state:paused}
+.ep:hover .ep-orb{transform:scale(1.2);box-shadow:0 0 30px #9A8CF5}.ep-orb{transition:all .4s cubic-bezier(.2,.9,.3,1.4)}
+.bub{transition:opacity .6s}.bub:hover .bub-core{transform:scale(1.06)}.bub-core{transition:transform .45s cubic-bezier(.2,.9,.3,1.3)}
+.panel{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;background:rgba(11,10,30,.6);border:1px solid rgba(84,240,252,.16);border-top-color:rgba(120,240,252,.34);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+@media (hover:none){.cursor{display:none}.live,.live *{cursor:auto}}
+@media (prefers-reduced-motion:reduce){.blob,.liquid-text,.bob,.river,.star,.spin,.unspin{animation:none}[data-reveal]{opacity:1;transform:none;filter:none;transition:none}}
+</style>
+</helmet>
+<div ref="{{rRoot}}" class="live" onMouseMove="{{move}}" onMouseDown="{{down}}" onMouseLeave="{{leave}}" style="position: relative; overflow: hidden; background: #03030A; color: #EAF9FF; font-family: Inter, system-ui, sans-serif">
+
+<div ref="{{rFar}}" aria-hidden="true" style="position: absolute; inset: -60px; pointer-events: none">
+<div class="blob" style="width: 860px; height: 860px; top: -200px; right: -160px; background: radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)"></div>
+<div class="blob" style="width: 640px; height: 640px; top: 420px; left: -220px; background: radial-gradient(circle, #18CCE4, #0E5F70 55%, transparent 75%); opacity: .35; animation-duration: 28s; animation-delay: -9s"></div>
+<div class="blob" style="width: 760px; height: 760px; top: 1300px; left: 30%; background: radial-gradient(circle, #5B4BC4, #1A1240 60%, transparent 75%); opacity: .42; animation-duration: 33s; animation-delay: -4s"></div>
+</div>
+<div ref="{{rMid}}" aria-hidden="true" style="position: absolute; inset: -40px; pointer-events: none">
+<sc-for list="{{stars}}" as="st" hint-placeholder-count="60">
+<span class="star" style="position: absolute; left: {{st.x}}%; top: {{st.y}}%; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #D4CCFF; animation: twinkle {{st.d}}s ease-in-out infinite; animation-delay: {{st.delay}}s"></span>
+</sc-for>
+</div>
+
+
+<div ref="{{rNear}}" style="position: relative">
+
+<section style="position: relative; height: 900px; max-width: 1344px; margin: 0 auto; padding: 0 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px">
+<div style="flex: 1 1 460px; max-width: 560px; display: flex; flex-direction: column; gap: 20px">
+<p data-reveal style="--d: .5s; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #54F0FC">~/aryan/anime $ cat stats.json</p>
+<h1 aria-label="The anime log" style="margin: 0; font-family: Unbounded, sans-serif; font-size: 66px; line-height: 1.04; font-weight: 700; letter-spacing: -0.02em; color: #F2FCFF; min-height: 140px"><span aria-hidden="true">{{t.h1a}}</span><br><span aria-hidden="true" class="liquid-text">{{t.h1b}}</span></h1>
+<p style="position: relative; margin: 0; max-width: 480px; font-size: 17px; line-height: 1.65; color: #9AA9C7"><span style="color: transparent">Everything here streams straight out of my Plex server, refreshed every 15 minutes. Ratings are mine, out of 10, and they are final.</span><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0">{{t.sub}}</span></p>
+</div>
+
+<div data-reveal="pop" style="--d: 1s; position: relative; flex: 0 0 600px; height: 600px">
+<div aria-hidden="true" style="position: absolute; left: 120px; top: 120px; width: 360px; height: 360px; border-radius: 50%; background: radial-gradient(circle, rgba(154,140,245,.3), transparent 70%)"></div>
+<div class="bob" style="position: absolute; left: 140px; top: 140px; width: 320px; height: 320px; animation-duration: 8s">
+<svg aria-hidden="true" width="320" height="320" viewBox="0 0 320 320" style="position: absolute; inset: 0; transform: rotate(-90deg)">
+<circle cx="160" cy="160" r="160" fill="none"></circle>
+<circle cx="160" cy="160" r="152" fill="none" stroke="rgba(84,240,252,.12)" stroke-width="6"></circle>
+<circle cx="160" cy="160" r="152" fill="none" stroke="#78F0FC" stroke-width="6" stroke-linecap="round" stroke-dasharray="955" stroke-dashoffset="573" style="filter: drop-shadow(0 0 10px #30D8F0); animation: ringfill 2.4s cubic-bezier(.2,.8,.2,1) both"></circle>
+</svg>
+<div style="position: absolute; left: 22px; top: 22px; width: 276px; height: 276px; border-radius: 50%; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 36px; box-sizing: border-box; background: radial-gradient(circle at 35% 25%, #3B2A8F, #0B0A1E 75%); box-shadow: inset 0 1px 0 rgba(252,252,252,.35), 0 0 60px rgba(154,140,245,.35)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: #A8F7FD">● now watching</span>
+<span style="font-family: Unbounded, sans-serif; font-size: 24px; line-height: 1.15; font-weight: 700; color: #F2FCFF">[Current show]</span>
+<span style="font-size: 14px; color: #CFE6F2">[S · E] · [N]/[N] eps</span>
+</div>
+</div>
+<sc-for list="{{stats}}" as="s" hint-placeholder-count="4">
+<div class="bob" style="position: absolute; left: {{s.x}}px; top: {{s.y}}px; display: flex; flex-direction: column; gap: 2px; animation-duration: {{s.bob}}s; animation-delay: {{s.delay}}s">
+<span style="font-family: Unbounded, sans-serif; font-size: 34px; font-weight: 700; color: {{s.color}}; text-shadow: 0 0 24px {{s.color}}">{{s.value}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9AA9C7">{{s.label}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="position: relative; padding: 40px 0 60px">
+<div style="max-width: 1344px; margin: 0 auto; padding: 0 48px; box-sizing: border-box">
+<h2 data-reveal style="margin: 0; font-family: Unbounded, sans-serif; font-size: 42px; font-weight: 700; color: #F2FCFF">This month</h2>
+<p data-reveal style="--d: .15s; margin: 8px 0 0; font-size: 15px; color: #9AA9C7">Newest on the left, drifting into the past. Hover to hold the current.</p>
+</div>
+<div class="river-wrap" data-reveal="right" style="--d: .3s; position: relative; margin-top: 36px; height: 220px; overflow: hidden">
+<svg aria-hidden="true" viewBox="0 0 1440 220" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%">
+<path fill="none" stroke="#9A8CF5" stroke-width="1.5" opacity=".4" d="M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120">
+<animate attributeName="d" dur="10s" repeatCount="indefinite" values="M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120;M0,120 C240,170 480,70 720,120 C960,170 1200,70 1440,120;M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120"></animate>
+</path>
+</svg>
+<div class="river" style="position: absolute; left: 0; top: 0; display: flex; gap: 56px; padding-left: 48px; width: max-content">
+<sc-for list="{{river}}" as="r" hint-placeholder-count="12">
+<div class="ep bob" style="display: flex; align-items: center; gap: 14px; margin-top: {{r.dy}}px; animation-duration: {{r.bob}}s; animation-delay: {{r.delay}}s">
+<span class="ep-orb" style="width: 58px; height: 58px; border-radius: 50%; flex-shrink: 0; background: radial-gradient(circle at 35% 30%, {{r.hi}}, {{r.fill}} 70%); box-shadow: 0 0 18px {{r.glow}}, inset 0 1px 0 rgba(252,252,252,.4)"></span>
+<span style="display: flex; flex-direction: column; gap: 3px; white-space: nowrap">
+<span style="font-size: 16px; font-weight: 600; color: #F2FCFF">{{r.title}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #9AA9C7">{{r.meta}}</span>
+</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<section onClick="{{clearFocus}}" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 60px 48px 80px; box-sizing: border-box">
+<h2 data-reveal style="margin: 0; font-family: Unbounded, sans-serif; font-size: 42px; font-weight: 700; color: #F2FCFF">Hall of fame</h2>
+<p data-reveal style="--d: .15s; margin: 8px 0 0; font-size: 15px; color: #9AA9C7">My all-time top rated, sized by rank (ties A–Z). Pop one open.</p>
+<div style="position: relative; height: 580px; margin-top: 24px; overflow: hidden">
+<div style="position: absolute; left: 0; top: 0; width: 1248px; height: 580px; transform-origin: 0 0; transform: {{hallZoom}}; transition: transform 1s cubic-bezier(.65,0,.25,1)">
+<sc-for list="{{hall}}" as="h" hint-placeholder-count="6">
+<button type="button" class="bub" onClick="{{h.pick}}" aria-pressed="{{h.pressed}}" aria-label="{{h.aria}}" style="position: absolute; left: {{h.left}}px; top: {{h.top}}px; width: {{h.size}}px; height: {{h.size}}px; padding: 0; border: 0; background: none; font: inherit; color: inherit; opacity: {{h.opacity}}">
+<span data-reveal="pop" style="--d: {{h.d}}s; display: block; width: 100%; height: 100%"><span class="bob" style="display: block; width: 100%; height: 100%; animation-duration: {{h.bob}}s; animation-delay: {{h.delay}}s">
+<span class="bub-core" style="width: 100%; height: 100%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; padding: 18px; box-sizing: border-box; background: radial-gradient(circle at 35% 28%, {{h.hi}}, {{h.fill}} 72%); box-shadow: 0 0 {{h.glowR}}px {{h.glow}}, inset 0 1px 0 rgba(252,252,252,.45)">
+<span style="font-family: Unbounded, sans-serif; font-size: {{h.rankSize}}px; line-height: 1; font-weight: 700; color: #F2FCFF">{{h.rank}}</span>
+<span style="font-size: {{h.titleSize}}px; font-weight: 600; color: #F2FCFF">{{h.title}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(3,3,10,.45); color: #A8F7FD">{{h.rating}}</span>
+</span>
+</span></span>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{hasFocus}}" hint-placeholder-val="{{ false }}">
+<aside class="panel" onClick="{{stop}}" aria-live="polite" style="position: absolute; right: 0; top: 60px; width: 380px; box-sizing: border-box; display: flex; flex-direction: column; gap: 14px; padding: 30px; border-radius: 32px">
+<button type="button" onClick="{{clearFocus}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(84,240,252,.25); background: none; color: #A8F7FD; font: inherit; font-size: 14px">← All of them</button>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #9A8CF5">Rank {{f.rank}} of all time</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 30px; line-height: 1.1; font-weight: 700; color: #F2FCFF">[Show title]</h3>
+<span style="font-family: Unbounded, sans-serif; font-size: 44px; font-weight: 700; color: #78F0FC; text-shadow: 0 0 24px #30D8F0">{{f.rating}}</span>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA9C7"><span>[genres]</span><span>[N] episodes</span><span>finished [date]</span></div>
+</aside>
+</sc-if>
+</div>
+</section>
+
+<footer data-reveal style="position: relative; max-width: 1344px; margin: 0 auto; padding: 32px 48px 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8796B4">
+<span style="display: inline-flex; align-items: center; gap: 10px"><img src="../assets/kl-logo.png" alt="KoraLabs" style="height: 18px; width: auto">© 2026 Aryan · koralabs.uk</span>
+<span>Last synced [time]</span>
+</footer>
+</div>
+
+<nav aria-label="Planets: site navigation" style="position: fixed; right: 14px; top: 14px; width: 230px; height: 230px; z-index: 40">
+<div aria-hidden="true" style="position: absolute; left: 33px; top: 33px; width: 164px; height: 164px; border-radius: 50%; border: 1px dashed rgba(84,240,252,.22)"></div>
+<div ref="{{rCore}}" aria-current="page" style="position: absolute; left: 77px; top: 77px; width: 76px; height: 76px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #D4CCFF, #5B4BC4 70%); box-shadow: 0 0 34px #D4CCFF, inset 0 1px 0 rgba(252,252,252,.5); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #03030A">ANI<span style="font-size: 9px; letter-spacing: .08em; text-transform: uppercase">Anime</span></div>
+<div class="spin" style="position: absolute; inset: 0; animation: spin 40s linear infinite">
+<sc-for list="{{sys}}" as="m" hint-placeholder-count="5">
+<a href="{{m.href}}" onClick="{{m.go}}" aria-label="{{m.aria}}" class="moon" style="position: absolute; left: {{m.left}}px; top: {{m.top}}px; width: {{m.size}}px; height: {{m.size}}px; display: block">
+<span class="unspin" style="position: relative; display: block; width: 100%; height: 100%; animation: unspin 40s linear infinite">
+<span data-core="1" class="orb-core" style="width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, {{m.hi}}, {{m.fill}} 70%); border: {{m.border}}; box-shadow: 0 0 18px {{m.glow}}, inset 0 1px 0 rgba(252,252,252,.45); font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #03030A">
+<sc-if value="{{m.logo}}" hint-placeholder-val="{{ false }}"><img src="../assets/kl-logo.png" alt="" style="width: 60%; height: auto; filter: drop-shadow(0 0 6px rgba(48,216,240,.8))"></sc-if>
+<sc-if value="{{m.text}}" hint-placeholder-val="{{ true }}"><span>{{m.abbr}}</span></sc-if>
+</span>
+<span class="tip" style="position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: #EAF9FF; text-shadow: 0 2px 10px #03030A">{{m.name}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</nav>
+<sc-if value="{{hasWarp}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{warp.left}}px; top: {{warp.top}}px; width: {{warp.size}}px; height: {{warp.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{warp.hi}}, {{warp.fill}} 70%); box-shadow: 0 0 80px {{warp.hi}}; transform: {{warp.tf}}; transition: transform .95s cubic-bezier(.7,0,.25,1); z-index: 70; pointer-events: none"></div>
+</sc-if>
+<sc-if value="{{hasArr}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{arr.left}}px; top: {{arr.top}}px; width: {{arr.size}}px; height: {{arr.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{arr.hi}}, {{arr.fill}} 70%); box-shadow: 0 0 80px {{arr.hi}}; transform: {{arr.tf}}; opacity: {{arr.op}}; transition: transform 1.15s cubic-bezier(.2,.8,.2,1), opacity .45s ease .85s; z-index: 70; pointer-events: none"></div>
+</sc-if>
+<div class="cursor" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 50; overflow: hidden">
+<svg width="0" height="0" style="position: absolute"><filter id="goo-anime"><feGaussianBlur in="SourceGraphic" stdDeviation="9"></feGaussianBlur><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix></filter></svg>
+<div style="position: absolute; inset: 0; filter: url(#goo-anime); mix-blend-mode: screen; opacity: .7">
+<div ref="{{rB0}}" style="position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; background: #30D8F0"></div>
+<div ref="{{rB1}}" style="position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: #18CCE4"></div>
+<div ref="{{rB2}}" style="position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB3}}" style="position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB4}}" style="position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #3B2A8F"></div>
+</div>
+<div ref="{{rLens}}" style="position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(120,240,252,.4); backdrop-filter: brightness(1.45) saturate(1.7); -webkit-backdrop-filter: brightness(1.45) saturate(1.7); box-shadow: 0 0 30px rgba(48,216,240,.25), inset 0 0 18px rgba(120,240,252,.3)"></div>
+<div ref="{{rDot}}" style="position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #F2FCFF; box-shadow: 0 0 10px #78F0FC"></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2280}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: 0, focus: null };
+    this.boot = Date.now(); this.ts = {}; this.until = this.boot + 3538;
+    this.els = {}; this.r = {};
+    ['root', 'core', 'far', 'mid', 'near', 'lens', 'dot', 'b0', 'b1', 'b2', 'b3', 'b4'].forEach((k) => { this.r[k] = (el) => { this.els[k] = el; }; });
+    this.t = { x: -300, y: -300 }; this.p = [0, 1, 2, 3, 4].map(() => ({ x: -300, y: -300 }));
+    this.m = { x: 0, y: 0 }; this.mc = { x: 0, y: 0 }; this.press = 0;
+  }
+  componentDidMount() {
+    const loop = () => {
+      const t = this.t, p = this.p, E = this.els;
+      p.forEach((q, i) => { const s = i ? p[i - 1] : t; const k = i ? 0.3 : 0.34; q.x += (s.x - q.x) * k; q.y += (s.y - q.y) * k; const el = E['b' + i]; if (el) el.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; });
+      if (E.dot) E.dot.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px)';
+      this.press *= 0.9;
+      if (E.lens) E.lens.style.transform = 'translate(' + p[0].x + 'px,' + p[0].y + 'px) scale(' + (1 + this.press * 0.7) + ')';
+      const mc = this.mc, m = this.m; mc.x += (m.x - mc.x) * 0.06; mc.y += (m.y - mc.y) * 0.06;
+      if (E.far) E.far.style.transform = 'translate(' + (mc.x * -30) + 'px,' + (mc.y * -22) + 'px)';
+      if (E.mid) E.mid.style.transform = 'translate(' + (mc.x * -14) + 'px,' + (mc.y * -10) + 'px)';
+      if (E.near) E.near.style.transform = 'translate(' + (mc.x * 10) + 'px,' + (mc.y * 7) + 'px)';
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    setTimeout(() => this.arriveAt(this.els.core, '#D4CCFF', '#5B4BC4'), 30);
+    setTimeout(() => this.revealSetup(), 60);
+    this.iv = setInterval(() => { if (Date.now() < this.until) this.setState({ now: Date.now() }); }, 45);
+  }
+  startWarp(e, hi, fill) {
+    if (this.leaving) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = e.currentTarget; const core = a.querySelector('[data-core]') || a; const r = core.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight; const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    this.leaving = true;
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ leaving: true, warp: { ...base, tf: 'translate(0px,0px) scale(1)' } });
+    setTimeout(() => this.setState({ warp: { ...base, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } }), 40);
+    setTimeout(() => { a.click(); }, 980);
+  }
+  arriveAt(el, hi, fill) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el ? el.getBoundingClientRect() : { left: W / 2 - 38, top: H / 2 - 38, width: 76 };
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ arr: { ...base, op: 1, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } });
+    setTimeout(() => this.setState({ arr: { ...base, op: 0, tf: 'translate(0px,0px) scale(1)' } }), 80);
+    setTimeout(() => this.setState({ arr: null }), 1800);
+  }
+  revealSetup() {
+    const root = this.els.root; if (!root) return;
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    this.io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.io.unobserve(en.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => this.io.observe(el));
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); cancelAnimationFrame(this.raf); clearInterval(this.iv); }
+  replay(k, wait) { this.ts[k] = Date.now() + (wait || 0); this.until = Math.max(this.until, Date.now() + (wait || 0) + 1700); this.setState({ now: Date.now() }); }
+  scr(k, text, delay, dur) {
+    const now = this.state.now || this.boot; const st = this.ts[k] || (this.boot + delay); const p = (now - st) / dur;
+    if (p >= 1) return text; if (p <= 0) return '';
+    const C = '!<>-_/[]{}=+*^?#%&$@01'; const n = Math.floor(p * text.length); let out = text.slice(0, n);
+    const tail = Math.min(5, text.length - n);
+    for (let i = 0; i < tail; i++) { const ch = text[n + i]; out += ch === ' ' ? ' ' : C[Math.floor(Math.random() * C.length)]; }
+    return out + '▌';
+  }
+  renderVals() {
+    const focus = this.state.focus;
+    const pal = [['#A8F7FD', '#18A9C4', '#30D8F0'], ['#D4CCFF', '#5B4BC4', '#9A8CF5'], ['#FFFFFF', '#3B2A8F', '#9A8CF5']];
+    const spots = [[620, 290, 250], [330, 190, 190], [910, 185, 190], [380, 450, 140], [860, 455, 150], [1110, 330, 130]];
+    const hall = spots.map(([x, y, size], i) => {
+      const c = pal[i === 0 ? 0 : i < 3 ? 1 : 2]; const sel = focus === i;
+      return { rank: '#' + (i + 1), title: '[Show title]', rating: '[x]/10', size, left: x - size / 2, top: y - size / 2,
+        rankSize: i === 0 ? 52 : i < 3 ? 40 : 30, titleSize: i === 0 ? 17 : 14,
+        hi: c[0], fill: c[1], glow: c[2], glowR: sel ? 70 : i === 0 ? 46 : 24, bob: 6 + (i % 3) * 1.1, delay: -i * 0.9,
+        d: 0.2 + i * 0.12, opacity: focus === null || sel ? 1 : 0.18, pressed: sel ? 'true' : 'false', aria: 'Rank ' + (i + 1) + ', [Show title]',
+        pick: (e) => { e.stopPropagation(); this.setState({ focus: i }); } };
+    });
+    const s = 1.3; const f = focus === null ? null : spots[focus];
+    const hallZoom = f ? 'translate(' + Math.round(400 - f[0] * s) + 'px,' + Math.round(290 - f[1] * s) + 'px) scale(' + s + ')' : 'translate(0px,0px) scale(1)';
+    const riverOne = Array.from({ length: 8 }, (_, i) => {
+      const c = pal[i % 3];
+      return { title: '[Show title]', meta: i === 0 ? '[S·E] · latest' : '[S·E] · [date]', dy: [30, 110, 60, 130, 20, 100, 50, 120][i], hi: c[0], fill: c[1], glow: c[2], bob: 5 + (i % 4), delay: -i };
+    });
+    const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 37.7) % 100, y: (i * 61.3 + 13) % 100, s: 1 + (i % 3), d: 3 + (i % 5), delay: -(i % 7) }));
+    return {
+      rFar: this.r.far, rMid: this.r.mid, rNear: this.r.near, rRoot: this.r.root, hasWarp: !!this.state.warp, warp: this.state.warp || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none' },
+      hasArr: !!this.state.arr, arr: this.state.arr || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none', op: 0 },
+      rCore: this.r.core,
+      sys: (() => {
+        const defs = [
+          { name: 'Home', abbr: 'KL', href: 'Main.dc.html', hi: '#1A2A4A', fill: '#0B0A1E', glow: '#30D8F0', logo: true, warp: true, size: 54, border: '1px solid rgba(120,240,252,.5)' },
+          { name: 'Projects', abbr: 'DEV', href: 'Projects.dc.html', hi: '#DDEBFF', fill: '#3B6FD8', glow: '#7FA8FF', warp: true, size: 36 },
+          { name: 'Homelab', abbr: 'LAB', href: 'Homelab.dc.html', hi: '#A8F7FD', fill: '#18A9C4', glow: '#30D8F0', warp: true, size: 38 },
+          { name: 'Anime', abbr: 'ANI', href: 'Anime.dc.html', hi: '#D4CCFF', fill: '#5B4BC4', glow: '#9A8CF5', warp: true, size: 38 },
+          { name: 'Markets', abbr: 'MKT', href: 'Markets.dc.html', hi: '#CCFFF6', fill: '#0F8F84', glow: '#5EEAD4', warp: true, size: 38 },
+          { name: 'Music', abbr: 'MUS', href: 'Music.dc.html', hi: '#FFD6F5', fill: '#B0399A', glow: '#F472D0', warp: true, size: 34 },
+          { name: 'About', abbr: 'ABT', href: 'About.dc.html', hi: '#FFFFFF', fill: '#8FB8C4', glow: '#E6FBFF', warp: true, size: 32 }
+        ].filter((d) => d.name !== 'Anime');
+        return defs.map((d, i) => {
+          const a = (i / defs.length) * Math.PI * 2 - Math.PI / 2;
+          return { ...d, logo: !!d.logo, text: !d.logo, border: d.border || 'none', aria: d.name === 'Home' ? 'Back home to KoraLabs' : 'Go to ' + d.name,
+            left: Math.round(115 + Math.cos(a) * 82 - d.size / 2), top: Math.round(115 + Math.sin(a) * 82 - d.size / 2),
+            go: d.warp ? (e) => this.startWarp(e, d.hi, d.fill) : undefined };
+        });
+      })(),
+      rLens: this.r.lens, rDot: this.r.dot,
+      rB0: this.r.b0, rB1: this.r.b1, rB2: this.r.b2, rB3: this.r.b3, rB4: this.r.b4,
+      t: {
+        h1a: this.scr('h1', 'The anime', 600, 700),
+        h1b: this.scr('h1b', 'log.', 1200, 500), sub: this.scr('sub', "Everything here streams straight out of my Plex server, refreshed every 15 minutes. Ratings are mine, out of 10, and they are final.", 1850, 1188)
+      },
+      stars, hall, hallZoom, hasFocus: focus !== null,
+      f: focus === null ? { rank: '', rating: '' } : { rank: '#' + (focus + 1), rating: '[x]/10' },
+      river: riverOne.concat(riverOne),
+      stats: [
+        { value: '[—]', label: 'episodes this month', color: '#78F0FC', x: 30, y: 70, bob: 6, delay: 0 },
+        { value: '[—]h', label: 'hours this month', color: '#9A8CF5', x: 440, y: 40, bob: 7, delay: -2 },
+        { value: '[—]', label: 'finished in 2026', color: '#9A8CF5', x: 0, y: 470, bob: 6.5, delay: -1 },
+        { value: '[—]', label: 'average rating', color: '#78F0FC', x: 450, y: 480, bob: 7.5, delay: -3 }
+      ],
+      clearFocus: (e) => { if (e) e.stopPropagation(); this.setState({ focus: null }); },
+      stop: (e) => { if (e) e.stopPropagation(); },
+      move: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.t.x = e.clientX - r.left; this.t.y = e.clientY - r.top; this.m.x = ((e.clientX - r.left) / r.width) * 2 - 1; this.m.y = (e.clientY / window.innerHeight) * 2 - 1; },
+      down: () => { this.press = 1; },
+      leave: () => { this.t.x = -300; this.t.y = -300; }
+    };
+  }
+}
+</script>
+</body>
+</html>

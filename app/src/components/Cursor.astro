@@ -1,0 +1,82 @@
+---
+// Liquid blob cursor: bright dot, 5 goo-merged trailing blobs, lens ring.
+// Persisted across page transitions; driven by the rAF loop in effects.ts.
+const blobs = [
+  { s: 48, c: '#30D8F0' },
+  { s: 38, c: '#18CCE4' },
+  { s: 30, c: '#18A9C4' },
+  { s: 22, c: '#5B4BC4' },
+  { s: 16, c: '#3B2A8F' },
+];
+---
+
+<div class="cursor" id="cursor" aria-hidden="true" transition:persist="cursor">
+  <svg width="0" height="0" style="position:absolute">
+    <filter id="goo">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="9"></feGaussianBlur>
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix>
+    </filter>
+  </svg>
+  <div class="goo">
+    {
+      blobs.map((b, i) => (
+        <div
+          class="cb"
+          data-cb={i}
+          style={`left:${-b.s / 2}px;top:${-b.s / 2}px;width:${b.s}px;height:${b.s}px;background:${b.c}`}
+        />
+      ))
+    }
+  </div>
+  <div class="lens" data-lens></div>
+  <div class="dot" data-dot></div>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    overflow: hidden;
+    display: none;
+  }
+  :global(html.has-cursor) .cursor {
+    display: block;
+  }
+  .goo {
+    position: absolute;
+    inset: 0;
+    filter: url(#goo);
+    mix-blend-mode: screen;
+    opacity: 0.7;
+  }
+  .cb,
+  .lens,
+  .dot {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform;
+    transform: translate(-300px, -300px);
+  }
+  .lens {
+    left: -38px;
+    top: -38px;
+    width: 76px;
+    height: 76px;
+    border: 1px solid rgba(120, 240, 252, 0.4);
+    backdrop-filter: brightness(1.45) saturate(1.7);
+    -webkit-backdrop-filter: brightness(1.45) saturate(1.7);
+    box-shadow:
+      0 0 30px rgba(48, 216, 240, 0.25),
+      inset 0 0 18px rgba(120, 240, 252, 0.3);
+  }
+  .dot {
+    left: -4px;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    background: #f2fcff;
+    box-shadow: 0 0 10px #78f0fc;
+  }
+</style>

@@ -1,0 +1,101 @@
+{
+  "updatedAt": "2026-12-11T21:00:00Z",
+  "sample": true,
+  "now": {
+    "watching": { "title": "Frieren: Beyond Journey's End", "season": 2, "episode": 8, "watched": 8, "total": 12, "at": "2026-12-11T20:40:00Z" },
+    "listening": { "track": "Idol", "artist": "YOASOBI", "album": "THE BOOK 3", "at": "2026-12-11T20:55:00Z", "playing": true }
+  },
+  "anime": {
+    "month": { "episodes": 37, "hours": 14.2 },
+    "finishedThisYear": 23,
+    "avgRating": 8.4,
+    "recent": [
+      { "title": "Frieren: Beyond Journey's End", "season": 2, "episode": 8, "watchedAt": "2026-12-11T20:40:00Z" },
+      { "title": "Dandadan", "season": 2, "episode": 12, "watchedAt": "2026-12-10T21:10:00Z" },
+      { "title": "Kaiju No. 8", "season": 2, "episode": 11, "watchedAt": "2026-12-09T19:30:00Z" },
+      { "title": "The Apothecary Diaries", "season": 2, "episode": 24, "watchedAt": "2026-12-07T22:05:00Z" },
+      { "title": "Solo Leveling", "season": 2, "episode": 13, "watchedAt": "2026-12-05T20:15:00Z" },
+      { "title": "Blue Lock", "season": 2, "episode": 14, "watchedAt": "2026-12-03T18:45:00Z" }
+    ],
+    "top": [
+      { "title": "Fullmetal Alchemist: Brotherhood", "rating": 10, "genres": ["Action", "Adventure"], "episodes": 64, "finishedAt": "2025-08-14T20:00:00Z" },
+      { "title": "Steins;Gate", "rating": 10, "genres": ["Sci-fi", "Thriller"], "episodes": 24 },
+      { "title": "Frieren: Beyond Journey's End", "rating": 9 },
+      { "title": "Mob Psycho 100", "rating": 9 },
+      { "title": "Vinland Saga", "rating": 9 },
+      { "title": "Cowboy Bebop", "rating": 8 }
+    ]
+  },
+  "music": {
+    "month": { "plays": 412, "hours": 23.6, "artists": 57, "newAlbums": 6 },
+    "topTracks": [
+      { "track": "Idol", "artist": "YOASOBI", "plays": 41 },
+      { "track": "Blinding Lights", "artist": "The Weeknd", "plays": 33 },
+      { "track": "Kick Back", "artist": "Kenshi Yonezu", "plays": 29 },
+      { "track": "Gurenge", "artist": "LiSA", "plays": 24 },
+      { "track": "Bling-Bang-Bang-Born", "artist": "Creepy Nuts", "plays": 22 },
+      { "track": "Die For You", "artist": "Joji", "plays": 19 },
+      { "track": "Specialz", "artist": "King Gnu", "plays": 17 },
+      { "track": "Starboy", "artist": "The Weeknd", "plays": 15 },
+      { "track": "Lemon", "artist": "Kenshi Yonezu", "plays": 13 },
+      { "track": "Shinunoga E-Wa", "artist": "Fujii Kaze", "plays": 11 }
+    ],
+    "topArtists": [
+      { "artist": "YOASOBI", "plays": 88 },
+      { "artist": "Kenshi Yonezu", "plays": 61 },
+      { "artist": "The Weeknd", "plays": 54 },
+      { "artist": "LiSA", "plays": 40 },
+      { "artist": "Joji", "plays": 33 },
+      { "artist": "King Gnu", "plays": 27 },
+      { "artist": "Creepy Nuts", "plays": 22 },
+      { "artist": "Fujii Kaze", "plays": 18 }
+    ]
+  },
+  "markets": {
+    "pricesAsOf": "2026-12-11",
+    "portfolioPct": 18.4,
+    "holdings": [
+      { "ticker": "IDX-A", "name": "Global all-cap index fund", "type": "index", "weightPct": 30, "sinceBoughtPct": 21.3, "todayPct": 0.4, "spark": [100, 102, 101, 104, 107, 105, 109, 112, 111, 115, 118, 121] },
+      { "ticker": "IDX-B", "name": "S&P 500 index fund", "type": "index", "weightPct": 20, "sinceBoughtPct": 26.8, "todayPct": -0.9, "spark": [100, 103, 106, 104, 109, 113, 111, 117, 120, 124, 128, 127] },
+      { "ticker": "STK-A", "name": "Sample company A", "type": "stock", "weightPct": 14, "sinceBoughtPct": -6.2, "todayPct": 1.8, "spark": [100, 96, 98, 92, 88, 91, 95, 93, 90, 92, 95, 94] },
+      { "ticker": "STK-B", "name": "Sample company B", "type": "stock", "weightPct": 10, "sinceBoughtPct": 41.5, "todayPct": -2.4, "spark": [100, 108, 115, 112, 120, 131, 128, 135, 142, 139, 145, 141] },
+      { "ticker": "OTH-A", "name": "Sample other holding", "type": "other", "weightPct": 8, "sinceBoughtPct": 4.1, "todayPct": 0.1, "spark": [100, 101, 100, 102, 103, 102, 103, 104, 103, 104, 105, 104] },
+      { "ticker": "STK-C", "name": "Sample company C", "type": "stock", "weightPct": 7, "sinceBoughtPct": 12.7, "todayPct": 0.6, "spark": [100, 97, 101, 105, 103, 108, 106, 110, 109, 112, 111, 113] },
+      { "ticker": "IDX-C", "name": "FTSE 100 index fund", "type": "index", "weightPct": 6, "sinceBoughtPct": 9.9, "todayPct": 0.7, "spark": [100, 101, 103, 102, 104, 105, 104, 106, 108, 107, 109, 110] },
+      { "ticker": "STK-D", "name": "Sample company D", "type": "stock", "weightPct": 2.5, "sinceBoughtPct": -3.1, "todayPct": 0.9, "spark": [100, 99, 97, 98, 96, 97] },
+      { "ticker": "STK-E", "name": "Sample company E", "type": "stock", "weightPct": 1.5, "sinceBoughtPct": 15.2, "todayPct": -0.3, "spark": [100, 103, 108, 112, 113, 115] },
+      { "ticker": "OTH-B", "name": "Sample other holding B", "type": "other", "weightPct": 1, "sinceBoughtPct": 0.4, "todayPct": 0, "spark": [100, 100, 101, 100, 100, 100] }
+    ],
+    "indices": [      { "name": "FTSE 100", "todayPct": 0.7, "volatility": 0.3 },
+      { "name": "S&P 500", "todayPct": -0.9, "volatility": 0.7 },
+      { "name": "Global all-cap", "todayPct": 0.2, "volatility": 0.2 }
+    ],
+    "tape": [ { "sym": "GBP/USD", "pct": 0.12 } ],
+    "summary": "Sample summary: US shares slipped on rate worries while the FTSE edged up on miners. This text is written each evening by the local model.",
+    "news": [
+      { "source": "Sample Wire", "url": "https://example.com/1", "headline": "Sample headline: index funds close the week higher", "publishedAt": "2026-12-11T18:00:00Z", "take": "Sample take: a calm week for broad trackers.", "tickers": ["IDX-A", "FTSE 100"], "inPortfolio": true },
+      { "source": "Sample News", "url": "https://example.com/2", "headline": "Sample headline: tech shares wobble ahead of results", "publishedAt": "2026-12-11T15:30:00Z", "take": "Sample take: short-term noise for a long-term holder.", "tickers": ["STK-B"], "inPortfolio": true },
+      { "source": "Sample Daily", "url": "https://example.com/3", "headline": "Sample headline: pound steady against the dollar", "publishedAt": "2026-12-11T12:10:00Z", "take": "Sample take: little change for overseas holdings.", "tickers": ["GBP/USD"], "inPortfolio": false },
+      { "source": "Sample Wire", "url": "https://example.com/4", "headline": "Sample headline: miners lift the FTSE 100", "publishedAt": "2026-12-11T10:45:00Z", "take": "Sample take: commodity prices did the heavy lifting.", "tickers": ["FTSE 100", "Mining"], "inPortfolio": false }
+    ]
+  },
+  "homelab": {    "uptimeDays": 42, "containersUp": 15, "containersTotal": 16, "cpuPct": 12, "storagePct": 63,
+    "services": [
+      { "id": "nginx", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "site", "status": "running", "upSince": "2026-12-10T19:00:00Z" },
+      { "id": "pihole", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "immich", "status": "running", "upSince": "2026-11-28T08:00:00Z" },
+      { "id": "n8n", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "ollama", "status": "running", "upSince": "2026-12-01T08:00:00Z" },
+      { "id": "flaresolverr", "status": "unhealthy", "upSince": "2026-12-09T08:00:00Z" },
+      { "id": "prowlarr", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "sonarr", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "radarr", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "plex", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "lidarr", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "beets", "status": "running", "upSince": "2026-10-30T08:00:00Z" },
+      { "id": "slskd", "status": "stopped", "upSince": "" },
+      { "id": "spotify-to-plex", "status": "running", "upSince": "2026-10-30T08:00:00Z" }
+    ]
+  }
+}

@@ -1,0 +1,200 @@
+---
+// Fixed top-right "solar system" on every page except Home:
+// this page's planet in the centre, KL (home) + sibling planets orbiting it.
+// Phones get a single KL planet that goes straight Home instead.
+import { planets, orbitOrder, type PlanetId } from '../data/planets';
+
+interface Props {
+  current: Exclude<PlanetId, 'home'>;
+}
+const { current } = Astro.props;
+const me = planets[current];
+const home = planets.home;
+
+const sizes: Record<PlanetId, number> = { home: 54, projects: 36, homelab: 38, anime: 38, markets: 38, music: 34, about: 32 };
+const defs = (['home', ...orbitOrder] as PlanetId[]).filter((id) => id !== current).map((id) => planets[id]);
+const moons = defs.map((p, i) => {
+  const a = (i / defs.length) * Math.PI * 2 - Math.PI / 2;
+  const size = sizes[p.id];
+  return {
+    ...p,
+    size,
+    left: Math.round(115 + Math.cos(a) * 82 - size / 2),
+    top: Math.round(115 + Math.sin(a) * 82 - size / 2),
+  };
+});
+---
+
+<nav class="corner" aria-label="Planets: site navigation" data-corner data-leave="fade">
+  <a href={home.href} class="home-btn" data-planet="home" data-hi={home.glow} data-fill={home.fill}>
+    <span
+      data-core
+      class="orb-core body is-home"
+      style={`background:radial-gradient(circle at 35% 30%, ${home.hi}, ${home.fill} 70%);box-shadow:0 0 22px ${home.glow}, inset 0 1px 0 rgba(252,252,252,.45)`}
+    >
+      <img src="/brand/kl-logo-240.webp" alt="" width="240" height="178" />
+    </span>
+    <span class="sr-only">Back home to KoraLabs</span>
+  </a>
+  <div class="system" id="corner-system">
+    <div class="ring" aria-hidden="true"></div>
+    <a
+      href={me.href}
+      aria-current="page"
+      class="core"
+      data-arrive={current}
+      style={`background:radial-gradient(circle at 35% 30%, ${me.hi}, ${me.fill} 70%);box-shadow:0 0 34px ${me.hi}, inset 0 1px 0 rgba(252,252,252,.5)`}
+    >
+      {me.abbr}<span>{me.name}</span>
+    </a>
+    <div class="spin orbit">
+      {
+        moons.map((m) => (
+          <a
+            href={m.href}
+            class="moon"
+            data-planet={m.id}
+            data-hi={m.id === 'home' ? '#30D8F0' : m.hi}
+            data-fill={m.fill}
+            style={`left:${m.left}px;top:${m.top}px;width:${m.size}px;height:${m.size}px`}
+          >
+            <span class="unspin inner">
+              <span
+                data-core
+                class={`orb-core body${m.id === 'home' ? ' is-home' : ''}`}
+                style={`background:radial-gradient(circle at 35% 30%, ${m.hi}, ${m.fill} 70%);box-shadow:0 0 18px ${m.glow}, inset 0 1px 0 rgba(252,252,252,.45)`}
+              >
+                {m.id === 'home' ? <img src="/brand/kl-logo-240.webp" alt="" width="240" height="178" /> : <span aria-hidden="true">{m.abbr}</span>}
+              </span>
+              <span class="tip">{m.id === 'home' ? <><span class="sr-only">Back </span>Home<span class="sr-only"> to KoraLabs</span></> : <><span class="sr-only">Go to </span>{m.name}</>}</span>
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+</nav>
+
+<style>
+  .corner {
+    position: fixed;
+    right: 14px;
+    top: 14px;
+    width: 230px;
+    height: 230px;
+    z-index: 40;
+  }
+  .system {
+    position: absolute;
+    inset: 0;
+  }
+  .orbit {
+    position: absolute;
+    inset: 0;
+    animation-duration: 40s;
+  }
+  .orbit :global(.unspin) {
+    animation-duration: 40s;
+  }
+  .ring {
+    position: absolute;
+    left: 33px;
+    top: 33px;
+    width: 164px;
+    height: 164px;
+    border-radius: 50%;
+    border: 1px dashed rgba(84, 240, 252, 0.22);
+  }
+  .core {
+    position: absolute;
+    left: 77px;
+    top: 77px;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    color: #03030a;
+  }
+  .core span {
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .moon {
+    position: absolute;
+    display: block;
+    color: var(--text);
+  }
+  .inner {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .body {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    color: #03030a;
+  }
+  .body.is-home {
+    border: 1px solid rgba(120, 240, 252, 0.5);
+  }
+  .body img {
+    width: 60%;
+    height: auto;
+    filter: drop-shadow(0 0 6px rgba(48, 216, 240, 0.8));
+  }
+  .tip {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    margin-top: 6px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    text-shadow: 0 2px 10px #03030a;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+  .moon:hover .tip,
+  .moon:focus-visible .tip {
+    opacity: 1;
+  }
+  .home-btn {
+    display: none;
+  }
+
+  /* Phones: no orbit, just the KL planet in the corner as the way back home. */
+  @media (max-width: 767px) {
+    .corner {
+      right: 12px;
+      top: 12px;
+      width: auto;
+      height: auto;
+    }
+    .system {
+      display: none;
+    }
+    .home-btn {
+      display: block;
+      width: 56px;
+      height: 56px;
+    }
+  }
+</style>

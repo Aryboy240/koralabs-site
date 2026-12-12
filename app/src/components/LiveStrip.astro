@@ -1,0 +1,109 @@
+---
+// Ambient live line bottom-left of the home hero: watching / listening / lab.
+---
+
+<div class="live" data-reveal data-live-strip style="--d: .3s" data-hero-follow>
+  <a href="/anime" data-live="watching" data-planet="anime" data-hi="#D4CCFF" data-fill="#5B4BC4">
+    <span class="dot" data-core style="--c:#9A8CF5" aria-hidden="true"></span>watching <span class="v"><span class="skeleton"></span></span>
+  </a>
+  <a href="/music" data-live="listening" data-planet="music" data-hi="#FFD6F5" data-fill="#B0399A">
+    <span class="dot" data-core style="--c:#30D8F0" aria-hidden="true"></span>listening <span class="v"><span class="skeleton"></span></span>
+  </a>
+  <a href="/homelab" data-live="lab" data-planet="homelab" data-hi="#A8F7FD" data-fill="#18A9C4">
+    <span class="dot" data-core style="--c:#5EEAD4" aria-hidden="true"></span>lab <span class="v"><span class="skeleton"></span></span>
+  </a>
+  <span class="synced" data-synced hidden></span>
+</div>
+
+<script>
+  import { loadStats, renderSynced } from '../lib/stats';
+
+  async function fill() {
+    const strip = document.querySelector<HTMLElement>('[data-live-strip]');
+    if (!strip) return;
+    const res = await loadStats();
+    const s = res.stats;
+    const set = (key: string, value: string | null) => {
+      const a = strip.querySelector<HTMLElement>(`[data-live="${key}"]`);
+      if (!a) return;
+      if (!value) {
+        a.hidden = true;
+        return;
+      }
+      a.hidden = false;
+      a.querySelector('.v')!.textContent = value;
+    };
+    if (!res.fresh || !s) {
+      ['watching', 'listening', 'lab'].forEach((k) => set(k, null));
+      const synced = strip.querySelector<HTMLElement>('[data-synced]')!;
+      synced.hidden = false;
+      renderSynced(res);
+      return;
+    }
+    const w = s.now?.watching;
+    const l = s.now?.listening;
+    const h = s.homelab;
+    set('watching', w?.title ? `${w.title} · S${w.season}E${w.episode}` : null);
+    set('listening', l?.track ? `${l.track} — ${l.artist}` : null);
+    set('lab', h ? `${h.containersUp}/${h.containersTotal} up` : null);
+  }
+  document.addEventListener('astro:page-load', fill);
+</script>
+
+<style>
+  .live {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 44px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    z-index: 2;
+  }
+  .live a,
+  .synced {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--muted);
+  }
+  .live a[hidden],
+  .synced[hidden] {
+    display: none;
+  }
+  .live a:hover .v {
+    color: var(--cyan-pale);
+  }
+  .v {
+    color: var(--text);
+    max-width: 34ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 10px var(--c);
+    flex: none;
+  }
+  @media (max-width: 767px) {
+    .live {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      flex-direction: column;
+      gap: 0;
+      font-size: 12px;
+    }
+    .v {
+      max-width: 24ch;
+    }
+  }
+</style>

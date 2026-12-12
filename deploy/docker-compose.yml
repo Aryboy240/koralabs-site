@@ -1,0 +1,69 @@
+# koralabs.uk site container + read-only Docker API for n8n. Run from deploy/ with:
+#   docker compose up -d
+# Nothing here publishes a host port: the reverse proxy reaches the site over the shared network
+# named by PROXY_NETWORK in deploy/.env (not committed).
+
+networks:
+  proxy:
+    name: ${PROXY_NETWORK:?set PROXY_NETWORK in deploy/.env}
+    external: true
+
+services:
+  koralabs-site:
+    image: nginx:1.27-alpine
+    container_name: koralabs-site
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases:
+          - koralabs-site
+    expose:
+      - "80"
+    volumes:
+      - ../app/dist:/usr/share/nginx/html:ro   # built site (npm run build in app/)
+      - ../data:/srv/data:ro                   # stats.json + covers/, written by n8n
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    read_only: true
+    tmpfs:
+      - /var/cache/nginx
+      - /var/run
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/healthz"]
+      interval: 1m
+      timeout: 5s
+      retries: 3
+
+  # Read-only Docker API for the n8n stats workflow (container list + status only).
+  # n8n calls http://docker-socket-proxy:2375. The raw socket is never mounted into n8n or the site.
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:0.3
+    container_name: docker-socket-proxy
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases:
+          - docker-socket-proxy
+    expose:
+      - "2375"
+    environment:
+      # allow: GET /containers/json, /containers/{id}/json, /containers/{id}/stats, /info, /version
+      - CONTAINERS=1
+      - INFO=1
+      # everything else off, and no write methods at all
+      - POST=0
+      - IMAGES=0
+      - NETWORKS=0
+      - VOLUMES=0
+      - EXEC=0
+      - BUILD=0
+      - COMMIT=0
+      - SERVICES=0
+      - TASKS=0
+      - SECRETS=0
+      - CONFIGS=0
+      - PLUGINS=0
+      - SYSTEM=0
+      - EVENTS=0
+      - AUTH=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro

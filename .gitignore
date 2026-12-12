@@ -1,0 +1,23 @@
+node_modules/
+app/dist/
+app/.astro/
+
+# Live data is written by n8n on the server; only the sample is tracked.
+data/*
+!data/stats.sample.json
+!data/README.md
+!data/SCHEMA.md
+!data/stats.schema.json
+
+# local screenshots / scratch
+shots/
+.env
+.env.*
+
+# React Bits source: licence forbids redistributing the components. Restore with: cd app && node scripts/fetch-bits.mjs
+app/src/components/bits/
+
+
+# n8n: credential ids and the generated workflow (contains them)
+n8n/**/credentials.local.json
+n8n/**/workflow.ts

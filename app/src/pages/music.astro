@@ -1,0 +1,590 @@
+---
+// /music: spinning vinyl + now playing + equaliser, floating month stats,
+// top 10 tracks as liquid bars, most-played artists as a bubble cluster. Data: src/scripts/music.ts.
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import HeroTitle from '../components/HeroTitle.astro';
+
+const blobs = [
+  { w: 880, top: -220, right: '-180px', bg: 'radial-gradient(circle at 40% 40%, #B0399A, #0B0A1E 60%, transparent 75%)' },
+  { w: 700, top: 560, left: '-240px', bg: 'radial-gradient(circle, #3B2A8F, #1A1240 60%, transparent 75%)', dur: 28, delay: -9 },
+  { w: 760, top: 1500, right: '8%', bg: 'radial-gradient(circle, #5B4BC4, #0B0A1E 58%, transparent 75%)', opacity: 0.4, dur: 33, delay: -4 },
+  { w: 640, top: 2500, left: '12%', bg: 'radial-gradient(circle, #B0399A, #0B0A1E 60%, transparent 75%)', opacity: 0.35, dur: 26, delay: -14 },
+];
+const eq = Array.from({ length: 16 }, (_, i) => ({ dur: (0.7 + ((i * 0.37) % 0.85)).toFixed(2), delay: -((i * 0.23) % 1).toFixed(2) }));
+const mstats = [
+  { key: 'plays', label: 'plays this month', color: '#F472D0', bob: 6, d: 0.1 },
+  { key: 'hours', label: 'listened this month', color: '#9A8CF5', bob: 7, d: 0.2 },
+  { key: 'artists', label: 'different artists', color: '#30D8F0', bob: 6.5, d: 0.3 },
+  { key: 'albums', label: 'new albums added', color: '#FFD6F5', bob: 7.5, d: 0.4 },
+];
+---
+
+<Base
+  title="Music · KoraLabs"
+  description="What I'm listening to, live from my Plex music library: now playing, this month's top tracks and most-played artists."
+  planet="music"
+  blobs={blobs}
+  starColor="#FFD6F5"
+>
+  <div data-music>
+    <section class="hero">
+      <div class="intro" data-leave="text">
+        <p class="prompt pink" data-reveal style="--d: .2s">~/aryan/music $ now-playing</p>
+        <HeroTitle
+          lineA="On"
+          lineB="repeat."
+          tint="magenta"
+          durA={400}
+          durB={600}
+          delay={600}
+          sub="Straight out of my Plex music library: what is playing right now, what has been on repeat this month, and who I cannot stop listening to."
+        />
+        <p class="synced mono" data-reveal data-hero-follow><span data-synced><span class="skeleton"></span></span></p>
+      </div>
+
+      <div class="deck" data-reveal="pop" style="--d: .6s">
+        <div class="turntable" data-turntable>
+          <div class="deck-glow" aria-hidden="true"></div>
+          <div class="vinyl" aria-hidden="true">
+            <div class="sheen"></div>
+            <div class="label"></div>
+            <div class="spindle"></div>
+          </div>
+          <svg class="arm" aria-hidden="true" width="160" height="220" viewBox="0 0 160 220">
+            <circle cx="130" cy="20" r="16" fill="#1A1240" stroke="rgba(255,214,245,.5)"></circle>
+            <path d="M130,20 L118,150 L80,196" fill="none" stroke="#E6FBFF" stroke-width="5" stroke-linecap="round"></path>
+            <rect x="66" y="186" width="26" height="16" rx="4" fill="#FFD6F5" transform="rotate(-38 79 194)"></rect>
+          </svg>
+        </div>
+        <div class="now">
+          <span class="now-label mono" data-now-label>● NOW PLAYING</span>
+          <span class="now-track" data-now-track><span class="skeleton" style="min-width:10ch"></span></span>
+          <span class="now-artist" data-now-artist></span>
+        </div>
+        <div class="eq" aria-hidden="true">
+          {eq.map((b) => <span class="eqbar" style={`animation-duration:${b.dur}s;animation-delay:${b.delay}s`} />)}
+        </div>
+      </div>
+    </section>
+
+    <section class="mstats">
+      {
+        mstats.map((s) => (
+          <div class="mstat" data-reveal style={`--d:${s.d}s`}>
+            <span class="mstat-v bob" data-mstat={s.key} style={`color:${s.color};text-shadow:0 0 28px ${s.color};animation-duration:${s.bob}s`}>
+              —
+            </span>
+            <span class="mstat-l mono">{s.label}</span>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="tracks">
+      <h2 data-reveal>Top tracks this month</h2>
+      <p class="lede" data-reveal style="--d: .15s">Counted from my Plex play history. The bars fill up as you scroll down to them.</p>
+      <ol class="bars" data-tracks></ol>
+    </section>
+
+    <section class="artists">
+      <h2 data-reveal>Most played artists</h2>
+      <p class="lede" data-reveal style="--d: .15s">Sized by how much I have played them this month. Hover to see the numbers.</p>
+      <div class="cluster-stage" data-cluster-stage>
+        <ul class="cluster" data-artists aria-label="Most played artists this month"></ul>
+      </div>
+    </section>
+  </div>
+
+  <Footer note="Play counts from my own Plex server · refreshed every 15 min" />
+</Base>
+
+<script>
+  import '../scripts/music';
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 900px;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    /* top padding keeps the tonearm clear of the fixed corner system */
+    padding: 130px var(--gutter) 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .intro {
+    --h1-size: 66px;
+    --sub-size: 17px;
+    --sub-max: 500px;
+    flex: 1 1 460px;
+    max-width: 580px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .prompt.pink {
+    color: #f472d0;
+  }
+  .synced {
+    margin: 0;
+    font-size: 12px;
+    color: var(--label);
+  }
+  .deck {
+    position: relative;
+    flex: 0 0 560px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    padding-top: 40px;
+  }
+  .turntable {
+    position: relative;
+    width: 420px;
+    height: 420px;
+  }
+  .deck-glow {
+    position: absolute;
+    inset: -50px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244, 114, 208, 0.35), transparent 68%);
+  }
+  .vinyl {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, #0b0a1e 0 3px, #15122e 3px 5px);
+    box-shadow:
+      0 0 60px rgba(244, 114, 208, 0.35),
+      inset 0 0 0 1px rgba(255, 214, 245, 0.2);
+    animation: vinyl 6s linear infinite;
+    animation-play-state: paused;
+  }
+  .turntable.playing .vinyl {
+    animation-play-state: running;
+  }
+  @keyframes vinyl {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 30deg,
+      transparent 0 20%,
+      rgba(255, 214, 245, 0.12) 25%,
+      transparent 32% 70%,
+      rgba(168, 247, 253, 0.1) 76%,
+      transparent 82%
+    );
+  }
+  .label {
+    position: absolute;
+    left: 130px;
+    top: 130px;
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #ffd6f5, #b0399a 72%);
+    box-shadow: 0 0 30px #f472d0;
+  }
+  .spindle {
+    position: absolute;
+    left: 203px;
+    top: 203px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #03030a;
+  }
+  /* tonearm swings onto the record while something is playing */
+  .arm {
+    position: absolute;
+    right: -40px;
+    top: -20px;
+    overflow: visible;
+    transform-origin: 130px 20px;
+    transform: rotate(-18deg);
+    transition: transform 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    filter: drop-shadow(0 0 6px rgba(255, 214, 245, 0.6));
+  }
+  .turntable.playing .arm {
+    transform: none;
+  }
+  .now {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+    max-width: 520px;
+  }
+  .now-label {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: #f472d0;
+  }
+  .now-track {
+    font-family: var(--font-head);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .now-artist {
+    font-size: 15px;
+    color: #cfe6f2;
+  }
+  .eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+    height: 44px;
+  }
+  .eqbar {
+    display: block;
+    width: 6px;
+    height: 18%;
+    border-radius: 3px;
+    background: linear-gradient(#ffd6f5, #f472d0);
+    box-shadow: 0 0 8px #f472d0;
+    animation: eq 1s ease-in-out infinite;
+    animation-play-state: paused;
+  }
+  .deck:has(.playing) .eqbar {
+    animation-play-state: running;
+  }
+  @keyframes eq {
+    0%,
+    100% {
+      height: 18%;
+    }
+    50% {
+      height: 100%;
+    }
+  }
+
+  .mstats {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 20px var(--gutter) 40px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .mstat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mstat-v {
+    font-family: var(--font-head);
+    font-size: 48px;
+    font-weight: 700;
+  }
+  .mstat-l {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 42px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .lede {
+    margin: 8px 0 0;
+    max-width: 600px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .tracks {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 90px var(--gutter) 40px;
+  }
+  .bars {
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .bars :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .bars :global(.rank) {
+    width: 40px;
+    flex-shrink: 0;
+    text-align: right;
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .bars :global(.bar) {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    height: 58px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(11, 10, 30, 0.5);
+    border: 1px solid rgba(244, 114, 208, 0.14);
+  }
+  .bars :global(.fill) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 999px;
+    box-shadow: 0 0 24px rgba(244, 114, 208, 0.3);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
+  }
+  .bars :global(li.in .fill) {
+    transform: scaleX(1);
+  }
+  /* a slow liquid shimmer across each filled bar */
+  .bars :global(.fill::after) {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255, 233, 250, 0.18) 50%, transparent 70%);
+    background-size: 220% 100%;
+    animation: liquid 5s ease-in-out infinite;
+  }
+  @keyframes liquid {
+    0%,
+    100% {
+      background-position: 120% 0;
+    }
+    50% {
+      background-position: -20% 0;
+    }
+  }
+  .bars :global(.bar-text) {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 24px;
+  }
+  .bars :global(.bar-title) {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .bars :global(.bar-title span) {
+    font-weight: 400;
+    color: #e9d9f2;
+  }
+  .bars :global(.bar-plays) {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #ffe9fa;
+  }
+  .bars :global(.empty),
+  .cluster :global(.empty) {
+    color: var(--muted);
+  }
+
+  .artists {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 90px var(--gutter) 60px;
+  }
+  .cluster-stage {
+    position: relative;
+    height: 560px;
+    margin-top: 30px;
+    overflow: hidden;
+  }
+  .cluster {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1248px;
+    height: 560px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transform-origin: 0 0;
+  }
+  .cluster :global(li) {
+    position: absolute;
+  }
+  .cluster :global(.artist) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    cursor: default;
+  }
+  .cluster :global(.bob) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cluster :global(.acore) {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    padding: 14px;
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  .cluster :global(.artist:hover .acore),
+  .cluster :global(.artist:focus-visible .acore) {
+    transform: scale(1.08);
+  }
+  .cluster :global(.aname) {
+    font-weight: 700;
+    color: var(--heading);
+    text-shadow: 0 1px 8px rgba(3, 3, 10, 0.6);
+  }
+  .cluster :global(.plays) {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(3, 3, 10, 0.45);
+    color: #ffe9fa;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .cluster :global(.artist:hover .plays),
+  .cluster :global(.artist:focus-visible .plays) {
+    opacity: 1;
+  }
+
+  @media (max-width: 1100px) {
+    .hero {
+      padding-top: 140px;
+      justify-content: center;
+    }
+    .intro {
+      --h1-size: 54px;
+    }
+  }
+  @media (max-width: 767px) {
+    .hero {
+      min-height: 0;
+      padding-top: 110px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .intro {
+      flex: none;
+    }
+    .deck {
+      flex: none;
+      padding-top: 10px;
+    }
+    .turntable {
+      width: 420px;
+      zoom: 0.62;
+    }
+    .now-track {
+      font-size: 20px;
+    }
+    .mstats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .mstat-v {
+      font-size: 34px;
+    }
+    h2 {
+      font-size: 30px;
+    }
+    .tracks {
+      padding-top: 56px;
+    }
+    .bars :global(li) {
+      gap: 10px;
+    }
+    .bars :global(.rank) {
+      width: 26px;
+      font-size: 16px;
+    }
+    .bars :global(.bar) {
+      height: 50px;
+    }
+    .bars :global(.bar-text) {
+      padding: 0 16px;
+    }
+    .bars :global(.bar-title) {
+      font-size: 14px;
+    }
+    .bars :global(.bar-plays) {
+      font-size: 11px;
+    }
+    /* artists: wrapped cluster, plays always visible (no hover on touch) */
+    .cluster-stage {
+      height: auto;
+      overflow: visible;
+    }
+    .cluster {
+      position: relative;
+      width: auto;
+      height: auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      transform: none !important;
+    }
+    .cluster :global(li) {
+      position: relative;
+      left: auto !important;
+      top: auto !important;
+      zoom: 0.6;
+    }
+    .cluster :global(.plays) {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .vinyl,
+    .eqbar,
+    .bars :global(.fill::after) {
+      animation: none !important;
+    }
+    .bars :global(.fill) {
+      transform: none;
+      transition: none;
+    }
+    .arm {
+      transition: none;
+    }
+  }
+</style>

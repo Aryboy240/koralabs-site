@@ -1,0 +1,84 @@
+{
+  "$comment": "Cards for the /about carousel (add, remove or reorder freely). art = one of: game, badminton, chess, chip, watching, vinyl, network, cap, invest. live = 'watching' | 'listening' fills the title from stats.json. image = { src, alt } replaces the line art with a picture from public/. Empty 'line' = not shown (TODO lines are Aryan's to write).",
+  "cards": [
+    {
+      "id": "game",
+      "label": "Favourite game",
+      "title": "Clair Obscur: Expedition 33",
+      "line": "For those who come after 🗣️💥",
+      "color": "#F472D0",
+      "art": "game",
+      "image": { "src": "/about/expedition-33.webp", "alt": "Clair Obscur: Expedition 33 key art: the expedition crossing a shattered landscape" }
+    },
+    {
+      "id": "sport",
+      "label": "Favourite sport",
+      "title": "Badminton",
+      "line": "Doing some badminton training fr fr 🔥",
+      "color": "#30D8F0",
+      "art": "badminton"
+    },
+    {
+      "id": "chess",
+      "label": "Also play",
+      "title": "Chess",
+      "line": "And he sacrifices, THE ROOOOOOKKKKKKK ♟️♟️♟️",
+      "color": "#D4CCFF",
+      "art": "chess"
+    },
+    {
+      "id": "workstation",
+      "label": "The workstation",
+      "title": "Ryzen 9 7950X + RTX 5090",
+      "line": "ASUS ROG Strix B650-A · 64GB DDR5-6000 · Curve Optimiser −30 · two OLED monitors",
+      "color": "#7FA8FF",
+      "art": "chip"
+    },
+    {
+      "id": "watching",
+      "label": "Currently watching",
+      "title": "Something good",
+      "line": "Pulled live from my Plex. Everything I rate lives on the Anime page.",
+      "color": "#9A8CF5",
+      "art": "watching",
+      "live": "watching",
+      "link": { "href": "/anime", "text": "Anime page →", "planet": "anime" }
+    },
+    {
+      "id": "listening",
+      "label": "On repeat",
+      "title": "Something on repeat",
+      "line": "Whatever I've played most this month, straight from my music library.",
+      "color": "#F472D0",
+      "art": "vinyl",
+      "live": "listening",
+      "link": { "href": "/music", "text": "Music page →", "planet": "music" }
+    },
+    {
+      "id": "selfhosted",
+      "label": "Self-hosted",
+      "title": "Seventeen services",
+      "line": "Media, photo backup, ad-blocking and automation, all on one headless box.",
+      "color": "#30D8F0",
+      "art": "network",
+      "link": { "href": "/homelab", "text": "Explore the lab →", "planet": "homelab" }
+    },
+    {
+      "id": "studied",
+      "label": "Studied",
+      "title": "BSc Computer Science, First",
+      "line": "First-class honours from Aston University, class of 2026.",
+      "color": "#E6FBFF",
+      "art": "cap"
+    },
+    {
+      "id": "investing",
+      "label": "Also into",
+      "title": "Long-term investing",
+      "line": "I'd buy the dip, but it just keeps dipping 😭🙏",
+      "color": "#5EEAD4",
+      "art": "invest",
+      "link": { "href": "/markets", "text": "Markets page →", "planet": "markets" }
+    }
+  ]
+}

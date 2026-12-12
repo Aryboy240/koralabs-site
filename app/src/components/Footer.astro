@@ -1,0 +1,38 @@
+---
+interface Props {
+  /** right-hand note; pages with live data show "Last synced …" via [data-synced] */
+  note?: string;
+  synced?: boolean;
+}
+const { note = 'Self-hosted · stats refresh every 15 min', synced = false } = Astro.props;
+---
+
+<footer class="foot" data-reveal>
+  <span class="brand"><img src="/brand/kl-logo-240.webp" alt="KoraLabs" width="240" height="178" />© 2026 Aryan · koralabs.uk</span>
+  {synced ? <span data-synced>Last synced <span class="skeleton" /></span> : <span>{note}</span>}
+</footer>
+
+<style>
+  .foot {
+    position: relative;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 32px var(--gutter) 48px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--label);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand img {
+    height: 18px;
+    width: auto;
+  }
+</style>

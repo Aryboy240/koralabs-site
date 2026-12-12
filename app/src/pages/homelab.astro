@@ -1,0 +1,605 @@
+---
+// /homelab: full-screen service map. Structure from src/data/homelab.json,
+// live status from stats.json; layout physics, zoom and panel in src/scripts/homelab.ts.
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import HeroTitle from '../components/HeroTitle.astro';
+import lab from '../data/homelab.json';
+
+type GroupId = keyof typeof lab.groups;
+const groups = lab.groups;
+const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], size: n.big ? 80 : 60, i }));
+const byGroup = (Object.keys(groups) as GroupId[]).map((id) => ({ id, ...groups[id], nodes: nodes.filter((n) => n.group === id) }));
+const neighbours = (id: string) =>
+  lab.links.filter(([a, b]) => a === id || b === id).map(([a, b]) => nodes.find((n) => n.id === (a === id ? b : a))!.name);
+const count = nodes.length;
+
+const blobs = [
+  { w: 820, top: -200, left: '18%', bg: 'radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)' },
+  { w: 700, top: 500, right: '-120px', bg: 'radial-gradient(circle, #18CCE4, #0E5F70 55%, transparent 75%)', opacity: 0.38, dur: 28, delay: -9 },
+  { w: 600, top: 560, left: '-200px', bg: 'radial-gradient(circle, #2E1F7A, #140F38 60%, transparent 75%)', opacity: 0.45, dur: 32, delay: -4 },
+];
+---
+
+<Base
+  title="Homelab · KoraLabs"
+  description={`My homelab: one headless box running ${count} services, drawn as a live, explorable map.`}
+  planet="homelab"
+  blobs={blobs}
+>
+  <section class="lab" data-lab>
+    <header class="intro" data-lab-intro data-leave="text">
+      <p class="prompt" data-reveal style="--d: .2s">~/aryan/homelab $ docker ps</p>
+      <HeroTitle
+        lineA="The lab"
+        durA={800}
+        sub="One headless box, seventeen services, all talking to each other. Move around. Click anything."
+      />
+    </header>
+
+    <!-- Map (≥768px) -->
+    <div class="stage-wrap" data-stage-wrap>
+      <div class="stage" data-stage>
+        <svg class="edges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
+          {
+            lab.links.map(([a, b]) => (
+              <g data-edge={`${a}|${b}`}>
+                <path class="edge-base" fill="none" />
+                <path class="edge-flow" fill="none" stroke-linecap="round" />
+              </g>
+            ))
+          }
+        </svg>
+        {
+          nodes.map((n) => (
+            <button
+              type="button"
+              class="node"
+              data-node={n.id}
+              aria-pressed="false"
+              aria-label={`${n.name}, ${n.g.label}`}
+              style={`--c:${n.g.color};left:${n.x - 70}px;top:${n.y - n.size / 2}px`}
+            >
+              <span class="node-in" data-reveal="pop" style={`--d:${(0.5 + n.i * 0.05).toFixed(2)}s`}>
+                <span class="orb" style={`animation-duration:${5 + (n.i % 4) * 0.9}s;animation-delay:${-n.i * 0.7}s`}>
+                  <span
+                    class="core"
+                    style={`width:${n.size}px;height:${n.size}px;background:radial-gradient(circle at 35% 30%, ${n.g.hi}, ${n.g.fill} 70%);box-shadow:0 0 26px ${n.g.color}, inset 0 1px 0 rgba(252,252,252,.5)`}
+                  >
+                    <span class="ring" aria-hidden="true" />
+                    <span class="abbr">{n.abbr}</span>
+                  </span>
+                  <span class="name">{n.name}</span>
+                </span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <aside class="panel" data-lab-panel aria-live="polite" hidden>
+      <button type="button" class="back" data-lab-back>← Whole lab</button>
+      <span class="p-group mono" data-p-group></span>
+      <h2 data-p-name></h2>
+      <p class="p-desc" data-p-desc></p>
+      <div class="p-meta mono">
+        <span class="p-status" data-p-status><span class="dot" aria-hidden="true"></span><span data-p-status-text></span></span>
+        <span data-p-uptime></span>
+        <span data-p-runtime></span>
+      </div>
+      <div class="p-links">
+        <span class="p-links-h">Talks to</span>
+        <div class="chips" data-p-links></div>
+      </div>
+    </aside>
+
+    <div class="ambient mono" data-reveal style="--d: 1.2s">
+      <span><span class="dot" aria-hidden="true" style="--c:#5EEAD4"></span><span data-amb="containers"><span class="skeleton"></span></span> containers up</span>
+      <span><span data-amb="uptime">—</span> days uptime</span>
+      <span>CPU <span data-amb="cpu">—</span>%</span>
+      <span>Storage <span data-amb="storage">—</span>%</span>
+      <span class="synced" data-synced hidden></span>
+    </div>
+    <ul class="legend" data-reveal style="--d: 1.3s" aria-label="Legend">
+      {
+        byGroup.map((g) => (
+          <li>
+            <span class="dot" aria-hidden="true" style={`--c:${g.color}`} />
+            {g.label}
+          </li>
+        ))
+      }
+      <li class="legend-status"><span class="dot stopped" aria-hidden="true"></span>stopped</li>
+    </ul>
+
+    <!-- Small screens: grouped list -->
+    <div class="list" data-lab-list>
+      {
+        byGroup.map((g) => (
+          <section class="list-group" data-reveal>
+            <h2 style={`color:${g.color}`}>{g.label}</h2>
+            <ul>
+              {g.nodes.map((n) => (
+                <li>
+                  <details data-list-node={n.id}>
+                    <summary>
+                      <span
+                        class="list-orb"
+                        aria-hidden="true"
+                        style={`background:radial-gradient(circle at 35% 30%, ${g.hi}, ${g.fill} 70%);box-shadow:0 0 14px ${g.color}`}
+                      >
+                        {n.abbr}
+                      </span>
+                      <span class="list-name">{n.name}</span>
+                      <span class="list-status" data-list-status />
+                    </summary>
+                    <p>{n.desc}</p>
+                    <p class="list-links mono">Talks to: {neighbours(n.id).join(', ')}</p>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </section>
+
+  <Footer synced />
+</Base>
+
+<script>
+  import '../scripts/homelab';
+</script>
+
+<style>
+  .lab {
+    position: relative;
+    height: 100vh;
+    min-height: 880px;
+    overflow: hidden;
+  }
+  .intro {
+    --h1-size: 60px;
+    --sub-size: 16px;
+    --sub-max: 440px;
+    position: absolute;
+    left: var(--gutter);
+    top: 112px;
+    max-width: 440px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.6s;
+  }
+  .intro.dim {
+    opacity: 0;
+  }
+  .stage-wrap {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1200px;
+    height: 760px;
+    margin: -390px 0 0 -600px;
+    transform-origin: 50% 50%;
+  }
+  .stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 760px;
+    transform-origin: 0 0;
+    transition: transform 1s cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .edges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .edge-base {
+    stroke: #1e2a4a;
+    stroke-width: 1.5;
+    opacity: 0.7;
+    transition: opacity 0.6s;
+  }
+  .edge-flow {
+    stroke: #30d8f0;
+    stroke-width: 1.6;
+    opacity: 0.55;
+    stroke-dasharray: 4 16;
+    animation: flow 2.6s linear infinite;
+    transition:
+      opacity 0.6s,
+      stroke-width 0.4s,
+      stroke 0.4s;
+  }
+  @keyframes flow {
+    to {
+      stroke-dashoffset: -40;
+    }
+  }
+  .lab.picked .edge-base {
+    opacity: 0.2;
+  }
+  .lab.picked .edge-flow {
+    opacity: 0.12;
+  }
+  .lab.picked :global(g.on) .edge-base {
+    opacity: 0.7;
+  }
+  .lab.picked :global(g.on) .edge-flow {
+    opacity: 1;
+    stroke: #78f0fc;
+    stroke-width: 3;
+    animation-duration: 1.2s;
+  }
+
+  .node {
+    position: absolute;
+    width: 140px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--c);
+    cursor: pointer;
+    touch-action: none;
+    transition: opacity 0.6s;
+    will-change: transform;
+  }
+  .node-in {
+    display: block;
+  }
+  .orb {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .core {
+    position: relative;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+      box-shadow 0.4s,
+      filter 0.4s;
+  }
+  .node:hover .core,
+  .node:focus-visible .core {
+    transform: scale(1.12);
+  }
+  .abbr {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: #03030a;
+  }
+  .name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    text-shadow: 0 2px 12px #03030a;
+  }
+  .ring {
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    opacity: 0;
+  }
+  .node[aria-pressed='true'] .ring {
+    animation: ring 2s ease-out infinite;
+  }
+  @keyframes ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+  .lab.picked .node.far {
+    opacity: 0.25;
+  }
+  /* live status: differs in lightness + outline, not just hue */
+  .node[data-status='stopped'] .core {
+    filter: saturate(0.3) brightness(0.55);
+    outline: 2px dashed var(--amber);
+    outline-offset: 4px;
+  }
+  .node[data-status='unhealthy'] .core {
+    outline: 2px solid var(--amber);
+    outline-offset: 4px;
+  }
+
+  .panel {
+    position: absolute;
+    right: var(--gutter);
+    top: 50%;
+    width: 380px;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px;
+    border-radius: 32px;
+    background: rgba(11, 10, 30, 0.6);
+    border: 1px solid rgba(84, 240, 252, 0.16);
+    border-top-color: rgba(120, 240, 252, 0.34);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    z-index: 3;
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .panel[hidden] {
+    display: none;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      margin-top: 18px;
+    }
+    to {
+      opacity: 1;
+      margin-top: 0;
+    }
+  }
+  .back {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(84, 240, 252, 0.25);
+    background: none;
+    color: var(--cyan-pale);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .p-group {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .panel h2 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 32px;
+    line-height: 1.1;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .p-desc {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: #b8c6de;
+  }
+  .p-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .p-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .p-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .p-links-h {
+    font-size: 13px;
+    color: var(--label);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips :global(button) {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 0;
+    background: rgba(48, 216, 240, 0.14);
+    color: var(--cyan-pale);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chips :global(button:hover) {
+    background: rgba(48, 216, 240, 0.26);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c, #5eead4);
+    box-shadow: 0 0 10px var(--c, #5eead4);
+    flex: none;
+  }
+  .dot.stopped {
+    --c: #4a4f66;
+    box-shadow: none;
+    outline: 1.5px dashed var(--amber);
+    outline-offset: 2px;
+  }
+  .ambient {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 36px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    font-size: 13px;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .ambient > span {
+    display: inline-flex;
+    align-items: center;
+    white-space: pre;
+  }
+  .ambient .dot {
+    margin-right: 8px;
+  }
+  .ambient > span[hidden] {
+    display: none;
+  }
+  .legend {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 36px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 13px;
+    color: var(--muted);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .legend .dot {
+    width: 10px;
+    height: 10px;
+  }
+
+  .list {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    .lab {
+      height: auto;
+      min-height: 0;
+      overflow: visible;
+      padding: 110px var(--gutter) 40px;
+    }
+    .intro {
+      position: relative;
+      left: auto;
+      top: auto;
+      --h1-size-sm: 40px;
+    }
+    .stage-wrap,
+    .panel,
+    .legend {
+      display: none !important;
+    }
+    .ambient {
+      position: relative;
+      left: auto;
+      bottom: auto;
+      margin-top: 24px;
+      font-size: 12px;
+      gap: 6px 18px;
+    }
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      margin-top: 32px;
+    }
+    .list-group h2 {
+      margin: 0 0 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .list-group ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    details {
+      border-radius: 20px;
+      background: rgba(11, 10, 30, 0.55);
+      border: 1px solid rgba(84, 240, 252, 0.14);
+      padding: 0 16px;
+    }
+    summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 60px;
+      cursor: pointer;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    .list-orb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #03030a;
+    }
+    .list-name {
+      font-weight: 600;
+      flex: 1;
+    }
+    .list-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    details p {
+      margin: 0 0 14px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #b8c6de;
+    }
+    .list-links {
+      font-size: 12px;
+      color: var(--label) !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .edge-flow,
+    .node[aria-pressed='true'] .ring,
+    .panel {
+      animation: none !important;
+    }
+    .stage {
+      transition: opacity 0.3s;
+    }
+  }
+</style>

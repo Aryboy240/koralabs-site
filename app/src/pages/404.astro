@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import HeroTitle from '../components/HeroTitle.astro';
+import { planets, orbitOrder } from '../data/planets';
+---
+
+<Base title="Lost in space · KoraLabs" description="This page drifted out of orbit." planet="home">
+  <section class="lost">
+    <p class="prompt" data-reveal style="--d: .2s">~/aryan $ cd ./that-page</p>
+    <HeroTitle lineA="Lost in" lineB="space." durA={500} durB={400} sub="That page drifted out of orbit. Pick a planet and fly somewhere real." />
+    <nav class="planets" aria-label="Planets: site navigation" data-reveal data-hero-follow>
+      <a href="/" data-planet="home" data-hi="#30D8F0" data-fill="#0B0A1E">
+        <span data-core class="dot" style="background:radial-gradient(circle at 35% 30%, #1A2A4A, #0B0A1E 70%);box-shadow:0 0 14px #30D8F0"></span>Home
+      </a>
+      {
+        orbitOrder.map((id) => {
+          const p = planets[id];
+          return (
+            <a href={p.href} data-planet={p.id} data-hi={p.hi} data-fill={p.fill}>
+              <span data-core class="dot" style={`background:radial-gradient(circle at 35% 30%, ${p.hi}, ${p.fill} 70%);box-shadow:0 0 14px ${p.glow}`} />
+              {p.name}
+            </a>
+          );
+        })
+      }
+    </nav>
+  </section>
+</Base>
+
+<style>
+  .lost {
+    --h1-size: 62px;
+    max-width: var(--page-max);
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 180px var(--gutter) 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .planets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    padding-top: 10px;
+  }
+  .planets a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--text);
+    font-weight: 600;
+  }
+  .dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+</style>

@@ -1,0 +1,6 @@
+{
+  "$comment": "Hand-written notes for the /markets galaxy, keyed by display ticker. The holdings themselves (weights, returns) come from Trading212 via n8n into stats.json. Here you can add 'why' (shown as 'Why I hold it'), and optionally override 'name' or 'type' (index | stock | other). Percentages only: never put amounts, prices or account details here.",
+  "notes": {
+    "EXAMPLE": { "why": "A sentence or two on your reasoning: what you believe about it, and what would make you sell.", "type": "index" }
+  }
+}

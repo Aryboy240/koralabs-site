@@ -1,0 +1,89 @@
+---
+// Far layer (morphing liquid blobs) + mid layer (twinkling stars).
+// The rAF loop in effects.ts moves [data-layer] elements for parallax.
+// This is the CSS fallback; the WebGL Liquid Ether replaces the far layer in step 2 on desktop.
+export interface Blob {
+  w: number;
+  top: number;
+  left?: string;
+  right?: string;
+  bg: string;
+  opacity?: number;
+  dur?: number;
+  delay?: number;
+}
+interface Props {
+  blobs?: Blob[];
+  starColor?: string;
+}
+
+const homeBlobs: Blob[] = [
+  { w: 860, top: -220, left: '-180px', bg: 'radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)' },
+  { w: 720, top: 160, right: '-200px', bg: 'radial-gradient(circle, #18CCE4, #0E5F70 55%, transparent 75%)', opacity: 0.38, dur: 28, delay: -9 },
+  { w: 700, top: 1100, left: '25%', bg: 'radial-gradient(circle, #2E1F7A, #140F38 60%, transparent 75%)', opacity: 0.45, dur: 32, delay: -4 },
+  { w: 640, top: 1500, right: '5%', bg: 'radial-gradient(circle, #30D8F0, #0B3A47 60%, transparent 75%)', opacity: 0.3, dur: 26, delay: -14 },
+];
+const { blobs = homeBlobs, starColor = '#A8F7FD' } = Astro.props;
+
+const stars = Array.from({ length: 60 }, (_, i) => ({
+  x: (i * 37.7) % 100,
+  y: (i * 61.3 + 13) % 100,
+  s: 1 + (i % 3),
+  d: 3 + (i % 5),
+  delay: -(i % 7),
+}));
+
+const blobStyle = (b: Blob) =>
+  [
+    `width:${b.w}px`,
+    `height:${b.w}px`,
+    `top:${b.top}px`,
+    b.left ? `left:${b.left}` : '',
+    b.right ? `right:${b.right}` : '',
+    `background:${b.bg}`,
+    b.opacity != null ? `opacity:${b.opacity}` : '',
+    b.dur ? `animation-duration:${b.dur}s` : '',
+    b.delay ? `animation-delay:${b.delay}s` : '',
+  ]
+    .filter(Boolean)
+    .join(';');
+---
+
+<div class="bg-far" data-layer="far" aria-hidden="true">
+  {blobs.map((b) => <div class="blob" style={blobStyle(b)} />)}
+</div>
+<div class="bg-mid" data-layer="mid" aria-hidden="true" style={`--star:${starColor}`}>
+  {
+    stars.map((s) => (
+      <span
+        class="star"
+        style={`left:${s.x}%;top:${s.y}%;width:${s.s}px;height:${s.s}px;animation-duration:${s.d}s;animation-delay:${s.delay}s`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .bg-far {
+    position: absolute;
+    inset: -60px;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bg-mid {
+    position: absolute;
+    inset: -40px;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--star);
+    animation: twinkle 4s ease-in-out infinite;
+  }
+  @media (max-width: 767px) {
+    .bg-far :global(.blob) {
+      filter: blur(60px);
+    }
+  }
+</style>

@@ -1,0 +1,602 @@
+---
+// /projects: five numbered planets that jump to each chapter, one chapter per project,
+// then the build-time "More on my GitHub" grid.
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import HeroTitle from '../components/HeroTitle.astro';
+import { getRepos, LANG_COLOURS } from '../lib/github';
+
+const PAL = {
+  cyan: { hi: '#A8F7FD', fill: '#18A9C4', glow: '#30D8F0' },
+  violet: { hi: '#D4CCFF', fill: '#5B4BC4', glow: '#9A8CF5' },
+  magenta: { hi: '#FFD6F5', fill: '#B0399A', glow: '#F472D0' },
+};
+// [left, top, size, bob] from the mockup's jump-nav
+const JUMP = [
+  [5, 170, 108, 5.5],
+  [113, 270, 92, 6.5],
+  [221, 120, 92, 7.5],
+  [329, 250, 80, 8.5],
+  [437, 150, 84, 9.5],
+];
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order).map((p) => p.data);
+const repos = await getRepos();
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' });
+const num = (i: number) => String(i + 1).padStart(2, '0');
+const privateCount = projects.filter((p) => !p.link).length;
+const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five'];
+
+const blobs = [
+  { w: 880, top: -220, right: '-180px', bg: 'radial-gradient(circle at 40% 40%, #3B6FD8, #0B0A1E 60%, transparent 75%)' },
+  { w: 700, top: 560, left: '-240px', bg: 'radial-gradient(circle, #3B2A8F, #1A1240 60%, transparent 75%)', dur: 28, delay: -9 },
+  { w: 760, top: 1500, right: '8%', bg: 'radial-gradient(circle, #18CCE4, #0B0A1E 58%, transparent 75%)', opacity: 0.4, dur: 33, delay: -4 },
+  { w: 640, top: 2500, left: '12%', bg: 'radial-gradient(circle, #3B6FD8, #0B0A1E 60%, transparent 75%)', opacity: 0.35, dur: 26, delay: -14 },
+  { w: 700, top: 3600, right: '10%', bg: 'radial-gradient(circle, #3B2A8F, #1A1240 60%, transparent 75%)', opacity: 0.4, dur: 30, delay: -6 },
+  { w: 700, top: 4700, left: '5%', bg: 'radial-gradient(circle, #3B6FD8, #0B0A1E 60%, transparent 75%)', opacity: 0.35, dur: 29, delay: -11 },
+];
+---
+
+<Base
+  title="Projects · KoraLabs"
+  description="Things I've built: a cloud video platform, an AI code reviewer, an optician practice app, a team e-commerce site and a self-hosted Discord music bot."
+  planet="projects"
+  blobs={blobs}
+  starColor="#CCFFF6"
+>
+  <section class="hero">
+    <div class="intro" data-leave="text">
+      <p class="prompt blue" data-reveal style="--d: .2s">~/aryan/projects $ ls -la</p>
+      <HeroTitle
+        lineA="Things I've"
+        lineB="built."
+        tint="blue"
+        durA={600}
+        durB={600}
+        delay={600}
+        sub="Five headline projects, from a cloud video platform to an AI code reviewer a real team uses, plus everything else on my GitHub. Scroll through, or pick a planet to jump straight in."
+      />
+    </div>
+    <nav class="jump" aria-label="Jump to a project" data-reveal="pop" style="--d: .6s">
+      <div class="jump-orbit" aria-hidden="true"></div>
+      {
+        projects.map((p, i) => {
+          const [left, top, size, bob] = JUMP[i] ?? JUMP[JUMP.length - 1];
+          const c = PAL[p.palette] ?? PAL.cyan;
+          return (
+            <a href={`#${p.slug}`} class="jumper" style={`left:${left}px;top:${top}px`}>
+              <span class="bob" style={`animation-duration:${bob}s;animation-delay:${-i}s`}>
+                <span
+                  class="jcore"
+                  style={`width:${size}px;height:${size}px;background:radial-gradient(circle at 35% 28%, ${c.hi}, ${c.fill} 72%);box-shadow:0 0 30px ${c.glow}, inset 0 1px 0 rgba(252,252,252,.45)`}
+                >
+                  {num(i)}
+                </span>
+              </span>
+              <span class="jname">{p.name}</span>
+            </a>
+          );
+        })
+      }
+    </nav>
+  </section>
+
+  {
+    projects.map((p, i) => {
+      const c = PAL[p.palette] ?? PAL.cyan;
+      const flip = i % 2 === 1;
+      return (
+        <section id={p.slug} class="chapter">
+          <svg class="divider" aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none">
+            <path fill="none" stroke={c.glow} stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20">
+              <animate
+                attributeName="d"
+                dur={`${9 + i}s`}
+                repeatCount="indefinite"
+                values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"
+              />
+            </path>
+          </svg>
+          <div class:list={['row', { flip }]}>
+            <div class="visual" data-reveal="pop" style="--d: .15s">
+              <div class="planet bob" style="animation-duration: 8s">
+                <div class="planet-glow" aria-hidden="true" style={`background:radial-gradient(circle, ${c.glow}55, transparent 68%)`} />
+                <div
+                  class="planet-body"
+                  style={`background:radial-gradient(circle at 35% 28%, ${c.hi}, ${c.fill} 72%);box-shadow:0 0 70px ${c.glow}, inset 0 2px 0 rgba(252,252,252,.5)`}
+                >
+                  <span class="planet-num">{num(i)}</span>
+                  <span class="planet-slug">{p.slug}</span>
+                </div>
+              </div>
+              {p.screenshot && (
+                <img class="shot" src={p.screenshot.src} alt={p.screenshot.alt} loading="lazy" decoding="async" />
+              )}
+              {!p.screenshot && p.screenshotCaption && <div class="shot-slot">{p.screenshotCaption}</div>}
+            </div>
+            <div class="text" data-reveal={flip ? 'left' : 'right'} style="--d: .25s">
+              <span class="label mono" style={`color:${c.glow}`}>
+                {p.chapterLabel}
+              </span>
+              <h2>{p.name}</h2>
+              <p class="lead">{p.lead}</p>
+              <div class="block">
+                <span class="block-h">The problem</span>
+                <p>{p.problem}</p>
+              </div>
+              <div class="block">
+                <span class="block-h">How it works</span>
+                <p>{p.how}</p>
+              </div>
+              <ul class="highlights">
+                {p.highlights.map((h) => (
+                  <li>
+                    <span aria-hidden="true" style={`background:${c.glow};box-shadow:0 0 10px ${c.glow}`} />
+                    {h}
+                  </li>
+                ))}
+              </ul>
+              <ul class="chips" aria-label="Stack">
+                {p.stack.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              {p.link ? (
+                <a class="gh" href={p.link} rel="noopener">
+                  View the code on GitHub →
+                </a>
+              ) : (
+                <span class="private">{p.privateNote ?? p.note}</span>
+              )}
+            </div>
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <section id="more" class="more">
+    <h2 data-reveal>More on my GitHub</h2>
+    <p class="lede" data-reveal style="--d: .15s">
+      Smaller tools, experiments and automations. This list fills itself from my public repos, newest first.
+    </p>
+    {
+      repos.length > 0 && (
+        <ul class="repos">
+          {repos.map((r, i) => {
+            const lang = (r.language && LANG_COLOURS[r.language]) || '#8796B4';
+            return (
+              <li data-reveal="pop" style={`--d:${(0.05 + (i % 4) * 0.07).toFixed(2)}s`}>
+                <a class="repo" href={r.url} rel="noopener">
+                  <span class="repo-card bob" style={`animation-duration:${6 + (i % 4)}s;animation-delay:${-i * 0.6}s`}>
+                    <span class="repo-name mono">
+                      <span aria-hidden="true" class="lang-dot" style={`background:${lang};box-shadow:0 0 10px ${lang}`} />
+                      {r.name}
+                    </span>
+                    {r.description && <span class="repo-desc">{r.description}</span>}
+                    <span class="repo-meta mono">
+                      {r.language && <span>{r.language}</span>}
+                      <span>★ {r.stars}</span>
+                      <span>updated {fmt(r.updated)}</span>
+                    </span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+    <a class="all" href="https://github.com/Aryboy240" rel="noopener" data-reveal style="--d: .3s">Everything on GitHub →</a>
+  </section>
+
+  <Footer note={`${words[privateCount] ?? privateCount} of these are private, so only their descriptions are public`} />
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 820px;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .intro {
+    --h1-size: 66px;
+    --sub-size: 17px;
+    --sub-max: 500px;
+    flex: 1 1 460px;
+    max-width: 580px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .prompt.blue {
+    color: #7fa8ff;
+  }
+  .jump {
+    position: relative;
+    flex: 0 0 560px;
+    height: 520px;
+  }
+  .jump-orbit {
+    position: absolute;
+    left: 30px;
+    top: 230px;
+    width: 500px;
+    height: 60px;
+    border-top: 1px dashed rgba(127, 168, 255, 0.25);
+    border-radius: 50%;
+  }
+  .jumper {
+    position: absolute;
+    width: 116px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    color: var(--text);
+  }
+  .jumper .bob {
+    display: block;
+  }
+  .jcore {
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+    color: #03030a;
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+  }
+  .jumper:hover .jcore,
+  .jumper:focus-visible .jcore {
+    transform: scale(1.15);
+  }
+  .jname {
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 2px 10px #03030a;
+  }
+
+  .chapter {
+    position: relative;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 90px var(--gutter);
+    scroll-margin-top: 20px;
+  }
+  .divider {
+    position: absolute;
+    left: var(--gutter);
+    top: 0;
+    width: calc(100% - 2 * var(--gutter));
+    height: 40px;
+    overflow: visible;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 56px;
+  }
+  .row.flip {
+    flex-direction: row-reverse;
+  }
+  .visual {
+    flex: 1 1 380px;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+  .planet {
+    position: relative;
+    width: 300px;
+    height: 300px;
+  }
+  .planet-glow {
+    position: absolute;
+    inset: -40px;
+    border-radius: 50%;
+  }
+  .planet-body {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    color: #03030a;
+  }
+  .planet-num {
+    font-family: var(--font-head);
+    font-size: 72px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .planet-slug {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .shot {
+    display: block;
+    max-width: 100%;
+    max-height: 420px;
+    width: auto;
+    height: auto;
+    border-radius: 24px;
+    border: 1px solid rgba(127, 168, 255, 0.22);
+    border-top-color: rgba(221, 235, 255, 0.32);
+    box-shadow: 0 20px 60px rgba(3, 3, 10, 0.6);
+  }
+  .shot-slot {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 24px;
+    background: rgba(11, 10, 30, 0.6);
+    border: 1px solid rgba(127, 168, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--label);
+    font-size: 14px;
+  }
+  .text {
+    flex: 1 1 520px;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .label {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .text h2,
+  .more h2 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1.05;
+    color: var(--heading);
+  }
+  .lead {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .block {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .block-h {
+    font-size: 13px;
+    color: var(--label);
+  }
+  .block p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.65;
+    color: #b8c6de;
+  }
+  .highlights {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .highlights li {
+    display: flex;
+    gap: 12px;
+    font-size: 15px;
+    line-height: 1.55;
+    color: #cfe6f2;
+  }
+  .highlights li span {
+    flex-shrink: 0;
+    margin-top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+  .chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chips li {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(127, 168, 255, 0.12);
+    color: #c7d7ff;
+  }
+  .gh {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border-radius: 999px;
+    background: linear-gradient(100deg, #ddebff, #7fa8ff);
+    color: #03030a;
+    font-weight: 600;
+    font-size: 15px;
+    box-shadow: 0 0 26px rgba(127, 168, 255, 0.3);
+    transition: box-shadow 0.3s;
+  }
+  .gh:hover {
+    color: #03030a;
+    box-shadow: 0 0 40px rgba(127, 168, 255, 0.5);
+  }
+  .private {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 14px;
+    color: var(--label);
+  }
+
+  .more {
+    position: relative;
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 100px var(--gutter) 60px;
+  }
+  .more h2 {
+    font-size: 42px;
+  }
+  .lede {
+    margin: 8px 0 0;
+    max-width: 600px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+  .repos {
+    margin: 40px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .repo {
+    display: block;
+    height: 100%;
+    color: var(--text);
+  }
+  .repo-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    border-radius: 26px;
+    background: rgba(11, 10, 30, 0.5);
+    border: 1px solid rgba(127, 168, 255, 0.16);
+    border-top-color: rgba(221, 235, 255, 0.3);
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .repo:hover .repo-card,
+  .repo:focus-visible .repo-card {
+    border-color: rgba(127, 168, 255, 0.5);
+    box-shadow: 0 0 30px rgba(127, 168, 255, 0.2);
+  }
+  .repo-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--heading);
+    word-break: break-word;
+  }
+  .lang-dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .repo-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .repo-meta {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12px;
+    color: var(--label);
+  }
+  .all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    margin-top: 32px;
+    padding: 0 24px;
+    border-radius: 999px;
+    border: 1px solid rgba(127, 168, 255, 0.35);
+    color: #ddebff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  @media (max-width: 1100px) {
+    .hero {
+      padding-top: 140px;
+      justify-content: center;
+    }
+    .intro {
+      --h1-size: 54px;
+    }
+  }
+  @media (max-width: 767px) {
+    .hero {
+      min-height: 0;
+      padding-top: 110px;
+      padding-bottom: 20px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .intro {
+      flex: none;
+    }
+    .jump {
+      flex: none;
+      width: 560px;
+      zoom: 0.6;
+      align-self: center;
+    }
+    .chapter {
+      padding-top: 64px;
+      padding-bottom: 64px;
+    }
+    .row {
+      gap: 32px;
+    }
+    .planet {
+      width: 200px;
+      height: 200px;
+    }
+    .planet-num {
+      font-size: 52px;
+    }
+    .text h2,
+    .more h2 {
+      font-size: 32px;
+    }
+    .lead {
+      font-size: 18px;
+    }
+  }
+</style>

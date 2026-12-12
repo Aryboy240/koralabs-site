@@ -1,0 +1,21 @@
+---
+// The planet that flies to the centre and fills the screen during a page change.
+// Persisted across the swap so the old page's fling and the new page's arrival are one continuous shape.
+---
+
+<div id="warp" class="warp" aria-hidden="true" transition:persist="warp"></div>
+
+<style>
+  .warp {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    z-index: 95;
+    pointer-events: none;
+    display: none;
+    will-change: transform, opacity;
+  }
+</style>

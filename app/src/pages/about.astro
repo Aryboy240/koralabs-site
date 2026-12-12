@@ -1,0 +1,343 @@
+---
+// /about: hero + a 3D ring of cards (src/data/about.json) rotating in perspective.
+// Ring maths, autoplay, swipe and live titles in src/scripts/about.ts.
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import HeroTitle from '../components/HeroTitle.astro';
+import AboutArt from '../components/AboutArt.astro';
+import about from '../data/about.json';
+import { planets, type PlanetId } from '../data/planets';
+
+const cards = about.cards as {
+  id: string;
+  label: string;
+  title: string;
+  line: string;
+  color: string;
+  art: string;
+  live?: 'watching' | 'listening';
+  image?: { src: string; alt: string };
+  link?: { href: string; text: string; planet?: string };
+}[];
+const N = cards.length;
+const STEP = 360 / N;
+const R = 500;
+
+const blobs = [
+  { w: 880, top: -220, right: '-180px', bg: 'radial-gradient(circle at 40% 40%, #8FB8C4, #0B0A1E 60%, transparent 75%)', opacity: 0.35 },
+  { w: 700, top: 420, left: '-240px', bg: 'radial-gradient(circle, #3B2A8F, #1A1240 60%, transparent 75%)', dur: 28, delay: -9 },
+  { w: 760, top: 900, right: '10%', bg: 'radial-gradient(circle, #18CCE4, #0B0A1E 58%, transparent 75%)', opacity: 0.32, dur: 33, delay: -4 },
+];
+---
+
+<Base
+  title="About · KoraLabs"
+  description="The off-the-clock version of Aryan: games, badminton, chess, the workstation, the homelab and a first-class Computer Science degree from Aston."
+  planet="about"
+  blobs={blobs}
+  starColor="#E6FBFF"
+>
+  <section class="hero">
+    <div class="intro" data-leave="text">
+      <p class="prompt white" data-reveal style="--d: .2s">~/aryan $ whoami --more</p>
+      <HeroTitle
+        lineA="About"
+        lineB="me."
+        tint="white"
+        durA={500}
+        durB={400}
+        delay={600}
+        sub="The off-the-clock version: what I play, what I watch, what I run at home, and the machine I do it all on. It spins by itself, or take the wheel."
+      />
+    </div>
+  </section>
+
+  <section class="carousel" aria-roledescription="carousel" aria-label="Things about me" data-carousel data-step={STEP} data-n={N}>
+    <div class="viewport" data-reveal="pop" style="--d: .4s">
+      <div class="floor" aria-hidden="true"></div>
+      <div class="ring" data-ring>
+        {
+          cards.map((c, i) => {
+            const p = c.link?.planet ? planets[c.link.planet as PlanetId] : undefined;
+            return (
+              <article
+                class="card"
+                data-card={i}
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${N}: ${c.label}`}
+                style={`--c:${c.color};transform:rotateY(${(i * STEP).toFixed(3)}deg) translateZ(${R}px)`}
+              >
+                <div class="card-in">
+                  {c.image ? (
+                    <div class="art photo">
+                      <img src={c.image.src} alt={c.image.alt} width="560" height="321" loading="lazy" decoding="async" draggable="false" />
+                    </div>
+                  ) : (
+                    <div class="art" aria-hidden="true">
+                      <AboutArt art={c.art} id={c.id} />
+                    </div>
+                  )}
+                  <span class="label mono">{c.label}</span>
+                  <h2 data-live={c.live}>{c.title}</h2>
+                  {c.line && <p>{c.line}</p>}
+                  {c.link && (
+                    <a
+                      href={c.link.href}
+                      class="card-link"
+                      data-planet={p?.id}
+                      data-hi={p?.hi}
+                      data-fill={p?.fill}
+                    >
+                      {c.link.text}
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })
+        }
+      </div>
+    </div>
+    <div class="controls" data-reveal style="--d: .6s">
+      <button type="button" class="arrow" data-prev aria-label="Previous card">←</button>
+      <div class="dots">
+        {
+          cards.map((c, i) => (
+            <button type="button" class="dot" data-dot={i} aria-label={`Show ${c.title}`}>
+              <span />
+            </button>
+          ))
+        }
+      </div>
+      <button type="button" class="arrow" data-next aria-label="Next card">→</button>
+    </div>
+    <p class="caption mono" aria-live="polite" data-caption>1 / {N} · {cards[0].title}</p>
+  </section>
+
+  <Footer note="Made with too much coffee and a homelab that never sleeps" />
+</Base>
+
+<script>
+  import '../scripts/about';
+</script>
+
+<style>
+  .hero {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 170px var(--gutter) 20px;
+  }
+  .intro {
+    --h1-size: 66px;
+    --sub-size: 17px;
+    --sub-max: 500px;
+    max-width: 580px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .prompt.white {
+    color: #e6fbff;
+  }
+
+  .carousel {
+    position: relative;
+    padding: 40px 0 60px;
+  }
+  .viewport {
+    position: relative;
+    height: 560px;
+    perspective: 1800px;
+    perspective-origin: 50% 30%;
+    touch-action: pan-y;
+  }
+  .floor {
+    position: absolute;
+    left: 50%;
+    top: 470px;
+    width: 900px;
+    height: 120px;
+    margin-left: -450px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(48, 216, 240, 0.22), transparent 70%);
+  }
+  .ring {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transform: translateZ(-500px) rotateY(0deg);
+    transition: transform 1.1s cubic-bezier(0.6, 0, 0.2, 1);
+  }
+  .card {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 300px;
+    height: 430px;
+    margin-left: -150px;
+    transition: opacity 0.9s;
+    /* cards facing away don't show through mirrored */
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+  .card-in {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px;
+    border-radius: 34px;
+    background: linear-gradient(160deg, rgba(26, 18, 64, 0.88), rgba(6, 10, 24, 0.94));
+    border: 1px solid rgba(168, 247, 253, 0.18);
+    border-top-color: rgba(230, 251, 255, 0.4);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition: box-shadow 0.9s;
+  }
+  .card.active .card-in {
+    box-shadow: 0 0 50px color-mix(in srgb, var(--c) 40%, transparent);
+  }
+  .art {
+    height: 170px;
+    flex: none;
+    border-radius: 24px;
+    background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--c) 20%, transparent), rgba(3, 3, 10, 0.3) 70%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .art.photo {
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--c) 35%, transparent);
+  }
+  .art.photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+  .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--c);
+  }
+  .card h2 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 21px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .card p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #b8c6de;
+  }
+  .card-link {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    margin-top: auto;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    margin-top: 10px;
+  }
+  .arrow {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1px solid rgba(168, 247, 253, 0.3);
+    background: rgba(11, 10, 30, 0.5);
+    color: var(--text);
+    font: inherit;
+    font-size: 20px;
+    cursor: pointer;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  .arrow:hover {
+    border-color: rgba(168, 247, 253, 0.7);
+    box-shadow: 0 0 24px rgba(48, 216, 240, 0.25);
+  }
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 28px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .dot span {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(168, 247, 253, 0.3);
+    transition: all 0.4s;
+  }
+  .dot[aria-current='true'] span {
+    width: 22px;
+    background: var(--cyan-hi);
+  }
+  .caption {
+    margin: 14px 0 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--label);
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      padding-top: 110px;
+    }
+    .viewport {
+      height: 470px;
+      zoom: 0.8;
+    }
+    .floor {
+      top: 440px;
+    }
+    .controls {
+      gap: 8px;
+      padding: 0 var(--gutter);
+    }
+    .arrow {
+      width: 44px;
+      height: 44px;
+      flex: none;
+    }
+    .dots {
+      gap: 0;
+    }
+    .dot {
+      width: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ring,
+    .card,
+    .card-in {
+      transition: none;
+    }
+  }
+</style>

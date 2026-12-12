@@ -1,0 +1,93 @@
+---
+// A page's main <h1> (+ subtitle) with the ASCII scramble from effects.ts.
+// Full text is laid out invisibly underneath so nothing jumps while it types;
+// the real text stays in aria-label / the readable ghost.
+interface Props {
+  lineA: string;
+  /** second line, gradient */
+  lineB?: string;
+  sub?: string;
+  /** ms before the first line starts */
+  delay?: number;
+  durA?: number;
+  durB?: number;
+  /** gradient variant for line B */
+  tint?: 'cyan' | 'violet' | 'blue' | 'magenta' | 'teal' | 'white';
+}
+const { lineA, lineB, sub, delay = 500, durA, durB, tint = 'cyan' } = Astro.props;
+const grad = tint === 'cyan' ? 'liquid-text' : `liquid-text liquid-${tint}`;
+const aOnly = !lineB;
+---
+
+<h1 class="hero-h1" aria-label={lineB ? `${lineA} ${lineB}` : lineA}>
+  <span class="line" aria-hidden="true">
+    <span class:list={['ghost', { [grad]: aOnly }]}>{lineA}</span>
+    <span class:list={['scr', { [grad]: aOnly }]} data-scramble="1" data-text={lineA} data-delay={delay} data-dur={durA}>{lineA}</span>
+  </span>
+  {
+    lineB && (
+      <span class="line" aria-hidden="true">
+        <span class={`ghost ${grad}`}>{lineB}</span>
+        <span class={`scr ${grad}`} data-scramble="2" data-text={lineB} data-dur={durB}>
+          {lineB}
+        </span>
+      </span>
+    )
+  }
+</h1>
+{
+  sub && (
+    <p class="hero-sub">
+      <span class="ghost-read">{sub}</span>
+      <span class="scr" aria-hidden="true" data-scramble="3" data-text={sub}>
+        {sub}
+      </span>
+    </p>
+  )
+}
+
+<style>
+  .hero-h1 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: var(--h1-size, 62px);
+    line-height: 1.06;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--heading);
+  }
+  .line,
+  .hero-sub {
+    position: relative;
+    display: block;
+  }
+  .ghost {
+    visibility: hidden;
+  }
+  /* the subtitle's ghost stays in the accessibility tree; the typed copy is aria-hidden */
+  .ghost-read {
+    color: transparent;
+  }
+  .scr {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+  }
+  .hero-sub {
+    margin: 0;
+    max-width: var(--sub-max, 540px);
+    font-size: var(--sub-size, 18px);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  @media (max-width: 767px) {
+    .hero-h1 {
+      font-size: var(--h1-size-sm, 34px);
+      line-height: 1.12;
+    }
+    .hero-sub {
+      font-size: 16px;
+    }
+  }
+</style>

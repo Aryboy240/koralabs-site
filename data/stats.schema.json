@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://koralabs.uk/data/stats.schema.json",
+  "title": "koralabs.uk live stats",
+  "description": "Written by n8n to data/stats.json every 15 minutes (write a temp file, then rename). Read client-side by the site. See data/SCHEMA.md for where each field comes from. PUBLIC FILE: no tokens, hostnames, IPs, ports or money amounts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["updatedAt"],
+  "properties": {
+    "updatedAt": { "$ref": "#/$defs/time", "description": "When n8n wrote this file. Older than 2h = the site shows 'Last synced …' and hides live-only bits." },
+    "sample": { "type": "boolean", "description": "Dev sample only. Never set by n8n." },
+
+    "now": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "watching": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "season", "episode", "at"],
+          "description": "Current Plex session in the anime library, else the latest history item.",
+          "properties": {
+            "title": { "type": "string", "maxLength": 200 },
+            "season": { "type": "integer", "minimum": 0 },
+            "episode": { "type": "integer", "minimum": 0 },
+            "watched": { "type": "integer", "minimum": 0, "description": "Episodes watched in this season (progress ring)." },
+            "total": { "type": "integer", "minimum": 0, "description": "Episodes in this season." },
+            "at": { "$ref": "#/$defs/time" },
+            "cover": { "$ref": "#/$defs/coverPath" }
+          }
+        },
+        "listening": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["track", "artist", "at"],
+          "description": "Current Plex music session, else the latest music history item.",
+          "properties": {
+            "track": { "type": "string", "maxLength": 200 },
+            "artist": { "type": "string", "maxLength": 200 },
+            "album": { "type": "string", "maxLength": 200 },
+            "at": { "$ref": "#/$defs/time" },
+            "playing": { "type": "boolean", "description": "true only while a Plex session is actually playing (spins the vinyl)." },
+            "cover": { "$ref": "#/$defs/coverPath" }
+          }
+        }
+      }
+    },
+
+    "anime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["month", "finishedThisYear", "avgRating", "recent", "top"],
+      "properties": {
+        "month": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["episodes", "hours"],
+          "properties": {
+            "episodes": { "type": "integer", "minimum": 0 },
+            "hours": { "type": "number", "minimum": 0 }
+          }
+        },
+        "finishedThisYear": { "type": "integer", "minimum": 0 },
+        "avgRating": { "type": "number", "minimum": 0, "maximum": 10, "description": "Average of my userRating (0–10) across rated anime." },
+        "recent": {
+          "type": "array",
+          "maxItems": 40,
+          "description": "Watched this month, newest first, one entry per show (its latest episode).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "season", "episode", "watchedAt"],
+            "properties": {
+              "title": { "type": "string", "maxLength": 200 },
+              "season": { "type": "integer", "minimum": 0 },
+              "episode": { "type": "integer", "minimum": 0 },
+              "watchedAt": { "$ref": "#/$defs/time" },
+              "cover": { "$ref": "#/$defs/coverPath" }
+            }
+          }
+        },
+        "top": {
+          "type": "array",
+          "maxItems": 12,
+          "description": "Hall of fame: rating desc, then title A–Z. The site shows the first 6.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "rating"],
+            "properties": {
+              "title": { "type": "string", "maxLength": 200 },
+              "rating": { "type": "number", "minimum": 0, "maximum": 10 },
+              "genres": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 40 } },
+              "episodes": { "type": "integer", "minimum": 0 },
+              "finishedAt": { "$ref": "#/$defs/time" },
+              "cover": { "$ref": "#/$defs/coverPath" }
+            }
+          }
+        }
+      }
+    },
+
+    "music": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topTracks", "topArtists"],
+      "properties": {
+        "month": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["plays", "hours", "artists", "newAlbums"],
+          "properties": {
+            "plays": { "type": "integer", "minimum": 0 },
+            "hours": { "type": "number", "minimum": 0 },
+            "artists": { "type": "integer", "minimum": 0, "description": "Distinct artists played this month." },
+            "newAlbums": { "type": "integer", "minimum": 0, "description": "Albums added this month (Lidarr)." }
+          }
+        },
+        "topTracks": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "This month, plays desc.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["track", "artist", "plays"],
+            "properties": {
+              "track": { "type": "string", "maxLength": 200 },
+              "artist": { "type": "string", "maxLength": 200 },
+              "plays": { "type": "integer", "minimum": 0 }
+            }
+          }
+        },
+        "topArtists": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "This month, plays desc.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["artist", "plays"],
+            "properties": {
+              "artist": { "type": "string", "maxLength": 200 },
+              "plays": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+
+    "homelab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["uptimeDays", "containersUp", "containersTotal", "services"],
+      "properties": {
+        "uptimeDays": { "type": "number", "minimum": 0 },
+        "containersUp": { "type": "integer", "minimum": 0 },
+        "containersTotal": { "type": "integer", "minimum": 0 },
+        "cpuPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "storagePct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "services": {
+          "type": "array",
+          "maxItems": 40,
+          "description": "Only services on the map: id must match an id in app/src/data/homelab.json. Drop everything else.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "maxLength": 40 },
+              "status": { "enum": ["running", "stopped", "unhealthy"] },
+              "upSince": { "anyOf": [{ "$ref": "#/$defs/time" }, { "const": "" }] }
+            }
+          }
+        }
+      }
+    },
+
+    "markets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pricesAsOf", "portfolioPct", "holdings", "indices"],
+      "description": "PERCENTAGES ONLY. No quantities, prices, values, balances, cash, contributions or account names, ever.",
+      "properties": {
+        "pricesAsOf": { "type": "string", "format": "date", "description": "Trading day the end-of-day prices are from (YYYY-MM-DD)." },
+        "portfolioPct": { "$ref": "#/$defs/pct", "description": "All-time return of the whole portfolio, %." },
+        "holdings": {
+          "type": "array",
+          "maxItems": 30,
+          "description": "Every position. The site shows the 8 largest as planets and folds the rest into one 'Everything else' planet.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ticker", "name", "type", "weightPct", "sinceBoughtPct", "todayPct"],
+            "properties": {
+              "ticker": { "type": "string", "pattern": "^[A-Z0-9.\\-]{1,12}$", "description": "Display ticker, exchange suffix stripped (e.g. AAPL, VUAG)." },
+              "name": { "type": "string", "maxLength": 80 },
+              "type": { "enum": ["index", "stock", "other"], "description": "index = index fund/ETF tracking an index, stock = single company, other = anything else." },
+              "weightPct": { "type": "number", "minimum": 0, "maximum": 100, "description": "Share of the invested portfolio, %. All holdings sum to ~100." },
+              "sinceBoughtPct": { "$ref": "#/$defs/pct" },
+              "todayPct": { "$ref": "#/$defs/pct", "description": "Last trading day's move, %." },
+              "spark": {
+                "type": "array",
+                "maxItems": 60,
+                "items": { "type": "number", "minimum": 0 },
+                "description": "Price history for the sparkline, oldest first, INDEXED TO 100 at the first point (not real prices). ~weekly points over a year is plenty."
+              }
+            }
+          }
+        },
+        "indices": {
+          "type": "array",
+          "maxItems": 4,
+          "description": "Market tide vessels, in display order (FTSE 100, S&P 500, a global all-cap tracker).",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "todayPct", "volatility"],
+            "properties": {
+              "name": { "type": "string", "maxLength": 40 },
+              "todayPct": { "$ref": "#/$defs/pct" },
+              "volatility": { "type": "number", "minimum": 0, "maximum": 1, "description": "(high − low) / previous close for the day, divided by 0.03 and capped at 1. Drives wave height/speed." }
+            }
+          }
+        },
+        "tape": {
+          "type": "array",
+          "maxItems": 10,
+          "description": "Extra ticker-tape entries beyond indices and holdings, e.g. GBP/USD.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sym", "pct"],
+            "properties": { "sym": { "type": "string", "maxLength": 16 }, "pct": { "$ref": "#/$defs/pct" } }
+          }
+        },
+        "summary": { "type": "string", "maxLength": 400, "description": "'Tonight's summary': two lines from the local model on what moved and why. No buy/sell advice." },
+        "news": {
+          "type": "array",
+          "maxItems": 8,
+          "description": "Filtered to my holdings and indices, de-duplicated. Headline + link + our own one-liner only: never copy article text or images.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["source", "url", "headline", "publishedAt", "take", "tickers", "inPortfolio"],
+            "properties": {
+              "source": { "type": "string", "maxLength": 60 },
+              "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+              "headline": { "type": "string", "maxLength": 200 },
+              "publishedAt": { "$ref": "#/$defs/time" },
+              "take": { "type": "string", "maxLength": 200, "description": "Local-model summary of why it matters. Summarise, never recommend buying or selling." },
+              "tickers": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 20 } },
+              "inPortfolio": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "$defs": {
+    "time": { "type": "string", "format": "date-time", "description": "ISO 8601 UTC, e.g. 2026-12-11T21:00:00Z" },
+    "pct": { "type": "number", "minimum": -100, "maximum": 10000, "description": "Percent, e.g. 1.25 means +1.25%. One or two decimals." },
+    "coverPath": { "type": "string", "pattern": "^/data/covers/[A-Za-z0-9_-]+\\.(jpg|webp)$", "description": "Thumbnail saved by n8n into data/covers/. Never a Plex URL or token." }
+  }
+}

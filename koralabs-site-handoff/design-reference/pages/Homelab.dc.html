@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>koralabs.uk — Homelab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03030A}
+a{color:#54F0FC;text-decoration:none}a:hover{color:#A8F7FD}
+.live,.live *{cursor:none}
+@media (hover:none){.cursor{display:none}.live,.live *{cursor:auto}}
+@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%;transform:translate(0,0) rotate(0deg) scale(1)}33%{border-radius:63% 37% 41% 59%/58% 62% 38% 42%;transform:translate(6%,-4%) rotate(40deg) scale(1.08)}66%{border-radius:38% 62% 55% 45%/36% 49% 51% 64%;transform:translate(-5%,5%) rotate(-25deg) scale(.94)}}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes flow{to{stroke-dashoffset:-40}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.8}}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+.moon .tip{opacity:0;transition:opacity .3s}.moon:hover .tip,.moon:focus-visible .tip{opacity:1}.moon:hover .orb-core{transform:scale(1.18)}.moon .orb-core{transition:transform .4s cubic-bezier(.2,.9,.3,1.4)}
+[data-reveal]{opacity:0;transform:translateY(46px);filter:blur(10px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+[data-reveal="left"]{transform:translateX(-60px)}[data-reveal="right"]{transform:translateX(60px)}[data-reveal="pop"]{transform:scale(.6)}
+[data-reveal].in{opacity:1;transform:none;filter:none}
+.blob{position:absolute;filter:blur(80px);opacity:.5;animation:morph 24s ease-in-out infinite;mix-blend-mode:screen}
+.liquid-text{background:linear-gradient(100deg,#78F0FC,#30D8F0,#FCFCFC,#18CCE4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.edge{stroke-dasharray:4 16;animation:flow 2.4s linear infinite}
+.orb{animation:bob 6s ease-in-out infinite}
+.node:hover .core{transform:scale(1.12)}.core{transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.ring{position:absolute;inset:-6px;border-radius:50%;border:2px solid currentColor;animation:ring 2s ease-out infinite}
+.panel{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;background:rgba(11,10,30,.6);border:1px solid rgba(84,240,252,.16);border-top-color:rgba(120,240,252,.34);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+@media (prefers-reduced-motion:reduce){.blob,.liquid-text,.edge,.orb,.ring,.star,.spin,.unspin{animation:none}[data-reveal]{opacity:1;transform:none;filter:none;transition:none}}
+</style>
+</helmet>
+<div ref="{{rRoot}}" class="live" onMouseMove="{{move}}" onMouseDown="{{down}}" onMouseLeave="{{leave}}" onClick="{{clear}}" style="position: relative; overflow: hidden; height: 100vh; min-height: 880px; background: #03030A; color: #EAF9FF; font-family: Inter, system-ui, sans-serif">
+
+<div aria-hidden="true" style="position: absolute; inset: -60px; pointer-events: none; transform: {{farShift}}; transition: transform .5s ease-out">
+<div class="blob" style="width: 820px; height: 820px; top: -200px; left: 18%; background: radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)"></div>
+<div class="blob" style="width: 700px; height: 700px; bottom: -260px; right: -120px; background: radial-gradient(circle, #18CCE4, #0E5F70 55%, transparent 75%); opacity: .38; animation-duration: 28s; animation-delay: -9s"></div>
+<div class="blob" style="width: 600px; height: 600px; bottom: -200px; left: -200px; background: radial-gradient(circle, #2E1F7A, #140F38 60%, transparent 75%); opacity: .45; animation-duration: 32s; animation-delay: -4s"></div>
+</div>
+
+<div aria-hidden="true" style="position: absolute; inset: -40px; pointer-events: none; transform: {{midShift}}; transition: transform .4s ease-out">
+<sc-for list="{{stars}}" as="st" hint-placeholder-count="40">
+<span class="star" style="position: absolute; left: {{st.x}}%; top: {{st.y}}%; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #A8F7FD; animation: twinkle {{st.d}}s ease-in-out infinite; animation-delay: {{st.delay}}s"></span>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 50%; top: 50%; width: 1200px; height: 760px; margin: -390px 0 0 -600px; transform: {{nearShift}}; transition: transform .35s ease-out">
+<div style="position: absolute; left: 0; top: 0; width: 1200px; height: 760px; transform-origin: 0 0; transform: {{zoom}}; transition: transform 1s cubic-bezier(.65,0,.25,1)">
+<svg aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760" style="position: absolute; left: 0; top: 0; overflow: visible">
+<sc-for list="{{edges}}" as="e" hint-placeholder-count="11">
+<path d="{{e.d}}" fill="none" stroke="#1E2A4A" stroke-width="1.5" opacity="{{e.baseOpacity}}"></path>
+<path d="{{e.d}}" fill="none" stroke="{{e.color}}" stroke-width="{{e.width}}" stroke-linecap="round" opacity="{{e.opacity}}" class="edge" style="animation-duration: {{e.speed}}s"></path>
+</sc-for>
+</svg>
+<sc-for list="{{nodes}}" as="n" hint-placeholder-count="11">
+<button type="button" class="node" onClick="{{n.pick}}" aria-pressed="{{n.pressed}}" aria-label="{{n.aria}}" style="position: absolute; left: {{n.left}}px; top: {{n.top}}px; width: 140px; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; color: {{n.color}}; opacity: {{n.opacity}}; transition: opacity .6s">
+<span data-reveal="pop" style="--d: {{n.d}}s; display: block"><span class="orb" style="display: flex; flex-direction: column; align-items: center; gap: 10px; animation-duration: {{n.bob}}s; animation-delay: {{n.delay}}s">
+<span class="core" style="position: relative; width: {{n.size}}px; height: {{n.size}}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, {{n.hi}}, {{n.fill}} 70%); box-shadow: 0 0 {{n.glowR}}px {{n.glow}}, inset 0 1px 0 rgba(252,252,252,.5)">
+<sc-if value="{{n.selected}}" hint-placeholder-val="{{ false }}"><span class="ring"></span></sc-if>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: #03030A">{{n.abbr}}</span>
+</span>
+<span style="font-size: 14px; font-weight: 600; color: #EAF9FF; white-space: nowrap; text-shadow: 0 2px 12px #03030A">{{n.name}}</span>
+</span></span>
+</button>
+</sc-for>
+</div>
+</div>
+
+
+<header style="position: absolute; left: 48px; top: 112px; max-width: 440px; display: flex; flex-direction: column; gap: 12px; pointer-events: none; opacity: {{introOpacity}}; transition: opacity .6s">
+<p style="margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #54F0FC">~/aryan/homelab $ docker ps</p>
+<h1 aria-label="The lab" style="margin: 0; font-family: Unbounded, sans-serif; font-size: 60px; line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: #F2FCFF; min-height: 60px"><span aria-hidden="true">{{t.h1a}}</span><span aria-hidden="true" class="liquid-text">{{t.h1b}}</span></h1>
+<p style="position: relative; margin: 0; font-size: 16px; line-height: 1.6; color: #9AA9C7"><span style="color: transparent">One headless box, seventeen services, all talking to each other. Move around. Click anything.</span><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0">{{t.sub}}</span></p>
+</header>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<aside class="panel" onClick="{{stop}}" aria-live="polite" style="position: absolute; right: 48px; top: 50%; margin-top: -190px; width: 380px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; padding: 32px; border-radius: 32px">
+<button type="button" onClick="{{clear}}" style="align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(84,240,252,.25); background: none; color: #A8F7FD; font: inherit; font-size: 14px; cursor: pointer">← Whole lab</button>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: {{sel.color}}">{{sel.group}}</span>
+<h2 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 32px; line-height: 1.1; font-weight: 700; color: #F2FCFF">{{sel.name}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 1.6; color: #B8C6DE">{{sel.desc}}</p>
+<div style="display: flex; gap: 24px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA9C7">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5EEAD4; box-shadow: 0 0 10px #5EEAD4"></span>[running]</span>
+<span>up [—]</span>
+<span>{{sel.runtime}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; color: #8796B4">Talks to</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{sel.links}}" as="k" hint-placeholder-count="3">
+<button type="button" onClick="{{k.go}}" style="min-height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(48,216,240,.14); color: #A8F7FD; font-family: 'JetBrains Mono', monospace; font-size: 12px; cursor: pointer">{{k.name}} →</button>
+</sc-for>
+</div>
+</div>
+</aside>
+</sc-if>
+
+<div data-reveal style="--d: 1.8s; position: absolute; left: 48px; bottom: 36px; display: flex; flex-wrap: wrap; gap: 28px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA9C7; pointer-events: none">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #5EEAD4; box-shadow: 0 0 10px #5EEAD4"></span>[N]/[N] containers up</span>
+<span>[—] days uptime</span>
+<span>CPU [—]%</span>
+<span>Storage [—]%</span>
+</div>
+<div data-reveal style="--d: 1.9s; position: absolute; right: 48px; bottom: 36px; display: flex; gap: 20px; font-size: 13px; color: #9AA9C7; pointer-events: none">
+<sc-for list="{{legend}}" as="l" hint-placeholder-count="3">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: {{l.color}}; box-shadow: 0 0 10px {{l.color}}"></span>{{l.label}}</span>
+</sc-for>
+</div>
+
+<nav aria-label="Planets: site navigation" style="position: fixed; right: 14px; top: 14px; width: 230px; height: 230px; z-index: 40">
+<div aria-hidden="true" style="position: absolute; left: 33px; top: 33px; width: 164px; height: 164px; border-radius: 50%; border: 1px dashed rgba(84,240,252,.22)"></div>
+<div ref="{{rCore}}" aria-current="page" style="position: absolute; left: 77px; top: 77px; width: 76px; height: 76px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #A8F7FD, #18A9C4 70%); box-shadow: 0 0 34px #A8F7FD, inset 0 1px 0 rgba(252,252,252,.5); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #03030A">LAB<span style="font-size: 9px; letter-spacing: .08em; text-transform: uppercase">Homelab</span></div>
+<div class="spin" style="position: absolute; inset: 0; animation: spin 40s linear infinite">
+<sc-for list="{{sys}}" as="m" hint-placeholder-count="5">
+<a href="{{m.href}}" onClick="{{m.go}}" aria-label="{{m.aria}}" class="moon" style="position: absolute; left: {{m.left}}px; top: {{m.top}}px; width: {{m.size}}px; height: {{m.size}}px; display: block">
+<span class="unspin" style="position: relative; display: block; width: 100%; height: 100%; animation: unspin 40s linear infinite">
+<span data-core="1" class="orb-core" style="width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, {{m.hi}}, {{m.fill}} 70%); border: {{m.border}}; box-shadow: 0 0 18px {{m.glow}}, inset 0 1px 0 rgba(252,252,252,.45); font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #03030A">
+<sc-if value="{{m.logo}}" hint-placeholder-val="{{ false }}"><img src="../assets/kl-logo.png" alt="" style="width: 60%; height: auto; filter: drop-shadow(0 0 6px rgba(48,216,240,.8))"></sc-if>
+<sc-if value="{{m.text}}" hint-placeholder-val="{{ true }}"><span>{{m.abbr}}</span></sc-if>
+</span>
+<span class="tip" style="position: absolute; left: 50%; top: 100%; margin-top: 6px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: #EAF9FF; text-shadow: 0 2px 10px #03030A">{{m.name}}</span>
+</span>
+</a>
+</sc-for>
+</div>
+</nav>
+<sc-if value="{{hasWarp}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{warp.left}}px; top: {{warp.top}}px; width: {{warp.size}}px; height: {{warp.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{warp.hi}}, {{warp.fill}} 70%); box-shadow: 0 0 80px {{warp.hi}}; transform: {{warp.tf}}; transition: transform .95s cubic-bezier(.7,0,.25,1); z-index: 70; pointer-events: none"></div>
+</sc-if>
+<sc-if value="{{hasArr}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{arr.left}}px; top: {{arr.top}}px; width: {{arr.size}}px; height: {{arr.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{arr.hi}}, {{arr.fill}} 70%); box-shadow: 0 0 80px {{arr.hi}}; transform: {{arr.tf}}; opacity: {{arr.op}}; transition: transform 1.15s cubic-bezier(.2,.8,.2,1), opacity .45s ease .85s; z-index: 70; pointer-events: none"></div>
+</sc-if>
+<div class="cursor" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 50; overflow: hidden">
+<svg width="0" height="0" style="position: absolute"><filter id="goo-lab"><feGaussianBlur in="SourceGraphic" stdDeviation="9"></feGaussianBlur><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix></filter></svg>
+<div style="position: absolute; inset: 0; filter: url(#goo-lab); mix-blend-mode: screen; opacity: .7">
+<div ref="{{rB0}}" style="position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; background: #30D8F0"></div>
+<div ref="{{rB1}}" style="position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: #18CCE4"></div>
+<div ref="{{rB2}}" style="position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #18A9C4"></div>
+<div ref="{{rB3}}" style="position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB4}}" style="position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #3B2A8F"></div>
+</div>
+<div ref="{{rLens}}" style="position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(120,240,252,.4); backdrop-filter: brightness(1.45) saturate(1.7); -webkit-backdrop-filter: brightness(1.45) saturate(1.7); box-shadow: 0 0 30px rgba(48,216,240,.25), inset 0 0 18px rgba(120,240,252,.3)"></div>
+<div ref="{{rDot}}" style="position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #F2FCFF; box-shadow: 0 0 10px #78F0FC"></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props); this.state = { picked: null, mx: 0, my: 0, now: 0 };
+    this.boot = Date.now(); this.ts = {}; this.until = this.boot + 2850;
+    this.els = {}; this.r = {};
+    ['root', 'core', 'lens', 'dot', 'b0', 'b1', 'b2', 'b3', 'b4'].forEach((k) => { this.r[k] = (el) => { this.els[k] = el; }; });
+    this.t = { x: -300, y: -300 }; this.p = [0, 1, 2, 3, 4].map(() => ({ x: -300, y: -300 })); this.press = 0;
+  }
+  componentDidMount() {
+    const loop = () => {
+      const t = this.t, p = this.p, E = this.els;
+      p.forEach((q, i) => { const s = i ? p[i - 1] : t; const k = i ? 0.3 : 0.34; q.x += (s.x - q.x) * k; q.y += (s.y - q.y) * k; const el = E['b' + i]; if (el) el.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; });
+      if (E.dot) E.dot.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px)';
+      this.press *= 0.9;
+      if (E.lens) E.lens.style.transform = 'translate(' + p[0].x + 'px,' + p[0].y + 'px) scale(' + (1 + this.press * 0.7) + ')';
+      this.raf2 = requestAnimationFrame(loop);
+    };
+    this.raf2 = requestAnimationFrame(loop);
+    setTimeout(() => this.arriveAt(this.els.core, '#A8F7FD', '#18A9C4'), 30);
+    setTimeout(() => this.revealSetup(), 60);
+    this.iv = setInterval(() => { if (Date.now() < this.until) this.setState({ now: Date.now() }); }, 45);
+  }
+  startWarp(e, hi, fill) {
+    if (this.leaving) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = e.currentTarget; const core = a.querySelector('[data-core]') || a; const r = core.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight; const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    this.leaving = true;
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ leaving: true, warp: { ...base, tf: 'translate(0px,0px) scale(1)' } });
+    setTimeout(() => this.setState({ warp: { ...base, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } }), 40);
+    setTimeout(() => { a.click(); }, 980);
+  }
+  arriveAt(el, hi, fill) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el ? el.getBoundingClientRect() : { left: W / 2 - 38, top: H / 2 - 38, width: 76 };
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ arr: { ...base, op: 1, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } });
+    setTimeout(() => this.setState({ arr: { ...base, op: 0, tf: 'translate(0px,0px) scale(1)' } }), 80);
+    setTimeout(() => this.setState({ arr: null }), 1800);
+  }
+  revealSetup() {
+    const root = this.els.root; if (!root) return;
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    this.io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.io.unobserve(en.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => this.io.observe(el));
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); cancelAnimationFrame(this.raf2); clearInterval(this.iv); }
+  replay(k, wait) { this.ts[k] = Date.now() + (wait || 0); this.until = Math.max(this.until, Date.now() + (wait || 0) + 1500); }
+  scr(k, text, delay, dur) {
+    const now = this.state.now || this.boot; const st = this.ts[k] || (this.boot + delay); const p = (now - st) / dur;
+    if (p >= 1) return text; if (p <= 0) return '';
+    const C = '!<>-_/[]{}=+*^?#%&$@01'; const n = Math.floor(p * text.length); let out = text.slice(0, n);
+    const tail = Math.min(5, text.length - n);
+    for (let i = 0; i < tail; i++) { const ch = text[n + i]; out += ch === ' ' ? ' ' : C[Math.floor(Math.random() * C.length)]; }
+    return out + '▌';
+  }
+  renderVals() {
+    const G = {
+      edge: { label: 'Edge & web', color: '#E6FBFF', fill: '#8FB8C4', hi: '#FFFFFF' },
+      auto: { label: 'Automation & AI', color: '#30D8F0', fill: '#18A9C4', hi: '#A8F7FD' },
+      media: { label: 'Media', color: '#9A8CF5', fill: '#5B4BC4', hi: '#D4CCFF' },
+      home: { label: 'Home & privacy', color: '#5EEAD4', fill: '#0F8F84', hi: '#CCFFF6' }
+    };
+    const N = [
+      { id: 'web', name: 'The internet', abbr: 'WWW', g: 'edge', x: 90, y: 360, rt: 'everywhere', desc: 'Visitors. Nothing reaches the server directly: every request comes in through the Cloudflare tunnel.' },
+      { id: 'cf', name: 'Cloudflare tunnel', abbr: 'CF', g: 'edge', x: 250, y: 270, rt: 'docker', desc: 'An outbound-only tunnel, so there are no open ports on my network. Cloudflare handles HTTPS and caching.' },
+      { id: 'nginx', name: 'Nginx', abbr: 'NGX', g: 'edge', x: 420, y: 370, rt: 'docker', desc: 'The reverse proxy. Routes each request to the right service, including this website.' },
+      { id: 'site', name: 'koralabs.uk', abbr: 'KL', g: 'edge', x: 580, y: 150, rt: 'docker', desc: 'This site. Static files, plus a stats file that n8n refreshes every 15 minutes.' },
+      { id: 'pihole', name: 'Pi-hole', abbr: 'PIH', g: 'home', x: 200, y: 560, rt: 'docker', desc: 'Network-wide ad and tracker blocking. Every device at home uses it for DNS, so adverts are stopped before they load.' },
+      { id: 'immich', name: 'Immich', abbr: 'IMM', g: 'home', x: 420, y: 600, rt: 'docker', desc: 'Self-hosted photo and video backup, like Google Photos but on my own disks. Phones back up to it automatically.' },
+      { id: 'n8n', name: 'n8n', abbr: 'n8n', g: 'auto', x: 640, y: 390, big: true, rt: 'docker', desc: 'The brain. Runs my workflows: job alerts, PR reviews, house-hunt alerts, and the live stats on this site.' },
+      { id: 'ollama', name: 'Ollama', abbr: 'LLM', g: 'auto', x: 810, y: 210, rt: 'native', desc: 'Local language models on the GPU. n8n uses them for summaries and reviews, so nothing leaves the house.' },
+      { id: 'flare', name: 'FlareSolverr', abbr: 'FS', g: 'auto', x: 1110, y: 170, rt: 'docker', desc: 'Gets past browser challenges on sites that block plain scripts, for the media automation.' },
+      { id: 'prowlarr', name: 'Prowlarr', abbr: 'PRW', g: 'media', x: 970, y: 290, rt: 'docker', desc: 'Manages the search sources for the rest of the media stack in one place, and keeps them in sync.' },
+      { id: 'sonarr', name: 'Sonarr', abbr: 'SON', g: 'media', x: 1130, y: 380, rt: 'docker', desc: 'Keeps the TV and anime library organised and up to date.' },
+      { id: 'radarr', name: 'Radarr', abbr: 'RAD', g: 'media', x: 1110, y: 520, rt: 'docker', desc: "Sonarr's sibling for films: keeps the movie library organised and up to date." },
+      { id: 'plex', name: 'Plex', abbr: 'PLX', g: 'media', x: 850, y: 500, big: true, rt: 'docker', desc: 'Media server for films, shows, anime and music. Its watch and play history feeds the Anime and Music pages.' },
+      { id: 'lidarr', name: 'Lidarr', abbr: 'LID', g: 'media', x: 1000, y: 610, rt: 'docker', desc: 'Tracks artists and albums and keeps the music library complete.' },
+      { id: 'beets', name: 'beets', abbr: 'BTS', g: 'media', x: 870, y: 690, rt: 'docker', desc: 'Tags, renames and organises new music so the library stays tidy before it reaches Plex.' },
+      { id: 'slskd', name: 'slskd', abbr: 'SLS', g: 'media', x: 1130, y: 690, rt: 'docker', desc: 'A web-based Soulseek client for finding music, especially rarer releases.' },
+      { id: 'sp2plex', name: 'spotify-to-plex', abbr: 'S2P', g: 'media', x: 640, y: 640, rt: 'docker', desc: 'Mirrors my Spotify playlists into Plex so I can play them from my own library.' }
+    ];
+    const E = [['web','cf'],['cf','nginx'],['nginx','site'],['nginx','n8n'],['n8n','site'],['n8n','ollama'],['n8n','plex'],['web','pihole'],['nginx','immich'],['prowlarr','flare'],['prowlarr','sonarr'],['prowlarr','radarr'],['prowlarr','lidarr'],['sonarr','plex'],['radarr','plex'],['lidarr','plex'],['slskd','beets'],['beets','plex'],['sp2plex','plex']];
+    const { picked, mx, my } = this.state;
+    const byId = {}; N.forEach((n) => { byId[n.id] = n; });
+    const linked = {}; E.forEach(([a, b]) => { if (a === picked) linked[b] = 1; if (b === picked) linked[a] = 1; });
+    const go = (id) => (e) => { if (e) e.stopPropagation(); this.setState({ picked: id }); };
+    const nodes = N.map((n, i) => {
+      const g = G[n.g]; const sel = n.id === picked; const near = !picked || sel || linked[n.id];
+      const size = n.big ? 80 : 60;
+      return { ...n, size, color: g.color, fill: g.fill, hi: g.hi, left: n.x - 70, top: n.y - size / 2,
+        selected: sel, pressed: sel ? 'true' : 'false', opacity: near ? 1 : 0.25,
+        glow: g.color, glowR: sel ? 60 : 26, d: 0.7 + i * 0.06, bob: 5 + (i % 4) * 0.9, delay: -(i * 0.7),
+        aria: n.name + ', ' + g.label, pick: go(n.id) };
+    });
+    const edges = E.map(([a, b], i) => {
+      const A = byId[a], B = byId[b]; const on = a === picked || b === picked;
+      const mxp = (A.x + B.x) / 2, myp = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y;
+      const k = (i % 2 ? 0.18 : -0.18);
+      const d = 'M ' + A.x + ' ' + A.y + ' Q ' + Math.round(mxp - dy * k) + ' ' + Math.round(myp + dx * k) + ' ' + B.x + ' ' + B.y;
+      return { d, color: on ? '#78F0FC' : '#30D8F0', width: on ? 3 : 1.6, opacity: picked ? (on ? 1 : 0.12) : 0.55,
+        baseOpacity: picked && !on ? 0.2 : 0.7, speed: on ? 1.2 : 2.6 + (i % 3) * 0.6 };
+    });
+    const stars = Array.from({ length: 46 }, (_, i) => ({ x: (i * 37.7) % 100, y: (i * 61.3 + 13) % 100, s: 1 + (i % 3), d: 3 + (i % 5), delay: -(i % 7) }));
+    const s = picked ? byId[picked] : null;
+    const scale = 1.75;
+    const zoom = s ? 'translate(' + Math.round(470 - s.x * scale) + 'px,' + Math.round(380 - s.y * scale) + 'px) scale(' + scale + ')' : 'translate(0px,0px) scale(1)';
+    return {
+      nodes, edges, stars, zoom, hasSel: !!s, introOpacity: s ? 0 : 1,
+      rRoot: this.r.root, hasWarp: !!this.state.warp, warp: this.state.warp || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none' },
+      hasArr: !!this.state.arr, arr: this.state.arr || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none', op: 0 },
+      rCore: this.r.core,
+      sys: (() => {
+        const defs = [
+          { name: 'Home', abbr: 'KL', href: 'Main.dc.html', hi: '#1A2A4A', fill: '#0B0A1E', glow: '#30D8F0', logo: true, warp: true, size: 54, border: '1px solid rgba(120,240,252,.5)' },
+          { name: 'Projects', abbr: 'DEV', href: 'Projects.dc.html', hi: '#DDEBFF', fill: '#3B6FD8', glow: '#7FA8FF', warp: true, size: 36 },
+          { name: 'Homelab', abbr: 'LAB', href: 'Homelab.dc.html', hi: '#A8F7FD', fill: '#18A9C4', glow: '#30D8F0', warp: true, size: 38 },
+          { name: 'Anime', abbr: 'ANI', href: 'Anime.dc.html', hi: '#D4CCFF', fill: '#5B4BC4', glow: '#9A8CF5', warp: true, size: 38 },
+          { name: 'Markets', abbr: 'MKT', href: 'Markets.dc.html', hi: '#CCFFF6', fill: '#0F8F84', glow: '#5EEAD4', warp: true, size: 38 },
+          { name: 'Music', abbr: 'MUS', href: 'Music.dc.html', hi: '#FFD6F5', fill: '#B0399A', glow: '#F472D0', warp: true, size: 34 },
+          { name: 'About', abbr: 'ABT', href: 'About.dc.html', hi: '#FFFFFF', fill: '#8FB8C4', glow: '#E6FBFF', warp: true, size: 32 }
+        ].filter((d) => d.name !== 'Homelab');
+        return defs.map((d, i) => {
+          const a = (i / defs.length) * Math.PI * 2 - Math.PI / 2;
+          return { ...d, logo: !!d.logo, text: !d.logo, border: d.border || 'none', aria: d.name === 'Home' ? 'Back home to KoraLabs' : 'Go to ' + d.name,
+            left: Math.round(115 + Math.cos(a) * 82 - d.size / 2), top: Math.round(115 + Math.sin(a) * 82 - d.size / 2),
+            go: d.warp ? (e) => this.startWarp(e, d.hi, d.fill) : undefined };
+        });
+      })(),
+      rLens: this.r.lens, rDot: this.r.dot, rB0: this.r.b0, rB1: this.r.b1, rB2: this.r.b2, rB3: this.r.b3, rB4: this.r.b4,
+      t: { h1a: this.scr('h1', 'The ', 500, 350), h1b: this.scr('h1b', 'lab', 850, 450), sub: this.scr('sub', "One headless box, seventeen services, all talking to each other. Move around. Click anything.", 1450, 900) },
+      down: () => { this.press = 1; },
+      leave: () => { this.t.x = -300; this.t.y = -300; },
+      farShift: 'translate(' + (mx * -30) + 'px,' + (my * -22) + 'px)',
+      midShift: 'translate(' + (mx * -14) + 'px,' + (my * -10) + 'px)',
+      nearShift: 'translate(' + (mx * 18) + 'px,' + (my * 12) + 'px)',
+      legend: [G.edge, G.auto, G.media, G.home],
+      sel: s ? { name: s.name, group: G[s.g].label, color: G[s.g].color, desc: s.desc, runtime: s.rt,
+        links: Object.keys(linked).map((id) => ({ name: byId[id].name, go: go(id) })) } : { name: '', group: '', color: '#30D8F0', desc: '', runtime: '', links: [] },
+      move: (e) => {
+        const r = e.currentTarget.getBoundingClientRect(); this.t.x = e.clientX - r.left; this.t.y = e.clientY - r.top;
+        const x = ((e.clientX - r.left) / r.width) * 2 - 1, y = ((e.clientY - r.top) / r.height) * 2 - 1;
+        if (this.raf) return;
+        this.raf = requestAnimationFrame(() => { this.raf = null; this.setState({ mx: Math.round(x * 100) / 100, my: Math.round(y * 100) / 100 }); });
+      },
+      clear: (e) => { if (e) e.stopPropagation(); this.setState({ picked: null }); },
+      stop: (e) => { if (e) e.stopPropagation(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>koralabs.uk — Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#03030A}
+a{color:#54F0FC;text-decoration:none}a:hover{color:#A8F7FD}
+.live,.live *{cursor:none}
+@keyframes morph{0%,100%{border-radius:42% 58% 63% 37%/45% 38% 62% 55%;transform:translate(0,0) rotate(0deg) scale(1)}33%{border-radius:63% 37% 41% 59%/58% 62% 38% 42%;transform:translate(6%,-4%) rotate(40deg) scale(1.08)}66%{border-radius:38% 62% 55% 45%/36% 49% 51% 64%;transform:translate(-5%,5%) rotate(-25deg) scale(.94)}}
+@keyframes sheen{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes unspin{to{transform:rotate(-360deg)}}
+@keyframes twinkle{0%,100%{opacity:.12}50%{opacity:.8}}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+[data-reveal]{opacity:0;transform:translateY(46px);filter:blur(10px);transition:opacity .9s ease,transform 1.2s cubic-bezier(.2,.8,.2,1),filter 1s ease;transition-delay:var(--d,0s)}
+[data-reveal="left"]{transform:translateX(-60px)}[data-reveal="right"]{transform:translateX(60px)}[data-reveal="pop"]{transform:scale(.6)}
+[data-reveal].in{opacity:1;transform:none;filter:none}
+.blob{position:absolute;filter:blur(80px);opacity:.5;animation:morph 24s ease-in-out infinite;mix-blend-mode:screen}
+.liquid-text{background:linear-gradient(100deg,#78F0FC,#30D8F0,#FCFCFC,#18CCE4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.orb{animation:bob 6s ease-in-out infinite}.orb-core{transition:transform .4s cubic-bezier(.2,.9,.3,1.4),box-shadow .4s}.moon:hover .orb-core{transform:scale(1.15);box-shadow:0 0 50px #30D8F0}
+.drop{transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}.drop:hover{transform:translateY(-10px)}.drop:hover .bead{box-shadow:0 0 34px #78F0FC;transform:scale(1.4)}.bead{transition:all .4s}
+@media (hover:none){.cursor{display:none}.live,.live *{cursor:auto}}
+@media (prefers-reduced-motion:reduce){.blob,.liquid-text,.orb,.spin,.unspin,.star,.drip{animation:none}[data-reveal]{opacity:1;transform:none;filter:none;transition:none}}
+</style>
+</helmet>
+<div ref="{{rRoot}}" class="live" onMouseMove="{{move}}" onMouseDown="{{down}}" onMouseLeave="{{leave}}" style="position: relative; overflow: hidden; background: #03030A; color: #EAF9FF; font-family: Inter, system-ui, sans-serif">
+
+<div ref="{{rFar}}" aria-hidden="true" style="position: absolute; inset: -60px; pointer-events: none">
+<div class="blob" style="width: 860px; height: 860px; top: -220px; left: -180px; background: radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)"></div>
+<div class="blob" style="width: 720px; height: 720px; top: 160px; right: -200px; background: radial-gradient(circle, #18CCE4, #0E5F70 55%, transparent 75%); opacity: .38; animation-duration: 28s; animation-delay: -9s"></div>
+<div class="blob" style="width: 700px; height: 700px; top: 1100px; left: 25%; background: radial-gradient(circle, #2E1F7A, #140F38 60%, transparent 75%); opacity: .45; animation-duration: 32s; animation-delay: -4s"></div>
+<div class="blob" style="width: 640px; height: 640px; top: 1500px; right: 5%; background: radial-gradient(circle, #30D8F0, #0B3A47 60%, transparent 75%); opacity: .3; animation-duration: 26s; animation-delay: -14s"></div>
+</div>
+<div ref="{{rMid}}" aria-hidden="true" style="position: absolute; inset: -40px; pointer-events: none">
+<sc-for list="{{stars}}" as="st" hint-placeholder-count="60">
+<span class="star" style="position: absolute; left: {{st.x}}%; top: {{st.y}}%; width: {{st.s}}px; height: {{st.s}}px; border-radius: 50%; background: #A8F7FD; animation: twinkle {{st.d}}s ease-in-out infinite; animation-delay: {{st.delay}}s"></span>
+</sc-for>
+</div>
+
+
+<div style="position: absolute; left: 48px; top: 34px; z-index: 5; display: inline-flex; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 500; color: #EAF9FF; opacity: {{fade}}; transition: opacity .5s"><img src="../assets/kl-logo.png" alt="" style="height: 26px; width: auto; filter: drop-shadow(0 0 8px rgba(48,216,240,.5))">koralabs<span style="color: #54F0FC">.uk</span></div>
+<div ref="{{rNear}}" style="position: relative">
+
+<section style="position: relative; height: 900px; max-width: 1344px; margin: 0 auto; padding: 0 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px">
+<div style="flex: 1 1 520px; max-width: 640px; display: flex; flex-direction: column; gap: 22px; opacity: {{fade}}; transform: {{textOut}}; transition: opacity .5s, transform .8s cubic-bezier(.7,0,.3,1)">
+<p data-reveal style="--d: .5s; margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #54F0FC">~/aryan $ whoami</p>
+<h1 aria-label="Hi, I'm Aryan. I build things that run while I sleep." style="margin: 0; font-family: Unbounded, sans-serif; font-size: 62px; line-height: 1.06; font-weight: 700; letter-spacing: -0.02em; color: #F2FCFF; min-height: 200px"><span aria-hidden="true">{{t.h1a}}</span><br><span aria-hidden="true" class="liquid-text">{{t.h1b}}</span></h1>
+<p style="position: relative; margin: 0; max-width: 540px; font-size: 18px; line-height: 1.65; color: #9AA9C7"><span style="color: transparent">Junior software developer, first-class Computer Science graduate from Aston, and the person behind a homelab that never sleeps. I automate everything I can with n8n and watch far too much anime.</span><span aria-hidden="true" style="position: absolute; left: 0; top: 0; right: 0">{{t.sub}}</span></p>
+<div data-reveal style="--d: 4.9s; display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px">
+<a href="[LINKEDIN URL]" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: linear-gradient(100deg, #78F0FC, #18CCE4); color: #03030A; font-weight: 600; font-size: 15px; box-shadow: 0 0 30px rgba(48,216,240,.35)">LinkedIn</a>
+<a href="[GITHUB URL]" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(84,240,252,.3); color: #EAF9FF; font-size: 15px">GitHub</a>
+<a href="mailto:[EMAIL]" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid rgba(84,240,252,.3); color: #EAF9FF; font-size: 15px">Email</a>
+</div>
+</div>
+
+<nav aria-label="Planets: site navigation" style="position: relative; flex: 0 0 560px; height: 560px">
+<div aria-hidden="true" style="position: absolute; left: 80px; top: 80px; width: 400px; height: 400px; border-radius: 50%; border: 1px dashed rgba(84,240,252,.2)"></div>
+<div aria-hidden="true" style="position: absolute; left: 175px; top: 175px; width: 210px; height: 210px; border-radius: 50%; background: radial-gradient(circle, rgba(48,216,240,.28), transparent 70%)"></div>
+<div ref="{{rCore}}" style="position: absolute; left: 205px; top: 205px; width: 150px; height: 150px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, #1A2A4A, #0B0A1E 70%); border: 1px solid rgba(120,240,252,.35); box-shadow: 0 0 60px rgba(48,216,240,.35), inset 0 1px 0 rgba(252,252,252,.4)">
+<img src="../assets/kl-logo.png" alt="KoraLabs" style="width: 88px; height: auto; filter: drop-shadow(0 0 14px rgba(48,216,240,.7))">
+</div>
+<div style="position: absolute; inset: 0; transform: {{scatter}}; opacity: {{fade}}; transition: transform .9s cubic-bezier(.7,0,.3,1), opacity .7s"><div class="spin" style="position: absolute; inset: 0; animation: spin 70s linear infinite">
+<sc-for list="{{moons}}" as="o" hint-placeholder-count="5">
+<a href="{{o.href}}" onClick="{{o.go}}" aria-label="{{o.aria}}" class="moon" style="position: absolute; left: {{o.left}}px; top: {{o.top}}px; width: 120px; display: block; color: #EAF9FF">
+<span class="unspin" style="display: block; animation: unspin 70s linear infinite">
+<span class="orb" style="display: flex; flex-direction: column; align-items: center; gap: 8px; animation-duration: {{o.bob}}s; animation-delay: {{o.delay}}s">
+<span data-core="1" class="orb-core" style="width: {{o.size}}px; height: {{o.size}}px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 35% 30%, {{o.hi}}, {{o.fill}} 70%); box-shadow: 0 0 24px {{o.glow}}, inset 0 1px 0 rgba(252,252,252,.5); font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #03030A">{{o.abbr}}</span>
+<span style="font-size: 14px; font-weight: 600; text-shadow: 0 2px 12px #03030A">{{o.name}}</span>
+</span>
+</span>
+</a>
+</sc-for>
+</div>
+</div>
+</nav>
+
+<div data-reveal style="--d: 5.1s; position: absolute; left: 48px; bottom: 44px; display: flex; flex-wrap: wrap; gap: 28px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #9AA9C7">
+<sc-for list="{{live}}" as="l" hint-placeholder-count="3">
+<a href="{{l.href}}" style="display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: #9AA9C7"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: {{l.dot}}; box-shadow: 0 0 10px {{l.dot}}"></span>{{l.label}} <span style="color: #EAF9FF">{{l.value}}</span></a>
+</sc-for>
+</div>
+<div aria-hidden="true" style="position: absolute; left: 50%; bottom: 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.2em; color: #8796B4">scroll<span class="drip" style="width: 2px; height: 48px; background: linear-gradient(#78F0FC, transparent); animation: drip 2.4s ease-in-out infinite"></span></div>
+</section>
+
+<section id="projects" style="position: relative; max-width: 1344px; margin: 0 auto; padding: 80px 48px 100px; box-sizing: border-box">
+<p data-reveal style="margin: 0 0 12px; font-family: 'JetBrains Mono', monospace; font-size: 14px; color: #54F0FC">~/aryan/projects $ ls</p>
+<h2 data-reveal style="--d: .1s; margin: 0; font-family: Unbounded, sans-serif; font-size: 46px; font-weight: 700; letter-spacing: -0.01em; color: #F2FCFF">Things I've built</h2>
+<p data-reveal style="--d: .2s; margin: 10px 0 0; max-width: 520px; font-size: 16px; line-height: 1.6; color: #9AA9C7">Shipped, in use, or still growing. Hover one to pull it out of the stream, or <a href="Projects.dc.html">read the full stories →</a></p>
+
+<div style="position: relative; margin-top: 40px">
+<svg data-reveal aria-hidden="true" viewBox="0 0 1248 120" preserveAspectRatio="none" style="position: absolute; left: 0; top: 330px; width: 100%; height: 120px; overflow: visible">
+<path fill="none" stroke="#30D8F0" stroke-width="2" opacity=".55" style="filter: drop-shadow(0 0 8px #30D8F0)" d="M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60">
+<animate attributeName="d" dur="9s" repeatCount="indefinite" values="M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60;M0,60 C160,110 320,10 480,60 C640,110 800,10 960,60 C1080,95 1180,40 1248,60;M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60"></animate>
+</path>
+<path fill="none" stroke="#9A8CF5" stroke-width="1" opacity=".35" d="M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70">
+<animate attributeName="d" dur="13s" repeatCount="indefinite" values="M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70;M0,50 C200,20 380,110 620,50 C840,15 1020,100 1248,50;M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70"></animate>
+</path>
+</svg>
+<div style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px">
+<sc-for list="{{projects}}" as="p" hint-placeholder-count="4">
+<div data-reveal="{{p.from}}" style="--d: {{p.d}}s"><article class="drop" style="display: flex; flex-direction: {{p.dir}}; gap: 18px; padding-top: {{p.pad}}px">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 22px; border-radius: 28px; background: radial-gradient(ellipse at 30% 20%, rgba(26,18,64,.7), rgba(3,3,10,.2) 75%)">
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: {{p.accent}}">{{p.kind}}</span>
+<h3 style="margin: 0; font-family: Unbounded, sans-serif; font-size: 22px; font-weight: 700; color: #F2FCFF">{{p.name}}</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #9AA9C7">{{p.desc}}</p>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; line-height: 1.5; color: #78F0FC">↳ {{p.stat}}</span>
+<span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #8796B4">{{p.tags}}</span>
+<sc-if value="{{p.hasLink}}" hint-placeholder-val="{{ true }}"><a href="{{p.link}}" style="align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 600">View the code →</a></sc-if>
+<sc-if value="{{p.note}}" hint-placeholder-val="{{ false }}"><span style="display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: #8796B4">{{p.note}}</span></sc-if>
+</div>
+<span aria-hidden="true" class="bead" style="align-self: center; width: 16px; height: 16px; border-radius: 50%; background: #78F0FC; box-shadow: 0 0 18px #30D8F0"></span>
+</article></div>
+</sc-for>
+</div>
+</div>
+</section>
+
+<footer data-reveal style="position: relative; max-width: 1344px; margin: 0 auto; padding: 32px 48px 48px; box-sizing: border-box; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #8796B4">
+<span style="display: inline-flex; align-items: center; gap: 10px"><img src="../assets/kl-logo.png" alt="KoraLabs" style="height: 18px; width: auto">© 2026 Aryan · koralabs.uk</span>
+<span>Self-hosted · stats refresh every 15 min</span>
+</footer>
+</div>
+
+<sc-if value="{{hasWarp}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{warp.left}}px; top: {{warp.top}}px; width: {{warp.size}}px; height: {{warp.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{warp.hi}}, {{warp.fill}} 70%); box-shadow: 0 0 80px {{warp.hi}}; transform: {{warp.tf}}; transition: transform .95s cubic-bezier(.7,0,.25,1); z-index: 70; pointer-events: none"></div>
+</sc-if>
+<sc-if value="{{hasArr}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: fixed; left: {{arr.left}}px; top: {{arr.top}}px; width: {{arr.size}}px; height: {{arr.size}}px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, {{arr.hi}}, {{arr.fill}} 70%); box-shadow: 0 0 80px {{arr.hi}}; transform: {{arr.tf}}; opacity: {{arr.op}}; transition: transform 1.15s cubic-bezier(.2,.8,.2,1), opacity .45s ease .85s; z-index: 70; pointer-events: none"></div>
+</sc-if>
+<div class="cursor" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; z-index: 50; overflow: hidden">
+<svg width="0" height="0" style="position: absolute"><filter id="goo-home"><feGaussianBlur in="SourceGraphic" stdDeviation="9"></feGaussianBlur><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10"></feColorMatrix></filter></svg>
+<div style="position: absolute; inset: 0; filter: url(#goo-home); mix-blend-mode: screen; opacity: .7">
+<div ref="{{rB0}}" style="position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; background: #30D8F0"></div>
+<div ref="{{rB1}}" style="position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; background: #18CCE4"></div>
+<div ref="{{rB2}}" style="position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: #18A9C4"></div>
+<div ref="{{rB3}}" style="position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; border-radius: 50%; background: #5B4BC4"></div>
+<div ref="{{rB4}}" style="position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: #3B2A8F"></div>
+</div>
+<div ref="{{rLens}}" style="position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(120,240,252,.4); backdrop-filter: brightness(1.45) saturate(1.7); -webkit-backdrop-filter: brightness(1.45) saturate(1.7); box-shadow: 0 0 30px rgba(48,216,240,.25), inset 0 0 18px rgba(120,240,252,.3)"></div>
+<div ref="{{rDot}}" style="position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: #F2FCFF; box-shadow: 0 0 10px #78F0FC"></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2140}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { now: 0 };
+    this.boot = Date.now(); this.ts = {}; this.until = this.boot + 5296;
+    this.els = {}; this.r = {};
+    ['root', 'core', 'far', 'mid', 'near', 'lens', 'dot', 'b0', 'b1', 'b2', 'b3', 'b4'].forEach((k) => { this.r[k] = (el) => { this.els[k] = el; }; });
+    this.t = { x: -300, y: -300 }; this.p = [0, 1, 2, 3, 4].map(() => ({ x: -300, y: -300 }));
+    this.m = { x: 0, y: 0 }; this.mc = { x: 0, y: 0 }; this.press = 0;
+  }
+  componentDidMount() {
+    const loop = () => {
+      const t = this.t, p = this.p, E = this.els;
+      p.forEach((q, i) => { const s = i ? p[i - 1] : t; const k = i ? 0.3 : 0.34; q.x += (s.x - q.x) * k; q.y += (s.y - q.y) * k; const el = E['b' + i]; if (el) el.style.transform = 'translate(' + q.x + 'px,' + q.y + 'px)'; });
+      if (E.dot) E.dot.style.transform = 'translate(' + t.x + 'px,' + t.y + 'px)';
+      this.press *= 0.9;
+      if (E.lens) E.lens.style.transform = 'translate(' + p[0].x + 'px,' + p[0].y + 'px) scale(' + (1 + this.press * 0.7) + ')';
+      const mc = this.mc, m = this.m; mc.x += (m.x - mc.x) * 0.06; mc.y += (m.y - mc.y) * 0.06;
+      if (E.far) E.far.style.transform = 'translate(' + (mc.x * -30) + 'px,' + (mc.y * -22) + 'px)';
+      if (E.mid) E.mid.style.transform = 'translate(' + (mc.x * -14) + 'px,' + (mc.y * -10) + 'px)';
+      if (E.near) E.near.style.transform = 'translate(' + (mc.x * 10) + 'px,' + (mc.y * 7) + 'px)';
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+    setTimeout(() => this.arriveAt(this.els.core, '#30D8F0', '#0B0A1E'), 30);
+    setTimeout(() => this.revealSetup(), 60);
+    this.iv = setInterval(() => { if (Date.now() < this.until) this.setState({ now: Date.now() }); }, 45);
+  }
+  startWarp(e, hi, fill) {
+    if (this.leaving) return;
+    e.preventDefault(); e.stopPropagation();
+    const a = e.currentTarget; const core = a.querySelector('[data-core]') || a; const r = core.getBoundingClientRect();
+    const W = window.innerWidth, H = window.innerHeight; const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    this.leaving = true;
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ leaving: true, warp: { ...base, tf: 'translate(0px,0px) scale(1)' } });
+    setTimeout(() => this.setState({ warp: { ...base, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } }), 40);
+    setTimeout(() => { a.click(); }, 980);
+  }
+  arriveAt(el, hi, fill) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const r = el ? el.getBoundingClientRect() : { left: W / 2 - 38, top: H / 2 - 38, width: 76 };
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2; const S = Math.ceil((2.4 * Math.max(W, H)) / Math.max(r.width, 1));
+    const base = { left: cx - r.width / 2, top: cy - r.height / 2, size: r.width, hi, fill };
+    this.setState({ arr: { ...base, op: 1, tf: 'translate(' + Math.round(W / 2 - cx) + 'px,' + Math.round(H / 2 - cy) + 'px) scale(' + S + ')' } });
+    setTimeout(() => this.setState({ arr: { ...base, op: 0, tf: 'translate(0px,0px) scale(1)' } }), 80);
+    setTimeout(() => this.setState({ arr: null }), 1800);
+  }
+  revealSetup() {
+    const root = this.els.root; if (!root) return;
+    const items = root.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) { items.forEach((el) => el.classList.add('in')); return; }
+    this.io = new IntersectionObserver((ents) => ents.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); this.io.unobserve(en.target); } }), { threshold: 0.15, rootMargin: '0px 0px -8% 0px' });
+    items.forEach((el) => this.io.observe(el));
+  }
+  componentWillUnmount() { if (this.io) this.io.disconnect(); cancelAnimationFrame(this.raf); clearInterval(this.iv); }
+  replay(k) { this.ts[k] = Date.now(); this.until = Math.max(this.until, Date.now() + 1700); this.setState({ now: Date.now() }); }
+  scr(k, text, delay, dur) {
+    const now = this.state.now || this.boot; const st = this.ts[k] || (this.boot + delay); const p = (now - st) / dur;
+    if (p >= 1) return text; if (p <= 0) return '';
+    const C = '!<>-_/[]{}=+*^?#%&$@01'; const n = Math.floor(p * text.length); let out = text.slice(0, n);
+    const tail = Math.min(5, text.length - n);
+    for (let i = 0; i < tail; i++) { const ch = text[n + i]; out += ch === ' ' ? ' ' : C[Math.floor(Math.random() * C.length)]; }
+    return out + '▌';
+  }
+  renderVals() {
+    const moonDefs = [
+      { name: 'Projects', abbr: 'DEV', href: 'Projects.dc.html', g: 'p', warp: true },
+      { name: 'Homelab', abbr: 'LAB', href: 'Homelab.dc.html', g: 'a', warp: true },
+      { name: 'Anime', abbr: 'ANI', href: 'Anime.dc.html', g: 'm', warp: true },
+      { name: 'Markets', abbr: 'MKT', href: 'Markets.dc.html', g: 'k', warp: true },
+      { name: 'Music', abbr: 'MUS', href: 'Music.dc.html', g: 'u', warp: true },
+      { name: 'About', abbr: 'ABT', href: 'About.dc.html', g: 'e', warp: true }
+    ];
+    const pal = { a: ['#A8F7FD', '#18A9C4', '#30D8F0'], m: ['#D4CCFF', '#5B4BC4', '#9A8CF5'], e: ['#FFFFFF', '#8FB8C4', '#E6FBFF'], k: ['#CCFFF6', '#0F8F84', '#5EEAD4'], p: ['#DDEBFF', '#3B6FD8', '#7FA8FF'], u: ['#FFD6F5', '#B0399A', '#F472D0'] };
+    const moons = moonDefs.map((o, i) => {
+      const a = (i / moonDefs.length) * Math.PI * 2 - Math.PI / 2; const size = i < 4 ? 70 : 60;
+      return { ...o, size, hi: pal[o.g][0], fill: pal[o.g][1], glow: pal[o.g][2], bob: 5 + i * 0.8, delay: -i, aria: o.warp ? 'Fly to ' + o.name : 'Go to ' + o.name,
+        go: o.warp ? (e) => this.startWarp(e, pal[o.g][0], pal[o.g][1]) : undefined,
+        left: Math.round(280 + Math.cos(a) * 200 - 60), top: Math.round(280 + Math.sin(a) * 200 - size / 2 - 12) };
+    });
+    const stars = Array.from({ length: 60 }, (_, i) => ({ x: (i * 37.7) % 100, y: (i * 61.3 + 13) % 100, s: 1 + (i % 3), d: 3 + (i % 5), delay: -(i % 7) }));
+    return {
+      rRoot: this.r.root, hasWarp: !!this.state.warp, warp: this.state.warp || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none' },
+      hasArr: !!this.state.arr, arr: this.state.arr || { left: 0, top: 0, size: 0, hi: '#000', fill: '#000', tf: 'none', op: 0 },
+      rCore: this.r.core,
+      fade: this.state.leaving ? 0 : 1, scatter: this.state.leaving ? 'scale(2.4) rotate(40deg)' : 'none', textOut: this.state.leaving ? 'translateX(-60px)' : 'none',
+      rFar: this.r.far, rMid: this.r.mid, rNear: this.r.near, rLens: this.r.lens, rDot: this.r.dot,
+      rB0: this.r.b0, rB1: this.r.b1, rB2: this.r.b2, rB3: this.r.b3, rB4: this.r.b4,
+      t: {
+        h1a: this.scr('h1', "Hi, I'm Aryan.", 500, 900),
+        h1b: this.scr('h1b', 'I build things that run while I sleep.', 1300, 1600), sub: this.scr('sub', "Junior software developer, first-class Computer Science graduate from Aston, and the person behind a homelab that never sleeps. I automate everything I can with n8n and watch far too much anime.", 3050, 1746)
+      },
+      moons, stars,
+      live: [
+        { label: 'watching', value: '[Current show]', dot: '#9A8CF5', href: 'Anime.dc.html' },
+        { label: 'listening', value: '[Track — Artist]', dot: '#30D8F0', href: '#' },
+        { label: 'lab', value: '[N]/[N] up', dot: '#5EEAD4', href: 'Homelab.dc.html' }
+      ],
+      projects: [
+        { kind: 'Cloud · final-year project', accent: '#78F0FC', name: 'KoraLabs Video', desc: 'A video-sharing platform on Google Cloud. Uploads go straight to storage, an FFmpeg pipeline turns them into adaptive streams, and a custom player sharpens the picture as your connection allows.', stat: 'watch page 38s → 3s · thumbnails 97% lighter', tags: 'next.js · firebase · cloud run · ffmpeg', link: 'https://github.com/Aryboy240/video-share-project', hasLink: true, note: '', dir: 'column', pad: 0, from: 'left', d: 0.1 },
+        { kind: 'AI · in use by a dev team', accent: '#9A8CF5', name: 'AutoPR', desc: 'A command-line AI assistant that checks code changes against the ticket and drafts the reviews, test notes and docs developers usually skip. It runs on self-hosted models, so code never leaves the network.', stat: 'every command allowed, confirmed or blocked · undo checkpoints', tags: 'bash · n8n · self-hosted llms', link: '', hasLink: false, note: 'Private · work tool', dir: 'column-reverse', pad: 380, from: '', d: 0.25 },
+        { kind: 'Web · full-stack app', accent: '#78F0FC', name: 'HomeOptic', desc: 'Practice management for opticians who visit patients at home: online booking requests, eye-exam records, PDF reports generated in the background, and NHS forms worked out and pre-filled automatically.', stat: 'six queued jobs · booking requests expire on their own', tags: 'laravel · alpine.js · tailwind', link: '', hasLink: false, note: 'Private · prototype', dir: 'column', pad: 0, from: '', d: 0.4 },
+        { kind: 'Web · team of nine', accent: '#9A8CF5', name: 'Optique', desc: 'An online eyewear shop built with eight classmates. I built the landing, account and login pages, worked on the back end, and hosted the live site.', stat: 'shop, checkout, reviews and a full admin panel', tags: 'laravel · tailwind · vite', link: 'https://github.com/Aryboy240/ecommerce-Project', hasLink: true, note: '', dir: 'column-reverse', pad: 380, from: 'right', d: 0.55 }
+      ],
+      move: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.t.x = e.clientX - r.left; this.t.y = e.clientY - r.top; this.m.x = ((e.clientX - r.left) / r.width) * 2 - 1; this.m.y = (e.clientY / window.innerHeight) * 2 - 1; },
+      down: () => { this.press = 1; },
+      leave: () => { this.t.x = -300; this.t.y = -300; }
+    };
+  }
+}
+</script>
+</body>
+</html>
