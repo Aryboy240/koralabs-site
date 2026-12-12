@@ -14,8 +14,8 @@ const HEADER = `/*!
  */
 `;
 const FILES = [
-  ['src/ts-default/Backgrounds/LiquidEther/LiquidEther.tsx', 'LiquidEther/LiquidEther.tsx'],
-  ['src/ts-default/Backgrounds/LiquidEther/LiquidEther.css', 'LiquidEther/LiquidEther.css'],
+  ['src/ts-default/Backgrounds/Galaxy/Galaxy.tsx', 'Galaxy/Galaxy.tsx'],
+  ['src/ts-default/Backgrounds/Galaxy/Galaxy.css', 'Galaxy/Galaxy.css'],
   ['src/ts-default/Animations/MetaBalls/MetaBalls.tsx', 'MetaBalls/MetaBalls.tsx'],
   ['src/ts-default/Animations/MetaBalls/MetaBalls.css', 'MetaBalls/MetaBalls.css'],
   ['LICENSE.md', 'LICENSE.md'],

@@ -19,7 +19,7 @@ It's a static Astro site with a few React islands. A self-hosted n8n workflow re
 ## Stack
 
 - **Astro 7** with view transitions, content collections and plain CSS (no framework CSS)
-- **React islands** for two WebGL backgrounds from [React Bits](https://reactbits.dev). They only load on larger screens with motion allowed, and start after first interaction
+- **React islands** for two WebGL effects from [React Bits](https://reactbits.dev): a starfield behind the home hero that warps when you click, and the Meta Balls on the Anime page. They only load on larger screens with motion allowed, and start after first interaction
 - **TypeScript** throughout
 - **n8n** for the live data: Plex, a read-only Docker API, Trading 212 (read-only), TradingView, BBC / FT RSS and a local LLM via Ollama for neutral market notes
 - **Nginx** in a read-only container behind a reverse proxy and Cloudflare
@@ -71,7 +71,7 @@ See [`deploy/DEPLOY.md`](deploy/DEPLOY.md): build, `docker compose up -d` in `de
 
 ## React Bits licence
 
-The two WebGL backgrounds (Liquid Ether and Meta Balls) are from React Bits, licensed MIT + Commons Clause. That allows using them in a site like this, but not redistributing the components themselves, so they're not in this repo. `npm run fetch:bits` downloads them into `app/src/components/bits/` with their licence header.
+The two WebGL effects (Galaxy and Meta Balls) are from React Bits, licensed MIT + Commons Clause. That allows using them in a site like this, but not redistributing the components themselves, so they're not in this repo. `npm run fetch:bits` downloads them into `app/src/components/bits/` with their licence header.
 
 ## Licence
 
