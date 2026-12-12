@@ -2,6 +2,8 @@
 // Ported from Music.dc.html renderVals() (spots, palette, bar colours).
 import { loadStats, renderSynced, type Stats } from '../lib/stats';
 
+type Artist = NonNullable<Stats['music']>['topArtists'][number];
+
 const PAL = [
   ['#FFD6F5', '#B0399A', '#F472D0'],
   ['#D4CCFF', '#5B4BC4', '#9A8CF5'],
@@ -18,6 +20,8 @@ const SPOTS = [
   [1060, 330, 135],
   [1150, 120, 105],
 ];
+// covers are files n8n saved next to stats.json; only ever use those local paths in CSS
+const safeCover = (p?: string): p is string => !!p && /^\/data\/covers\/[A-Za-z0-9_-]+\.(jpg|webp)$/.test(p);
 
 function el(tag: string, cls?: string, text?: string) {
   const e = document.createElement(tag);
@@ -44,6 +48,11 @@ function fillNow(s: Stats | null, fresh: boolean) {
     track.textContent = 'Nothing right now';
     artist.textContent = '';
   }
+  // the record label shows the album art when this track is one of the month's top tracks
+  const match = l && s?.music?.topTracks?.find((t) => t.track === l.track && t.artist === l.artist && safeCover(t.cover));
+  const cover = safeCover(l?.cover) ? l!.cover : match?.cover;
+  const vinylLabel = document.querySelector<HTMLElement>('.vinyl .label');
+  if (vinylLabel && safeCover(cover)) vinylLabel.style.backgroundImage = `url("${cover}")`;
 }
 
 function fillStats(s: Stats | null) {
@@ -72,6 +81,14 @@ function fillTracks(s: Stats | null) {
     const li = el('li');
     li.dataset.reveal = 'left';
     li.style.setProperty('--d', `${(0.05 + i * 0.06).toFixed(2)}s`);
+    // album art drifting on its own little orbit
+    const art = el('span', 'art');
+    art.setAttribute('aria-hidden', 'true');
+    art.style.cssText = `animation-duration:${(5.5 + (i % 4) * 0.9).toFixed(1)}s;animation-delay:${(-i * 0.7).toFixed(1)}s`;
+    const disc = el('span', 'art-disc');
+    if (safeCover(t.cover)) disc.style.backgroundImage = `url("${t.cover}")`;
+    else disc.classList.add('no-art');
+    art.append(disc);
     const rank = el('span', 'rank', String(i + 1));
     rank.style.color = i === 0 ? '#F472D0' : i < 3 ? '#FFD6F5' : '#8E86B0';
     const bar = el('div', 'bar');
@@ -83,16 +100,53 @@ function fillTracks(s: Stats | null) {
     title.append(el('span', undefined, `· ${t.artist}`));
     text.append(title, el('span', 'bar-plays', `${t.plays} plays`));
     bar.append(fill, text);
-    li.append(rank, bar);
+    li.append(art, rank, bar);
     list.append(li);
   });
+}
+
+let artists: Artist[] = [];
+let openIdx: number | null = null;
+
+function showArtist(i: number | null) {
+  openIdx = i;
+  const panel = document.querySelector<HTMLElement>('[data-artist-panel]');
+  document.querySelectorAll<HTMLButtonElement>('[data-artists] .artist').forEach((b, j) => {
+    b.setAttribute('aria-expanded', String(i === j));
+    b.classList.toggle('dim', i !== null && i !== j);
+  });
+  if (!panel) return;
+  if (i === null) {
+    panel.hidden = true;
+    return;
+  }
+  const a = artists[i];
+  panel.hidden = false;
+  const photo = panel.querySelector<HTMLElement>('[data-ap-photo]')!;
+  photo.style.backgroundImage = safeCover(a.cover) ? `url("${a.cover}")` : '';
+  photo.classList.toggle('no-art', !safeCover(a.cover));
+  panel.querySelector('[data-ap-rank]')!.textContent = `#${i + 1} this month`;
+  panel.querySelector('[data-ap-name]')!.textContent = a.artist;
+  panel.querySelector('[data-ap-meta]')!.textContent = [`${a.plays} plays`, a.country, a.genres?.join(' · ')].filter(Boolean).join('  ·  ');
+  const about = panel.querySelector<HTMLElement>('[data-ap-about]')!;
+  about.textContent = a.about || 'No bio for this one in my library yet.';
+  about.classList.toggle('muted', !a.about);
+  panel.style.animation = 'none';
+  void panel.offsetWidth;
+  panel.style.animation = '';
 }
 
 function fillArtists(s: Stats | null) {
   const list = document.querySelector<HTMLElement>('[data-artists]');
   if (!list) return;
   list.replaceChildren();
-  const artists = [...(s?.music?.topArtists ?? [])].sort((a, b) => b.plays - a.plays).slice(0, SPOTS.length);
+  openIdx = null;
+  showArtist(null);
+  // compilations aren't an artist
+  artists = [...(s?.music?.topArtists ?? [])]
+    .filter((a) => !/^various artists$/i.test(a.artist))
+    .sort((a, b) => b.plays - a.plays)
+    .slice(0, SPOTS.length);
   if (!artists.length) {
     list.append(el('li', 'empty', 'No plays yet this month.'));
     return;
@@ -104,14 +158,18 @@ function fillArtists(s: Stats | null) {
     li.style.cssText = `left:${x - size / 2}px;top:${y - size / 2}px;width:${size}px;height:${size}px`;
     li.dataset.reveal = 'pop';
     li.style.setProperty('--d', `${(0.1 + i * 0.08).toFixed(2)}s`);
-    // focusable so keyboard users can reveal the play count too
-    const wrap = el('span', 'artist');
-    wrap.tabIndex = 0;
-    wrap.setAttribute('aria-label', `${a.artist}, ${a.plays} plays this month`);
+    const btn = el('button', 'artist') as HTMLButtonElement;
+    btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false');
+    btn.setAttribute('aria-controls', 'artist-panel');
+    btn.setAttribute('aria-label', `${a.artist}, ${a.plays} plays this month. Show more about them`);
     const bob = el('span', 'bob');
     bob.style.cssText = `animation-duration:${6 + (i % 3)}s;animation-delay:${-i * 0.8}s`;
     const core = el('span', 'acore');
-    core.style.cssText = `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%);box-shadow:0 0 ${i === 0 ? 50 : 26}px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.45)`;
+    // photo under a tinted glass, like the anime Hall of fame
+    core.style.cssText = safeCover(a.cover)
+      ? `background:radial-gradient(circle at 35% 28%, ${c[0]}44, ${c[1]}cc 74%), url("${a.cover}") center / cover;box-shadow:0 0 ${i === 0 ? 50 : 26}px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.45)`
+      : `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%);box-shadow:0 0 ${i === 0 ? 50 : 26}px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.45)`;
     const name = el('span', 'aname', a.artist);
     name.style.fontSize = `${Math.round(Math.max(13, size / 9))}px`;
     name.setAttribute('aria-hidden', 'true');
@@ -119,8 +177,12 @@ function fillArtists(s: Stats | null) {
     plays.setAttribute('aria-hidden', 'true');
     core.append(name, plays);
     bob.append(core);
-    wrap.append(bob);
-    li.append(wrap);
+    btn.append(bob);
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showArtist(openIdx === i ? null : i);
+    });
+    li.append(btn);
     list.append(li);
   });
   scaleCluster();
@@ -140,11 +202,24 @@ function scaleCluster() {
 
 let bound = false;
 async function init() {
-  if (!document.querySelector('[data-music]')) return;
+  const root = document.querySelector<HTMLElement>('[data-music]');
+  if (!root) return;
   if (!bound) {
     bound = true;
     addEventListener('resize', scaleCluster, { passive: true });
   }
+  // close the artist panel: its button, Esc, or a click anywhere outside it
+  root.querySelector('[data-ap-close]')?.addEventListener('click', () => showArtist(null));
+  root.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && openIdx !== null) {
+      const i = openIdx;
+      showArtist(null);
+      root.querySelectorAll<HTMLButtonElement>('[data-artists] .artist')[i]?.focus();
+    }
+  });
+  root.addEventListener('click', (e) => {
+    if (openIdx !== null && !(e.target as Element).closest('[data-artist-panel]')) showArtist(null);
+  });
   const res = await loadStats();
   renderSynced(res);
   fillNow(res.stats, res.fresh);

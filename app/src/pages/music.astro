@@ -89,10 +89,21 @@ const mstats = [
 
     <section class="artists">
       <h2 data-reveal>Most played artists</h2>
-      <p class="lede" data-reveal style="--d: .15s">Sized by how much I have played them this month. Hover to see the numbers.</p>
+      <p class="lede" data-reveal style="--d: .15s">Sized by how much I have played them this month. Tap one to find out who they are.</p>
       <div class="cluster-stage" data-cluster-stage>
         <ul class="cluster" data-artists aria-label="Most played artists this month"></ul>
       </div>
+      <aside class="artist-panel" id="artist-panel" data-artist-panel aria-live="polite" hidden>
+        <span class="ap-photo" data-ap-photo aria-hidden="true"></span>
+        <div class="ap-text">
+          <span class="ap-rank mono" data-ap-rank></span>
+          <h3 data-ap-name></h3>
+          <span class="ap-meta mono" data-ap-meta></span>
+          <p data-ap-about></p>
+          <span class="ap-source mono">Bio from my Plex library’s music metadata</span>
+        </div>
+        <button type="button" class="ap-close" data-ap-close aria-label="Close">×</button>
+      </aside>
     </section>
   </div>
 
@@ -163,11 +174,23 @@ const mstats = [
     box-shadow:
       0 0 60px rgba(244, 114, 208, 0.35),
       inset 0 0 0 1px rgba(255, 214, 245, 0.2);
-    animation: vinyl 6s linear infinite;
-    animation-play-state: paused;
+    /* idles at a lazy spin, speeds up while something is actually playing */
+    animation: vinyl 24s linear infinite;
   }
   .turntable.playing .vinyl {
-    animation-play-state: running;
+    animation-duration: 3.2s;
+  }
+  .turntable {
+    animation: deck-float 7s ease-in-out infinite;
+  }
+  @keyframes deck-float {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-10px) rotate(-1.5deg);
+    }
   }
   @keyframes vinyl {
     to {
@@ -178,6 +201,7 @@ const mstats = [
     position: absolute;
     inset: 0;
     border-radius: 50%;
+    animation: vinyl 24s linear infinite reverse;
     background: conic-gradient(
       from 30deg,
       transparent 0 20%,
@@ -195,6 +219,8 @@ const mstats = [
     height: 160px;
     border-radius: 50%;
     background: radial-gradient(circle at 35% 28%, #ffd6f5, #b0399a 72%);
+    background-size: cover;
+    background-position: center;
     box-shadow: 0 0 30px #f472d0;
   }
   .spindle {
@@ -219,6 +245,29 @@ const mstats = [
   }
   .turntable.playing .arm {
     transform: none;
+    animation: arm-ride 2.4s ease-in-out infinite;
+  }
+  /* the parked arm sways a touch; on the record it rides the grooves */
+  .turntable:not(.playing) .arm {
+    animation: arm-idle 6s ease-in-out infinite;
+  }
+  @keyframes arm-idle {
+    0%,
+    100% {
+      transform: rotate(-18deg);
+    }
+    50% {
+      transform: rotate(-15deg);
+    }
+  }
+  @keyframes arm-ride {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: rotate(0.8deg);
+    }
   }
   .now {
     display: flex;
@@ -256,11 +305,20 @@ const mstats = [
     border-radius: 3px;
     background: linear-gradient(#ffd6f5, #f472d0);
     box-shadow: 0 0 8px #f472d0;
-    animation: eq 1s ease-in-out infinite;
-    animation-play-state: paused;
+    /* a quiet shimmer when idle, the full bounce while something plays */
+    animation: eq-idle 2.6s ease-in-out infinite;
   }
   .deck:has(.playing) .eqbar {
-    animation-play-state: running;
+    animation-name: eq;
+  }
+  @keyframes eq-idle {
+    0%,
+    100% {
+      height: 12%;
+    }
+    50% {
+      height: 42%;
+    }
   }
   @keyframes eq {
     0%,
@@ -327,6 +385,42 @@ const mstats = [
     display: flex;
     align-items: center;
     gap: 20px;
+  }
+  .bars :global(.art) {
+    flex: none;
+    width: 54px;
+    height: 54px;
+    animation: art-drift 6s ease-in-out infinite;
+  }
+  .bars :global(.art-disc) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 14px;
+    background: radial-gradient(circle at 35% 28%, #ffd6f5, #b0399a 72%) center / cover;
+    border: 1px solid rgba(255, 214, 245, 0.35);
+    box-shadow:
+      0 8px 22px rgba(3, 3, 10, 0.55),
+      0 0 18px rgba(244, 114, 208, 0.28);
+    transition:
+      transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+      border-radius 0.45s;
+  }
+  .bars :global(li:hover .art-disc) {
+    transform: scale(1.12) rotate(-4deg);
+    border-radius: 50%;
+  }
+  @keyframes art-drift {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-3deg);
+    }
+    33% {
+      transform: translate(2px, -5px) rotate(2deg);
+    }
+    66% {
+      transform: translate(-2px, 3px) rotate(-1deg);
+    }
   }
   .bars :global(.rank) {
     width: 40px;
@@ -440,8 +534,22 @@ const mstats = [
     display: block;
     width: 100%;
     height: 100%;
+    padding: 0;
+    border: 0;
     border-radius: 50%;
-    cursor: default;
+    background: none;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    transition: opacity 0.4s;
+  }
+  .cluster :global(.artist.dim) {
+    opacity: 0.35;
+  }
+  .cluster :global(.artist[aria-expanded='true'] .acore) {
+    transform: scale(1.1);
+    outline: 2px solid rgba(255, 214, 245, 0.8);
+    outline-offset: 4px;
   }
   .cluster :global(.bob) {
     display: block;
@@ -477,12 +585,93 @@ const mstats = [
     border-radius: 999px;
     background: rgba(3, 3, 10, 0.45);
     color: #ffe9fa;
-    opacity: 0;
-    transition: opacity 0.3s;
   }
-  .cluster :global(.artist:hover .plays),
-  .cluster :global(.artist:focus-visible .plays) {
-    opacity: 1;
+
+  .artist-panel {
+    position: relative;
+    display: flex;
+    gap: 26px;
+    align-items: flex-start;
+    max-width: 860px;
+    margin: 26px auto 0;
+    padding: 24px 56px 24px 24px;
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(26, 18, 64, 0.9), rgba(6, 10, 24, 0.94));
+    border: 1px solid rgba(244, 114, 208, 0.25);
+    border-top-color: rgba(255, 214, 245, 0.45);
+    box-shadow: 0 0 50px rgba(244, 114, 208, 0.18);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    animation: panel-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .artist-panel[hidden] {
+    display: none;
+  }
+  @keyframes panel-rise {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+  .ap-photo {
+    flex: none;
+    width: 140px;
+    height: 140px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #ffd6f5, #b0399a 72%) center / cover;
+    box-shadow: 0 0 34px rgba(244, 114, 208, 0.45);
+    animation: art-drift 7s ease-in-out infinite;
+  }
+  .ap-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ap-rank,
+  .ap-source {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: #f472d0;
+  }
+  .ap-source {
+    margin-top: 4px;
+    letter-spacing: 0;
+    color: var(--label);
+  }
+  .artist-panel h3 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 26px;
+    color: var(--heading);
+  }
+  .ap-meta {
+    font-size: 13px;
+    color: #e9d9f2;
+  }
+  .artist-panel p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: #cfd8ea;
+  }
+  .artist-panel p.muted {
+    color: var(--muted);
+    font-style: italic;
+  }
+  .ap-close {
+    position: absolute;
+    right: 14px;
+    top: 12px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 214, 245, 0.3);
+    background: rgba(11, 10, 30, 0.6);
+    color: var(--text);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
   }
 
   @media (max-width: 1100px) {
@@ -569,13 +758,30 @@ const mstats = [
       top: auto !important;
       zoom: 0.6;
     }
-    .cluster :global(.plays) {
-      opacity: 1;
+    .artist-panel {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 22px 18px;
+    }
+    .ap-photo {
+      width: 110px;
+      height: 110px;
+    }
+    .bars :global(.art) {
+      width: 40px;
+      height: 40px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .vinyl,
+    .sheen,
+    .turntable,
+    .arm,
     .eqbar,
+    .bars :global(.art),
+    .ap-photo,
+    .artist-panel,
     .bars :global(.fill::after) {
       animation: none !important;
     }

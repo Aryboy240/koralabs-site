@@ -22,8 +22,10 @@ export interface Stats {
   music?: {
     /** newAlbums comes from Lidarr */
     month?: { plays: number; hours: number; artists: number; newAlbums: number };
-    topTracks: { track: string; artist: string; plays: number }[];
-    topArtists: { artist: string; plays: number }[];
+    /** cover = album art saved by n8n */
+    topTracks: { track: string; artist: string; plays: number; album?: string; cover?: string }[];
+    /** cover = artist photo; about = short bio from Plex's music agent */
+    topArtists: { artist: string; plays: number; cover?: string; about?: string; genres?: string[]; country?: string }[];
   };
   /** percentages only, end-of-day prices (Trading212 + a price source, via n8n) */
   markets?: {
