@@ -12,7 +12,6 @@ const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], si
 const byGroup = (Object.keys(groups) as GroupId[]).map((id) => ({ id, ...groups[id], nodes: nodes.filter((n) => n.group === id) }));
 const neighbours = (id: string) =>
   lab.links.filter(([a, b]) => a === id || b === id).map(([a, b]) => nodes.find((n) => n.id === (a === id ? b : a))!.name);
-const count = nodes.length;
 
 const blobs = [
   { w: 820, top: -200, left: '18%', bg: 'radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)' },
@@ -23,7 +22,7 @@ const blobs = [
 
 <Base
   title="Homelab · KoraLabs"
-  description={`My homelab: one headless box running ${count} services, drawn as a live, explorable map.`}
+  description="My homelab: one headless box running my media, automation and the live stats on this site, drawn as a live, explorable map."
   planet="homelab"
   blobs={blobs}
 >
@@ -33,7 +32,7 @@ const blobs = [
       <HeroTitle
         lineA="The lab"
         durA={800}
-        sub="One headless box, seventeen services, all talking to each other. Move around. Click anything."
+        sub="I originally built this thing to host a Minecraft server for my friends. Now it's become a hobby, consuming my mental health."
       />
     </header>
 

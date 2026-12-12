@@ -57,7 +57,7 @@
     {
       "id": "selfhosted",
       "label": "Self-hosted",
-      "title": "Seventeen services",
+      "title": "A homelab that never sleeps",
       "line": "Media, photo backup, ad-blocking and automation, all on one headless box.",
       "color": "#30D8F0",
       "art": "network",
