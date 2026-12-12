@@ -1,0 +1,78 @@
+# koralabs.uk
+
+Source for [koralabs.uk](https://koralabs.uk), my personal site: things I've built, the homelab that runs them, and live stats from what I'm watching, listening to and holding.
+
+It's a static Astro site with a few React islands. A self-hosted n8n workflow refreshes the live stats every 15 minutes by writing one JSON file next to it.
+
+## Pages
+
+| Page | What's on it | Live data |
+|---|---|---|
+| Home | Hero, planet navigation, project stream, live strip | now watching / listening, containers up |
+| Projects | Five project chapters plus a GitHub repo grid (fetched at build time) | |
+| Homelab | Draggable map of every self-hosted service, with status | container status and uptime, CPU |
+| Anime | Now watching, this month's episodes, all-time hall of fame | Plex history, ratings and posters |
+| Music | Vinyl player, top tracks and artists this month | Plex music history |
+| Markets | Holdings as a galaxy of planets, index "tide", news wire, a compound-growth calculator | percentages only, end-of-day prices |
+| About | 3D ring of cards | now watching / listening |
+
+## Stack
+
+- **Astro 7** with view transitions, content collections and plain CSS (no framework CSS)
+- **React islands** for two WebGL backgrounds from [React Bits](https://reactbits.dev). They only load on larger screens with motion allowed, and start after first interaction
+- **TypeScript** throughout
+- **n8n** for the live data: Plex, a read-only Docker API, Trading 212 (read-only), TradingView, BBC / FT RSS and a local LLM via Ollama for neutral market notes
+- **Nginx** in a read-only container behind a reverse proxy and Cloudflare
+
+## Repo layout
+
+```text
+app/                 the Astro site
+  src/pages/         one file per page
+  src/components/    shared pieces (hero title, corner planets, cursor, background…)
+  src/scripts/       client-side behaviour for each page + shared effects
+  src/content/       project write-ups and home page copy (Markdown)
+  src/data/          hand-edited JSON: About cards, homelab map, links, holdings notes
+  scripts/           stats validator, React Bits fetcher, icon + screenshot helpers
+data/                live data contract: JSON Schema, docs and a sample (the real stats.json is not committed)
+n8n/koralabs-stats/  source of the n8n workflow's Code nodes + a generator for the SDK file
+deploy/              docker compose, nginx config and the deploy guide
+koralabs-site-handoff/design-reference/   the original page mockups
+```
+
+## Running it locally
+
+```sh
+cd app
+npm ci
+npm run fetch:bits   # downloads the React Bits components (not redistributed here, see below)
+npm run dev          # http://localhost:4321
+```
+
+Without a real `data/stats.json`, the dev server serves `data/stats.sample.json` (marked as sample data on the page). Add `?stale` to any URL to see the "last synced" fallback.
+
+Other commands (from `app/`):
+
+```sh
+npm run build          # static build -> app/dist
+npx astro check        # type check
+npm run check:stats    # validate data/stats.json against the schema + privacy rules
+```
+
+## Live data
+
+Everything the site reads at runtime is one file, `/data/stats.json`, plus poster thumbnails in `/data/covers/`. The shape is defined in [`data/stats.schema.json`](data/stats.schema.json) and explained in [`data/SCHEMA.md`](data/SCHEMA.md).
+
+The file is public, so the workflow and the validator both refuse to publish tokens, IPs, internal hostnames or money amounts. Markets data is percentages only. Every block is optional: if a source is down, that section quietly hides instead of showing zeros.
+
+## Deploying
+
+See [`deploy/DEPLOY.md`](deploy/DEPLOY.md): build, `docker compose up -d` in `deploy/`, mount `data/` into n8n, add a proxy host, and a Cloudflare rule to bypass caching for `/data/*`.
+
+## React Bits licence
+
+The two WebGL backgrounds (Liquid Ether and Meta Balls) are from React Bits, licensed MIT + Commons Clause. That allows using them in a site like this, but not redistributing the components themselves, so they're not in this repo. `npm run fetch:bits` downloads them into `app/src/components/bits/` with their licence header.
+
+## Licence
+
+The code is mine. Feel free to read it and borrow ideas. The writing, project screenshots and logo are not for reuse.
