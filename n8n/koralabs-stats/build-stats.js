@@ -24,7 +24,7 @@ const out = { updatedAt: S.nowIso };
 // ---------- covers: one per show, keyed by a slug of the show title ----------
 const showByKey = {};
 for (const sh of shows) showByKey[String(sh.ratingKey)] = sh;
-const covers = {}; // slug -> { thumb }
+const covers = {}; // slug -> { thumb, w, h }
 const usedSlugs = {};
 // history items often carry only grandparentKey (/library/metadata/<id>), not grandparentRatingKey
 const showKeyOf = h => h.grandparentRatingKey || (String(h.grandparentKey || "").match(/(\d+)$/) || [])[1];
@@ -39,6 +39,13 @@ const coverFor = (showKey, title) => {
     usedSlugs[String(showKey)] = slug;
   }
   covers[slug] = { thumb };
+  return '/data/covers/' + slug + '.jpg';
+};
+// square art for music: album covers and artist photos, keyed by a prefixed slug
+const squareCover = (prefix, name, thumb) => {
+  if (!thumb || !name) return undefined;
+  const slug = (prefix + '-' + slugify(name)).slice(0, 70);
+  covers[slug] = { thumb, w: 300, h: 300 };
   return '/data/covers/' + slug + '.jpg';
 };
 
@@ -89,11 +96,29 @@ if (ok(showsRes)) {
     if (recent.length >= 40) break;
   }
   const rated = shows.filter(sh => typeof sh.userRating === 'number' && sh.userRating > 0);
-  const top = [...rated]
-    .sort((a, b) => b.userRating - a.userRating || String(a.title).localeCompare(String(b.title)))
+  const byRating = [...rated].sort((a, b) => b.userRating - a.userRating || String(a.title).localeCompare(String(b.title)));
+  // HALL_PINS (rank -> title) override the rating order for the 6 shown spots; the show that was at a pinned rank
+  // drops below them, everything else keeps its place
+  const SHOWN = 6;
+  const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const pins = Object.entries(S.HALL_PINS || {})
+    .map(([rank, title]) => ({ rank: Number(rank), sh: shows.find(sh => norm(sh.title) === norm(title)) }))
+    .filter(p => p.sh && p.rank >= 1 && p.rank <= SHOWN);
+  const pinnedKeys = new Set(pins.map(p => String(p.sh.ratingKey)));
+  const rest = byRating.filter(sh => !pinnedKeys.has(String(sh.ratingKey)));
+  const bumped = new Set(pins.map(p => rest[p.rank - 1]).filter(Boolean).map(sh => String(sh.ratingKey)));
+  const queue = rest.filter(sh => !bumped.has(String(sh.ratingKey)));
+  const ordered = [];
+  for (let r = 1; r <= SHOWN; r++) {
+    const pin = pins.find(p => p.rank === r);
+    const next = pin ? pin.sh : queue.shift();
+    if (next) ordered.push(next);
+  }
+  ordered.push(...rest.filter(sh => !ordered.includes(sh)));
+  const top = ordered
     .slice(0, 12)
     .map(sh => {
-      const t = { title: clean(sh.title), rating: round(sh.userRating, 1) };
+      const t = { title: clean(sh.title), rating: round(Number(sh.userRating) || 0, 1) };
       // every show in this library is tagged Animation/Anime, so those say nothing
       const genres = (sh.Genre || []).map(g => clean(g.tag).slice(0, 40)).filter(g => g && !/^(animation|anime)$/i.test(g)).slice(0, 4);
       if (genres.length) t.genres = genres;
@@ -117,15 +142,45 @@ if (ok(showsRes)) {
 if (ok($('Plex music history').first().json)) {
   const byTrack = {};
   const byArtist = {};
+  const artistSrc = {}; // artist name -> a history item, for its key and photo
   let ms = 0;
   for (const h of musicHist) {
     const artist = clean(h.originalTitle || h.grandparentTitle) || 'Unknown artist';
     const k = String(h.ratingKey);
-    byTrack[k] = byTrack[k] || { track: clean(h.title), artist, plays: 0 };
+    const d = details[k] || {};
+    if (!byTrack[k]) {
+      byTrack[k] = { track: clean(h.title), artist, plays: 0 };
+      const album = clean(h.parentTitle || d.parentTitle);
+      if (album) byTrack[k].album = album;
+      // album art is only fetched for the top 10 (below)
+      byTrack[k].art = { name: artist + ' ' + (album || h.title), thumb: d.parentThumb || h.parentThumb || d.thumb || h.thumb };
+    }
     byTrack[k].plays++;
     byArtist[artist] = (byArtist[artist] || 0) + 1;
-    ms += Number((details[k] || {}).duration) || 0;
+    if (!artistSrc[artist]) artistSrc[artist] = h;
+    ms += Number(d.duration) || 0;
   }
+  // artist bio from Plex's music agent: plain text only, no links or amounts, trimmed at a sentence
+  const tidyBio = s => {
+    let t = String(s || '').replace(/https?:\/\/\S+|www\.\S+|\b[a-z0-9-]+\.(com|net|org|io|co|uk|fm)\b\S*/gi, '').replace(/[£$€]\s?\d[\d,.]*\s*(million|billion|k)?/gi, '').replace(/\s+/g, ' ').trim();
+    if (/\bCVs?\b/.test(t)) return '';
+    if (t.length > 650) { const cut = t.slice(0, 650); t = cut.slice(0, Math.max(cut.lastIndexOf('. ') + 1, 200)).trim(); if (!/[.!?]$/.test(t)) t += '…'; }
+    return t;
+  };
+  const artistInfo = (name, h) => {
+    const key = h && (h.grandparentRatingKey || (String(h.grandparentKey || '').match(/(\d+)$/) || [])[1]);
+    const a = details[String(key)] || {};
+    const info = {};
+    const photo = squareCover('artist', name, a.thumb || (h && h.grandparentThumb));
+    if (photo) info.cover = photo;
+    const about = tidyBio(a.summary);
+    if (about) info.about = about;
+    const genres = (a.Genre || []).map(g => clean(g.tag).slice(0, 40)).filter(Boolean).slice(0, 4);
+    if (genres.length) info.genres = genres;
+    const country = a.Country && a.Country[0] && clean(a.Country[0].tag).slice(0, 60);
+    if (country) info.country = country;
+    return info;
+  };
   out.music = {
     month: {
       plays: musicHist.length,
@@ -133,8 +188,13 @@ if (ok($('Plex music history').first().json)) {
       artists: Object.keys(byArtist).length,
       newAlbums: ok(albumsRes) ? albums.filter(a => Number(a.addedAt) >= S.monthStart).length : 0
     },
-    topTracks: Object.values(byTrack).sort((a, b) => b.plays - a.plays || a.track.localeCompare(b.track)).slice(0, 10),
+    topTracks: Object.values(byTrack).sort((a, b) => b.plays - a.plays || a.track.localeCompare(b.track)).slice(0, 10)
+      .map(({ art, ...t }) => {
+        const cover = art && squareCover('album', art.name, art.thumb);
+        return cover ? { ...t, cover } : t;
+      }),
     topArtists: Object.entries(byArtist).map(([artist, plays]) => ({ artist, plays })).sort((a, b) => b.plays - a.plays || a.artist.localeCompare(b.artist)).slice(0, 8)
+      .map(a => ({ ...a, ...artistInfo(a.artist, artistSrc[a.artist]) }))
   };
 }
 

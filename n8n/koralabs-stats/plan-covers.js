@@ -1,4 +1,4 @@
-// Which posters need (re)downloading: new shows, or a changed poster (Plex's thumb path changes with it).
+// Which covers (show posters, album art, artist photos) need (re)downloading: new shows, or a changed poster (Plex's thumb path changes with it).
 const fs = require('fs');
 const path = require('path');
 const S = $('Settings').first().json;
@@ -12,7 +12,7 @@ for (const [slug, c] of Object.entries(covers)) {
   out.push({ json: {
     slug,
     thumb: c.thumb,
-    url: S.PLEX + '/photo/:/transcode?width=300&height=450&minSize=1&upscale=1&format=jpeg&url=' + encodeURIComponent(c.thumb)
+    url: S.PLEX + '/photo/:/transcode?width=' + (c.w || 300) + '&height=' + (c.h || 450) + '&minSize=1&upscale=1&format=jpeg&url=' + encodeURIComponent(c.thumb)
   } });
 }
 return out.slice(0, 60);

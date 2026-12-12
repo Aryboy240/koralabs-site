@@ -22,6 +22,9 @@ return [{ json: {
     'beets': 'beets', 'slskd': 'slskd', 'spotify-to-plex': 'spotify-to-plex',
     'plex': 'plex'
   },
+  // Hall of fame: rank -> exact Plex show title. Pinned shows take that rank; the rest keep their rating order
+  // (a show bumped off a pinned rank drops below the 6 that are shown).
+  HALL_PINS: { 2: 'Love Unseen Beneath the Clear Night Sky', 4: 'Witch Hat Atelier' },
   monthStart: Math.floor(now.startOf('month').toSeconds()),
   yearStart: Math.floor(now.startOf('year').toSeconds()),
   nowIso: now.toUTC().toISO({ suppressMilliseconds: true })
