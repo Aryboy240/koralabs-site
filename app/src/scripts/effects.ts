@@ -112,6 +112,7 @@ document.documentElement.addEventListener('mouseleave', () => {
 /* ------------------------------------------------------------------ */
 let io: IntersectionObserver | null = null;
 
+let scrollRevealTimer = 0;
 function revealSetup() {
   io?.disconnect();
   const items = [...document.querySelectorAll<HTMLElement>('[data-reveal]:not([data-hero-follow]):not(.in)')];
@@ -127,10 +128,17 @@ function revealSetup() {
           io?.unobserve(en.target);
         }
       }),
-    // small bottom margin only: hidden items sit 46px low, so a big margin can leave the last one (footer) unreachable
-    { threshold: 0, rootMargin: '0px 0px -16px 0px' },
+    // start a little before an item scrolls into view, so it is already on its way in when you get there
+    { threshold: 0, rootMargin: '0px 0px 12% 0px' },
   );
   items.forEach((el) => io!.observe(el));
+}
+
+/** After the first screen has played its staggered intro, later reveals drop their long delays (see global.css). */
+function scrollRevealMode() {
+  clearTimeout(scrollRevealTimer);
+  root.classList.remove('reveal-scroll');
+  scrollRevealTimer = window.setTimeout(() => root.classList.add('reveal-scroll'), 1800);
 }
 
 // Pages that build content from stats.json ask for new [data-reveal] nodes to be observed.
@@ -305,6 +313,7 @@ window.addEventListener(
 document.addEventListener('astro:page-load', () => {
   leaving = false;
   bindLayers();
+  scrollRevealMode();
   revealSetup();
   scramble();
   arrive();

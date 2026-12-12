@@ -71,10 +71,12 @@ a:hover { color: var(--cyan-pale); }
 .prompt { margin: 0; font-family: var(--font-mono); font-size: 14px; color: var(--cyan-bright); }
 
 /* ---------- Keyframes ---------- */
+/* transform only (no border-radius), so the browser can move the blurred blob as one layer
+   instead of re-blurring it every frame while you scroll; the uneven radius + rotation still reads as a morph */
 @keyframes morph {
-  0%, 100% { border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%; transform: translate(0, 0) rotate(0deg) scale(1); }
-  33% { border-radius: 63% 37% 41% 59% / 58% 62% 38% 42%; transform: translate(6%, -4%) rotate(40deg) scale(1.08); }
-  66% { border-radius: 38% 62% 55% 45% / 36% 49% 51% 64%; transform: translate(-5%, 5%) rotate(-25deg) scale(.94); }
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  33% { transform: translate(6%, -4%) rotate(40deg) scale(1.08, .96); }
+  66% { transform: translate(-5%, 5%) rotate(-25deg) scale(.94, 1.05); }
 }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -91,6 +93,8 @@ a:hover { color: var(--cyan-pale); }
 /* ---------- Shared classes ---------- */
 .blob {
   position: absolute;
+  border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%;
+  will-change: transform;
   filter: blur(80px);
   opacity: .5;
   animation: morph 24s ease-in-out infinite;
@@ -141,10 +145,15 @@ a:hover { color: var(--cyan-pale); }
 [data-reveal] {
   opacity: 0;
   transform: translateY(46px);
-  filter: blur(10px);
-  transition: opacity .9s ease, transform 1.2s var(--ease-out), filter 1s ease;
+  filter: blur(6px);
+  transition: opacity .8s ease, transform 1s var(--ease-out), filter .8s ease;
   transition-delay: var(--d, 0s);
 }
+/* The long staggers are for the first screen. Anything revealed later by scrolling comes in almost at once,
+   so you never scroll into empty space waiting for it. */
+html.reveal-scroll [data-reveal]:not([data-hero-follow]) { transition-delay: min(var(--d, 0s), .18s); }
+/* blur is the expensive part; phones get a plain fade + slide */
+@media (max-width: 767px) { [data-reveal] { filter: none; } }
 [data-reveal="left"] { transform: translateX(-60px); }
 [data-reveal="right"] { transform: translateX(60px); }
 [data-reveal="pop"] { transform: scale(.6); }

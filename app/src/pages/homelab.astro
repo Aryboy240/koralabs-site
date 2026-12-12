@@ -10,6 +10,8 @@ type GroupId = keyof typeof lab.groups;
 const groups = lab.groups;
 const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], size: n.big ? 80 : 60, i }));
 const byGroup = (Object.keys(groups) as GroupId[]).map((id) => ({ id, ...groups[id], nodes: nodes.filter((n) => n.group === id) }));
+// a node pops in at 0.5s + 0.05s per index (see .node-in below); each link starts drawing once its later end is in
+const popAt = (id: string) => 0.5 + nodes.find((n) => n.id === id)!.i * 0.05;
 const neighbours = (id: string) =>
   lab.links.filter(([a, b]) => a === id || b === id).map(([a, b]) => nodes.find((n) => n.id === (a === id ? b : a))!.name);
 
@@ -42,8 +44,8 @@ const blobs = [
         <svg class="edges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
           {
             lab.links.map(([a, b]) => (
-              <g data-edge={`${a}|${b}`}>
-                <path class="edge-base" fill="none" />
+              <g data-edge={`${a}|${b}`} style={`--ed:${(Math.max(popAt(a), popAt(b)) + 0.35).toFixed(2)}s`}>
+                <path class="edge-base" fill="none" pathLength="1" />
                 <path class="edge-flow" fill="none" stroke-linecap="round" />
               </g>
             ))
@@ -205,7 +207,16 @@ const blobs = [
     stroke: #1e2a4a;
     stroke-width: 1.5;
     opacity: 0.7;
-    transition: opacity 0.6s;
+    /* pathLength=1, so this draws the line from one node to the other whatever its length */
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition:
+      opacity 0.6s,
+      stroke-dashoffset 0.9s cubic-bezier(0.6, 0, 0.2, 1) var(--ed, 0s);
+  }
+  /* the nodes reveal on scroll; the links follow them in */
+  .stage:has(:global(.node-in.in)) .edge-base {
+    stroke-dashoffset: 0;
   }
   .edge-flow {
     stroke: #30d8f0;
@@ -217,6 +228,20 @@ const blobs = [
       opacity 0.6s,
       stroke-width 0.4s,
       stroke 0.4s;
+  }
+  /* the moving dashes only switch on once their line has been drawn */
+  .stage:not(:has(:global(.node-in.in))) .edge-flow {
+    opacity: 0;
+  }
+  .stage:has(:global(.node-in.in)) g:not(.on) .edge-flow {
+    animation:
+      flow 2.6s linear infinite,
+      flow-in 0.6s ease calc(var(--ed, 0s) + 0.7s) both;
+  }
+  @keyframes flow-in {
+    from {
+      opacity: 0;
+    }
   }
   @keyframes flow {
     to {
@@ -592,6 +617,10 @@ const blobs = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
+    .edge-base {
+      stroke-dashoffset: 0;
+      transition: none;
+    }
     .edge-flow,
     .node[aria-pressed='true'] .ring,
     .panel {
