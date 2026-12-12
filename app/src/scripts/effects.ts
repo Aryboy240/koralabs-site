@@ -159,6 +159,42 @@ const CHARS = '!<>-_/[]{}=+*^?#%&$@01';
 const MS_PER_CHAR = 9;
 let scrToken = 0;
 
+/** "3-12;20-25" -> ranges of struck-out characters (HeroTitle's ~~text~~) */
+const parseMarks = (s?: string) =>
+  (s ?? '')
+    .split(';')
+    .map((r) => r.split('-').map(Number))
+    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a) as [number, number][];
+
+/** Writes typed text into el, wrapping any struck range that has been fully typed in a .struck-txt span. */
+function writeTyped(el: HTMLElement, out: string, typed: number, marks: [number, number][]) {
+  const done = marks.filter(([, b]) => typed >= b);
+  if (!done.length) {
+    el.textContent = out;
+    return;
+  }
+  const kids: (string | HTMLElement)[] = [];
+  let at = 0;
+  for (const [a, b] of done) {
+    kids.push(out.slice(at, a));
+    const s = document.createElement('span');
+    s.className = 'struck-txt';
+    s.textContent = out.slice(a, b);
+    kids.push(s);
+    at = b;
+  }
+  kids.push(out.slice(at));
+  // Once the spans exist, only update the text between them in place: re-inserting a span would restart its fade.
+  const nodes = [...el.childNodes];
+  const same =
+    nodes.length === kids.length &&
+    kids.every((k, i) =>
+      typeof k === 'string' ? nodes[i].nodeType === Node.TEXT_NODE : nodes[i] instanceof HTMLElement && nodes[i].textContent === k.textContent,
+    );
+  if (same) kids.forEach((k, i) => typeof k === 'string' && nodes[i].nodeValue !== k && (nodes[i].nodeValue = k));
+  else el.replaceChildren(...kids);
+}
+
 function scramble() {
   const token = ++scrToken;
   const els = [...document.querySelectorAll<HTMLElement>('[data-scramble]')].sort(
@@ -170,7 +206,8 @@ function scramble() {
   }
   if (reduced()) {
     els.forEach((el) => {
-      el.textContent = el.dataset.text ?? '';
+      const text = el.dataset.text ?? '';
+      writeTyped(el, text, text.length, parseMarks(el.dataset.marks));
       el.classList.add('scr-on');
     });
     revealHero();
@@ -181,7 +218,7 @@ function scramble() {
   const parts = els.map((el) => {
     const text = el.dataset.text ?? '';
     const dur = Number(el.dataset.dur) || text.length * MS_PER_CHAR;
-    const part = { el, text, start: at, dur, last: '' };
+    const part = { el, text, start: at, dur, last: '', marks: parseMarks(el.dataset.marks) };
     at += dur;
     el.textContent = '';
     el.classList.add('scr-on');
@@ -199,20 +236,25 @@ function scramble() {
     for (const p of parts) {
       const t = (now - p.start) / p.dur;
       let out: string;
-      if (t >= 1) out = p.text;
-      else if (t <= 0) {
+      let typed = 0;
+      if (t >= 1) {
+        out = p.text;
+        typed = p.text.length;
+      } else if (t <= 0) {
         out = '';
         done = false;
       } else {
         done = false;
         const n = Math.floor(t * p.text.length);
+        typed = n;
         out = p.text.slice(0, n);
         const tail = Math.min(5, p.text.length - n);
         for (let i = 0; i < tail; i++) out += p.text[n + i] === ' ' ? ' ' : noise[i];
         out += '▌';
       }
       if (out !== p.last) {
-        p.el.textContent = out;
+        if (p.marks.length) writeTyped(p.el, out, typed, p.marks);
+        else p.el.textContent = out;
         p.last = out;
       }
     }

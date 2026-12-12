@@ -29,6 +29,16 @@ const strikeAt = segs.map((s) => {
   seen += s.text.length;
   return delay + msA + Math.round((msB * seen) / Math.max(1, plainB.length));
 });
+// character ranges of the struck parts in plainB ("start-end;start-end"); effects.ts greys them once typed
+let at = 0;
+const marks = segs
+  .map((s) => {
+    const r = s.struck ? `${at}-${at + s.text.length}` : '';
+    at += s.text.length;
+    return r;
+  })
+  .filter(Boolean)
+  .join(';');
 ---
 
 <h1 class="hero-h1" aria-label={lineB ? `${lineA} ${spoken}` : lineA}>
@@ -42,7 +52,7 @@ const strikeAt = segs.map((s) => {
         <span class={`ghost ${grad}`}>
           {segs.map((s, i) => (s.struck ? <s class="strike" style={`--strike-at:${strikeAt[i]}ms`}>{s.text}</s> : s.text))}
         </span>
-        <span class={`scr ${grad}`} data-scramble="2" data-text={plainB} data-dur={durB}>
+        <span class={`scr ${grad}`} data-scramble="2" data-text={plainB} data-dur={durB} data-marks={marks || undefined}>
           {plainB}
         </span>
       </span>
@@ -82,8 +92,8 @@ const strikeAt = segs.map((s) => {
   .ghost {
     visibility: hidden;
   }
-  /* The strike is drawn on the invisible layout copy, so it sits exactly on the typed words (and wraps with them).
-     Once struck, the copy's own text turns grey on top of the typed words, greying them out. */
+  /* The strike line is drawn on the invisible layout copy, which sits above the typed text, so the line lies
+     exactly on top of the words (and wraps with them). The typed words themselves are greyed by effects.ts. */
   .strike {
     visibility: visible;
     position: relative;
@@ -94,27 +104,32 @@ const strikeAt = segs.map((s) => {
     background: linear-gradient(90deg, #ffffff, #e6fbff) 0 58% / 0% 0.08em no-repeat;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    animation:
-      strike-through 0.35s cubic-bezier(0.6, 0, 0.3, 1) var(--strike-at, 0ms) forwards,
-      strike-grey 0.5s ease calc(var(--strike-at, 0ms) + 0.2s) forwards;
+    animation: strike-through 0.35s cubic-bezier(0.6, 0, 0.3, 1) var(--strike-at, 0ms) forwards;
+  }
+  /* struck words in the typed copy (wrapped by effects.ts once the typing has passed them). The line's gradient
+     is clipped to all of its text, so a child can't simply turn grey: a dark see-through fill over the gradient
+     dims those words instead, which reads as low opacity against the dark page. */
+  .scr :global(.struck-txt) {
+    -webkit-text-fill-color: rgba(6, 8, 20, 0.68);
+    animation: struck-fade 0.5s ease 0.15s both;
+  }
+  @keyframes struck-fade {
+    from {
+      -webkit-text-fill-color: rgba(6, 8, 20, 0);
+    }
   }
   @keyframes strike-through {
     to {
       background-size: 100% 0.08em;
     }
   }
-  @keyframes strike-grey {
-    to {
-      color: #6f7a90;
-      -webkit-text-fill-color: #6f7a90;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .strike {
       animation: none;
       background-size: 100% 0.08em;
-      color: #6f7a90;
-      -webkit-text-fill-color: #6f7a90;
+    }
+    .scr :global(.struck-txt) {
+      animation: none;
     }
   }
   /* the subtitle's ghost stays in the accessibility tree; the typed copy is aria-hidden */
