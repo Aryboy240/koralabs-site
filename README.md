@@ -4,6 +4,17 @@ Source for [koralabs.uk](https://koralabs.uk), my personal site: things I've bui
 
 It's a static Astro site with a few React islands. A self-hosted n8n workflow refreshes the live stats every 15 minutes by writing one JSON file next to it.
 
+![The home page: a starfield hero with the page planets orbiting the KL logo](docs/screenshots/home.webp)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Projects: numbered planets jump to each project](docs/screenshots/projects.webp) | ![Homelab: a draggable map of every self-hosted service](docs/screenshots/homelab.webp) |
+| ![Anime: now watching, this month's stats and the episode river](docs/screenshots/anime.webp) | ![Anime Hall of fame: my favourite shows as bubbles](docs/screenshots/anime-hall.webp) |
+| ![Music: the record player and month stats](docs/screenshots/music.webp) | ![Music: most played artists with a bio panel](docs/screenshots/music-artists.webp) |
+| ![Markets: holdings as planets sized by weight](docs/screenshots/markets.webp) | ![About: a 3D ring of cards](docs/screenshots/about.webp) |
+
 ## Pages
 
 | Page | What's on it | Live data |
