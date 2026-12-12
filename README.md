@@ -21,9 +21,9 @@ It's a static Astro site with a few React islands. A self-hosted n8n workflow re
 |---|---|---|
 | Home | Hero, planet navigation, project stream, live strip | now watching / listening, containers up |
 | Projects | Five project chapters plus a GitHub repo grid (fetched at build time) | |
-| Homelab | Draggable map of every self-hosted service, with status | container status and uptime, CPU |
+| Homelab | Draggable map of every self-hosted service, with status | container status and uptime, CPU, storage |
 | Anime | Now watching, this month's episodes, all-time hall of fame | Plex history, ratings and posters |
-| Music | Vinyl player, top tracks and artists this month | Plex music history |
+| Music | Vinyl player, top tracks and artists this month | Plex music history, album art, artist photos and bios |
 | Markets | Holdings as a galaxy of planets, index "tide", news wire, a compound-growth calculator | percentages only, end-of-day prices |
 | About | 3D ring of cards | now watching / listening |
 
