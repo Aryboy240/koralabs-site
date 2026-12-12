@@ -49,7 +49,7 @@ npm run fetch:bits   # downloads the React Bits components (not redistributed he
 npm run dev          # http://localhost:4321
 ```
 
-Without a real `data/stats.json`, the dev server serves `data/stats.sample.json` (marked as sample data on the page). Add `?stale` to any URL to see the "last synced" fallback.
+Without a real `data/stats.json`, the dev server serves `data/stats.sample.json` (the Markets page shows a "sample data" badge). Add `?stale` to any URL to see the "last synced" fallback.
 
 Other commands (from `app/`):
 
@@ -75,4 +75,4 @@ The two WebGL backgrounds (Liquid Ether and Meta Balls) are from React Bits, lic
 
 ## Licence
 
-The code is mine. Feel free to read it and borrow ideas. The writing, project screenshots and logo are not for reuse.
+No open-source licence yet, so all rights are reserved. You’re welcome to read it and learn from it.
