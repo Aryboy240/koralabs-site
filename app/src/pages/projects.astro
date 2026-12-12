@@ -12,13 +12,13 @@ const PAL = {
   violet: { hi: '#D4CCFF', fill: '#5B4BC4', glow: '#9A8CF5' },
   magenta: { hi: '#FFD6F5', fill: '#B0399A', glow: '#F472D0' },
 };
-// [left, top, size, bob] from the mockup's jump-nav
+// [left, top, size, bob]: 132px apart (wider than a label) and staggered high/low so names never touch
 const JUMP = [
-  [5, 170, 108, 5.5],
-  [113, 270, 92, 6.5],
-  [221, 120, 92, 7.5],
-  [329, 250, 80, 8.5],
-  [437, 150, 84, 9.5],
+  [0, 160, 108, 5.5],
+  [132, 318, 92, 6.5],
+  [264, 70, 92, 7.5],
+  [396, 290, 80, 8.5],
+  [528, 120, 84, 9.5],
 ];
 
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order).map((p) => p.data);
@@ -191,7 +191,7 @@ const blobs = [
     <a class="all" href="https://github.com/Aryboy240" rel="noopener" data-reveal style="--d: .3s">Everything on GitHub →</a>
   </section>
 
-  <Footer note={`${words[privateCount] ?? privateCount} of these are private, so only their descriptions are public`} />
+  <Footer note={`${words[privateCount] ?? privateCount} of these ${privateCount === 1 ? 'is' : 'are'} private, so only ${privateCount === 1 ? 'its description is' : 'their descriptions are'} public`} />
 </Base>
 
 <style>
@@ -222,14 +222,14 @@ const blobs = [
   }
   .jump {
     position: relative;
-    flex: 0 0 560px;
+    flex: 0 0 650px;
     height: 520px;
   }
   .jump-orbit {
     position: absolute;
     left: 30px;
     top: 230px;
-    width: 500px;
+    width: 590px;
     height: 60px;
     border-top: 1px dashed rgba(127, 168, 255, 0.25);
     border-radius: 50%;
@@ -573,8 +573,8 @@ const blobs = [
     }
     .jump {
       flex: none;
-      width: 560px;
-      zoom: 0.6;
+      width: 650px;
+      zoom: 0.52;
       align-self: center;
     }
     .chapter {

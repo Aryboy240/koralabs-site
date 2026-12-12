@@ -8,7 +8,7 @@ proof: six queued jobs · booking requests expire on their own
 stack: [Laravel, PHP 8.3, SQLite, Alpine.js, Tailwind, DomPDF]
 tags: laravel · alpine.js · tailwind
 accent: "#78F0FC"
-note: Private · prototype
+link: https://github.com/Aryboy240/HomeOptic
 palette: cyan
 chapterLabel: Web · full-stack app · 2026
 lead: Practice management for opticians who visit patients at home.
@@ -18,5 +18,7 @@ highlights:
   - Six queued background jobs, verified from database event to delivered email
   - Booking requests nudge the admin at 24 hours and auto-decline at 48
   - Repository, Factory, Observer and Strategy patterns agreed before any code
-privateNote: Private · prototype
+screenshot:
+  src: /projects/homeoptic-home.webp
+  alt: HomeOptic landing page with the home-visit booking hero
 ---
