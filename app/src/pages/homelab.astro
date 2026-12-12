@@ -72,7 +72,7 @@ const blobs = [
                   >
                     <span class="ring" aria-hidden="true" />
                     {n.id === 'site' ? (
-                      <img class="glyph-img" src="/brand/kl-logo-240.webp" alt="" width="240" height="178" />
+                      <span class="glyph glyph-logo" style="--icon:url(/brand/kl-logo-240.webp)" />
                     ) : n.icon ? (
                       <span class="glyph" style={`--icon:url(/lab-icons/${n.icon}.svg)`} />
                     ) : (
@@ -140,7 +140,7 @@ const blobs = [
                         style={`background:radial-gradient(circle at 35% 30%, ${g.hi}, ${g.fill} 70%);box-shadow:0 0 14px ${g.color}`}
                       >
                         {n.id === 'site' ? (
-                          <img class="glyph-img" src="/brand/kl-logo-240.webp" alt="" width="240" height="178" />
+                          <span class="glyph glyph-logo" style="--icon:url(/brand/kl-logo-240.webp)" />
                         ) : n.icon ? (
                           <span class="glyph" style={`--icon:url(/lab-icons/${n.icon}.svg)`} />
                         ) : (
@@ -331,10 +331,10 @@ const blobs = [
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
   }
-  .glyph-img {
-    width: 62%;
-    height: auto;
-    filter: drop-shadow(0 0 6px rgba(48, 216, 240, 0.7));
+  /* the KL logo, masked to the same ink as the service icons (it is wider than tall) */
+  .glyph-logo {
+    width: 58%;
+    height: 44%;
   }
   .name {
     font-size: 14px;
