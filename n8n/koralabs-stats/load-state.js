@@ -1,4 +1,4 @@
-// Previous stats.json, the private markets cache and the covers manifest (all optional).
+// Previous stats.json, the private markets cache, the covers manifest and the host disk report (all optional).
 const fs = require('fs');
 const path = require('path');
 const S = $('Settings').first().json;
@@ -7,5 +7,7 @@ return [{ json: {
   outDirExists: fs.existsSync(S.OUT_DIR),
   previous: read('stats.json'),
   marketsCache: read('state/markets.json'),
-  coverManifest: read('state/covers.json') || {}
+  coverManifest: read('state/covers.json') || {},
+  // written every 15 min by a host scheduled task; private (nginx 404s it)
+  hostDisk: read('host-disk.json')
 } }];

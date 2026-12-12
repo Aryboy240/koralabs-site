@@ -21,7 +21,7 @@ Every top-level block except `updatedAt` is optional: if one source fails, leave
 | `now.listening` | Home live strip, Music vinyl | 15 min | Plex sessions (music library), else latest history. `playing: true` only for a live session |
 | `anime` | Anime page | 15 min | Plex history + library (see below) |
 | `music` | Music page, About "On repeat" card | 15 min | Plex music history; `month.newAlbums` from Lidarr |
-| `homelab` | Homelab page, Home "lab" | 15 min | Docker (read-only) + host stats |
+| `homelab` | Homelab page, Home "lab" | 15 min | Docker (read-only), Plex host CPU, `host-disk.json` |
 | `markets` | Markets page | once each evening after the markets close (and maybe midday) | Trading212 + an end-of-day price source + RSS + local model |
 
 ### anime
@@ -40,7 +40,7 @@ Every top-level block except `updatedAt` is optional: if one source fails, leave
 - `services[].id` must be one of the ids in `app/src/data/homelab.json`: `nginx, site, pihole, immich, n8n, ollama, flaresolverr, prowlarr, sonarr, radarr, plex, lidarr, beets, slskd, spotify-to-plex` (`web` and `cloudflare` are always-on edge nodes with no status). Map container names to these ids and drop everything else.
 - `status`: `running`, `stopped`, or `unhealthy` (Docker health check failing). `upSince`: container start time.
 - Ollama runs natively, not in Docker: report it from its own health check, or leave it out.
-- `containersUp/Total` and `uptimeDays` (longest-running container) from the read-only `docker-socket-proxy`. `cpuPct` comes from Plex's `/statistics/resources` (host CPU) and is optional; `storagePct` is optional and not wired up yet (Docker can't see host disks). The site hides whichever is missing. Never expose the Docker socket to the site container.
+- `containersUp/Total` and `uptimeDays` (longest-running container) from the read-only `docker-socket-proxy`. `cpuPct` comes from Plex's `/statistics/resources` (host CPU) and is optional. `storagePct` comes from `data/host-disk.json`, which a scheduled task on the host writes every 15 min (`{updatedAt, storagePct, totalTB, drives[]}`; private, never served). n8n copies only `storagePct` (rounded) and skips it if that file's `updatedAt` is over an hour old. The site hides whichever is missing. Never expose the Docker socket to the site container.
 - Plex and Ollama run natively, so their status comes from whether they answer, not from Docker.
 
 ### markets (Trading212 + prices)

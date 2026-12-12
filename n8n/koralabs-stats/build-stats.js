@@ -177,6 +177,10 @@ if (dockerRes && dockerRes.statusCode === 200 && Array.isArray(dockerRes.body)) 
     const last = rows[rows.length - 1];
     if (typeof last.hostCpuUtilization === 'number') h.cpuPct = round(Math.max(0, Math.min(100, last.hostCpuUtilization)), 0);
   }
+  // host disk usage from host-disk.json, only if the host task wrote it within the last hour
+  const disk = state.hostDisk;
+  const diskAge = disk ? Date.now() - Date.parse(disk.updatedAt) : Infinity;
+  if (disk && typeof disk.storagePct === 'number' && diskAge > -3e5 && diskAge < 3.6e6) h.storagePct = round(Math.max(0, Math.min(100, disk.storagePct)), 0);
   out.homelab = h;
 }
 
