@@ -83,7 +83,7 @@ const strikeAt = segs.map((s) => {
     visibility: hidden;
   }
   /* The strike is drawn on the invisible layout copy, so it sits exactly on the typed words (and wraps with them).
-     Only its background shows: the text itself stays transparent. */
+     Once struck, the copy's own text turns grey on top of the typed words, greying them out. */
   .strike {
     visibility: visible;
     position: relative;
@@ -91,20 +91,30 @@ const strikeAt = segs.map((s) => {
     text-decoration: none;
     color: transparent;
     -webkit-text-fill-color: transparent;
-    background: linear-gradient(90deg, #ff6b81, #ff9fb0) 0 58% / 0% 0.09em no-repeat;
+    background: linear-gradient(90deg, #ffffff, #e6fbff) 0 58% / 0% 0.08em no-repeat;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
-    animation: strike-through 0.35s cubic-bezier(0.6, 0, 0.3, 1) var(--strike-at, 0ms) forwards;
+    animation:
+      strike-through 0.35s cubic-bezier(0.6, 0, 0.3, 1) var(--strike-at, 0ms) forwards,
+      strike-grey 0.5s ease calc(var(--strike-at, 0ms) + 0.2s) forwards;
   }
   @keyframes strike-through {
     to {
-      background-size: 100% 0.09em;
+      background-size: 100% 0.08em;
+    }
+  }
+  @keyframes strike-grey {
+    to {
+      color: #6f7a90;
+      -webkit-text-fill-color: #6f7a90;
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .strike {
       animation: none;
-      background-size: 100% 0.09em;
+      background-size: 100% 0.08em;
+      color: #6f7a90;
+      -webkit-text-fill-color: #6f7a90;
     }
   }
   /* the subtitle's ghost stays in the accessibility tree; the typed copy is aria-hidden */
