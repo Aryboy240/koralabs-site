@@ -18,4 +18,7 @@ highlights:
   - I built the landing, account, login and register pages
   - Worked on the back end and hosted the live site
   - Shop, checkout, reviews, wishlist and a full admin panel across the team
+screenshot:
+  src: /projects/optique-home.webp
+  alt: Optique homepage with the Frame your world hero and the teal navigation bar
 ---

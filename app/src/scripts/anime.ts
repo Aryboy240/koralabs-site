@@ -130,7 +130,7 @@ function applyFocus() {
   if (focus === null || mobile) {
     zoom.style.transform = `scale(${k})`;
   } else {
-    const s = 1.3;
+    const s = 1.18;
     const [x, y] = SPOTS[focus];
     zoom.style.transform = `scale(${k}) translate(${Math.round(400 - x * s)}px,${Math.round(290 - y * s)}px) scale(${s})`;
   }

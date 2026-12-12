@@ -594,6 +594,21 @@ const sliders = [
     font-size: 14px;
     color: #cfe6f2;
   }
+  .vessels :global(.v-move) {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(3, 3, 10, 0.55);
+    font-weight: 700;
+  }
+  .vessels :global(.v-move.up) {
+    color: #4ade80;
+    text-shadow: 0 0 10px rgba(74, 222, 128, 0.5);
+  }
+  .vessels :global(.v-move.down) {
+    color: #ff6b81;
+    text-shadow: 0 0 10px rgba(255, 107, 129, 0.5);
+  }
   .vessels :global(.cracks) {
     position: absolute;
     inset: 0;

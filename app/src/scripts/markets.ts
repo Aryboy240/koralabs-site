@@ -254,12 +254,15 @@ function fillTide(m: Markets | undefined) {
       }),
     );
     const liquid = h('div', { class: 'liquid', 'aria-hidden': 'true', style: `background:linear-gradient(180deg, ${top}, ${bottom})` }, wave);
-    const label = `${arrow(ix.todayPct)} ${pct(ix.todayPct)} today${neg ? ' · leaking' : ''}`;
+    // the move itself is colour coded (green up, red down) on a dark pill so it reads over any liquid
+    const dir = ix.todayPct > 0 ? 'up' : neg ? 'down' : 'flat';
+    const move = h('span', { class: `v-move ${dir}` }, `${arrow(ix.todayPct)} ${pct(ix.todayPct)}`);
+    const label = h('span', { class: 'v-label' }, move, ` today${neg ? ' · leaking' : ''}`);
     const glass = h(
       'div',
       { class: 'glass-v' },
       liquid,
-      h('div', { class: 'v-text' }, h('span', { class: 'v-name' }, ix.name), h('span', { class: 'v-label' }, label)),
+      h('div', { class: 'v-text' }, h('span', { class: 'v-name' }, ix.name), label),
     );
     const vessel = h('div', { class: `vessel${neg ? ' neg' : ''}`, 'data-reveal': '', style: `--d:${(0.1 + i * 0.12).toFixed(2)}s` }, glass);
     if (neg) {

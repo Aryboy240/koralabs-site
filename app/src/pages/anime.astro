@@ -356,7 +356,9 @@ const stats = [
     position: relative;
     height: 580px;
     margin-top: 24px;
-    overflow: hidden;
+    /* visible: when the camera zooms in, the other bubbles drift past the edges instead of being cut off
+       (the page itself never scrolls sideways: body has overflow-x hidden) */
+    overflow: visible;
   }
   .hall-zoom {
     position: absolute;
