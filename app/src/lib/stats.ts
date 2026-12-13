@@ -15,7 +15,8 @@ export interface Stats {
     month: { episodes: number; hours: number };
     finishedThisYear: number;
     avgRating: number;
-    recent: { title: string; season: number; episode: number; watchedAt: string; cover?: string }[];
+    /** monthEpisodes = episodes of that show watched this month; showWatched/showTotal = all-time progress through the show */
+    recent: { title: string; season: number; episode: number; watchedAt: string; cover?: string; monthEpisodes?: number; showWatched?: number; showTotal?: number }[];
     /** genres / episodes / finishedAt are optional extras for the Hall of fame panel */
     top: { title: string; rating: number; genres?: string[]; episodes?: number; finishedAt?: string; cover?: string; review?: string }[];
     /** my reviews from the Plex community feed, newest first; rating is Plex stars ×2 */

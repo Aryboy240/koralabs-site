@@ -76,7 +76,9 @@
               "episode": { "type": "integer", "minimum": 0 },
               "watchedAt": { "$ref": "#/$defs/time" },
               "cover": { "$ref": "#/$defs/coverPath" },
-              "monthEpisodes": { "type": "integer", "minimum": 1, "description": "Episodes of this show watched this month." }
+              "monthEpisodes": { "type": "integer", "minimum": 1, "description": "Episodes of this show watched this month." },
+              "showWatched": { "type": "integer", "minimum": 0, "description": "Episodes of the show watched, all time." },
+              "showTotal": { "type": "integer", "minimum": 1, "description": "Episodes of the show in my library." }
             }
           }
         },

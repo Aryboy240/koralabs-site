@@ -101,17 +101,18 @@ const stats = [
       </div>
     </section>
 
-    <section class="reviews" data-reviews-section>
-      <h2 data-reveal>Hot takes</h2>
-      <p class="lede" data-reveal style="--d: .15s">Every review I've left on Plex, unfiltered, newest first. Tap a long one to read it all.</p>
-      <div class="rv-filters" data-reveal style="--d: .25s" role="group" aria-label="Filter reviews by stars">
-        <button type="button" class="rv-chip" data-rv-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="rv-chip" data-rv-filter="high" aria-pressed="false">★★★★+</button>
-        <button type="button" class="rv-chip" data-rv-filter="mid" aria-pressed="false">★★★</button>
-        <button type="button" class="rv-chip" data-rv-filter="low" aria-pressed="false">★★ and below</button>
-      </div>
-      <ul class="rv-wall" data-reviews aria-label="My anime reviews"></ul>
-      <button type="button" class="rv-more" data-rv-more hidden>Show more</button>
+    <section class="lineup">
+      <h2 data-reveal>Binged this month</h2>
+      <p class="lede" data-reveal style="--d: .15s">The last ten shows I've had on, and how far through each one I am.</p>
+      <ol class="lu-list" data-lineup aria-label="Shows watched this month, newest first"></ol>
+    </section>
+
+    <section class="takes" data-takes-section>
+      <button type="button" class="hole" data-hole aria-haspopup="dialog" aria-controls="takes-dialog" data-reveal="pop">
+        <canvas class="hole-canvas" data-hole-canvas aria-hidden="true"></canvas>
+        <span class="hole-title">Hot<br />takes</span>
+        <span class="hole-hint mono" data-hole-count>Click to fall in</span>
+      </button>
     </section>
 
     <section class="hall" data-hall>
@@ -129,6 +130,41 @@ const stats = [
         </aside>
       </div>
     </section>
+  </div>
+
+  <div class="takes-dialog" id="takes-dialog" role="dialog" aria-modal="true" aria-labelledby="tk-heading" data-takes hidden>
+    <div class="tk-panel">
+      <header class="tk-head">
+        <div>
+          <h2 id="tk-heading">Hot takes</h2>
+          <p class="tk-hint mono">Drag to fly around · click a star to read the take · arrow keys work too</p>
+        </div>
+        <div class="tk-filters" role="group" aria-label="Filter by stars">
+          <button type="button" class="tk-chip" data-tk-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="tk-chip" data-tk-filter="high" aria-pressed="false">★★★★+</button>
+          <button type="button" class="tk-chip" data-tk-filter="mid" aria-pressed="false">★★★</button>
+          <button type="button" class="tk-chip" data-tk-filter="low" aria-pressed="false">★★ and below</button>
+        </div>
+        <button type="button" class="tk-close" data-tk-close aria-label="Close hot takes">×</button>
+      </header>
+      <div class="tk-space" data-tk-space tabindex="0" aria-label="Reviews constellation. Drag or use the arrow keys to move around.">
+        <div class="tk-sky far" data-tk-far aria-hidden="true"></div>
+        <div class="tk-sky near" data-tk-near aria-hidden="true"></div>
+        <div class="tk-world" data-tk-world>
+          <svg class="tk-lines" data-tk-lines aria-hidden="true" width="1" height="1"></svg>
+        </div>
+        <aside class="tk-card" data-tk-card aria-live="polite" hidden>
+          <span class="tk-poster" data-tk-poster aria-hidden="true"></span>
+          <div class="tk-card-body">
+            <h3 data-tk-title></h3>
+            <span class="tk-stars" data-tk-stars></span>
+            <p class="tk-text" data-tk-text></p>
+            <span class="tk-date mono" data-tk-date></span>
+          </div>
+          <button type="button" class="tk-card-close" data-tk-card-close aria-label="Close this take">×</button>
+        </aside>
+      </div>
+    </div>
   </div>
 
   <Footer synced />
@@ -439,159 +475,522 @@ const stats = [
     top: 40px;
     color: var(--muted);
   }
-  /* ---------- Hot takes: my Plex reviews ---------- */
-  .reviews {
-    position: relative;
-    max-width: var(--page-max);
+  /* ---------- Binged this month ---------- */
+  .lineup {
+    max-width: 1100px;
     margin: 0 auto;
     padding: 60px var(--gutter) 20px;
   }
-  .rv-filters {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
-  }
-  .rv-chip {
-    min-height: 40px;
-    padding: 0 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(154, 140, 245, 0.3);
-    background: rgba(11, 10, 30, 0.45);
-    color: var(--text);
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-    transition:
-      background 0.3s,
-      border-color 0.3s;
-  }
-  .rv-chip[aria-pressed='true'] {
-    background: linear-gradient(100deg, rgba(154, 140, 245, 0.5), rgba(91, 75, 196, 0.6));
-    border-color: rgba(212, 204, 255, 0.7);
-  }
-  .rv-wall {
-    margin: 30px 0 0;
+  .lu-list {
+    margin: 36px 0 0;
     padding: 0;
     list-style: none;
-    columns: 3 300px;
-    column-gap: 22px;
-  }
-  .rv-wall :global(li) {
-    break-inside: avoid;
-    margin-bottom: 22px;
-  }
-  .rv-wall :global(.rv-card) {
     display: flex;
+    flex-direction: column;
     gap: 14px;
-    width: 100%;
-    padding: 16px;
-    border: 1px solid rgba(154, 140, 245, 0.18);
-    border-top-color: rgba(212, 204, 255, 0.32);
-    border-radius: 24px;
-    background: linear-gradient(160deg, rgba(26, 18, 64, 0.75), rgba(6, 10, 24, 0.85));
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    animation: rv-float 7s ease-in-out infinite;
-    transition:
-      border-color 0.3s,
-      box-shadow 0.3s,
-      transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
   }
-  .rv-wall :global(.rv-card:hover) {
-    border-color: rgba(212, 204, 255, 0.55);
-    box-shadow: 0 0 34px rgba(154, 140, 245, 0.25);
+  .lu-list :global(li) {
+    display: flex;
+    align-items: center;
+    gap: 18px;
   }
-  @keyframes rv-float {
-    0%,
-    100% {
-      translate: 0 0;
-    }
-    50% {
-      translate: 0 -6px;
-    }
-  }
-  .rv-wall :global(.rv-poster) {
+  .lu-list :global(.lu-art) {
     flex: none;
-    width: 58px;
-    height: 84px;
+    width: 46px;
+    height: 64px;
+    animation: lu-drift 6s ease-in-out infinite;
+  }
+  .lu-list :global(.lu-disc) {
+    display: block;
+    width: 100%;
+    height: 100%;
     border-radius: 12px;
     background: radial-gradient(circle at 35% 25%, #9a8cf5, #1a1240 75%) center / cover;
-    box-shadow: 0 6px 18px rgba(3, 3, 10, 0.6);
+    border: 1px solid rgba(212, 204, 255, 0.3);
+    box-shadow:
+      0 8px 20px rgba(3, 3, 10, 0.55),
+      0 0 16px rgba(154, 140, 245, 0.25);
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.3);
   }
-  .rv-wall :global(.rv-body) {
+  .lu-list :global(li:hover .lu-disc) {
+    transform: scale(1.12) rotate(-4deg);
+  }
+  @keyframes lu-drift {
+    0%,
+    100% {
+      transform: translate(0, 0) rotate(-3deg);
+    }
+    33% {
+      transform: translate(2px, -5px) rotate(2deg);
+    }
+    66% {
+      transform: translate(-2px, 3px) rotate(-1deg);
+    }
+  }
+  .lu-list :global(.lu-rank) {
+    width: 34px;
+    flex: none;
+    text-align: right;
+    font-family: var(--font-head);
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .lu-list :global(.lu-bar) {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(11, 10, 30, 0.5);
+    border: 1px solid rgba(154, 140, 245, 0.16);
+  }
+  .lu-list :global(.lu-fill) {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 999px;
+    box-shadow: 0 0 22px rgba(154, 140, 245, 0.3);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s;
+  }
+  .lu-list :global(li.in .lu-fill) {
+    transform: scaleX(1);
+  }
+  .lu-list :global(.lu-text) {
+    position: relative;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 22px;
+  }
+  .lu-list :global(.lu-title) {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+    color: var(--heading);
+  }
+  .lu-list :global(.lu-title span) {
+    font-weight: 400;
+    color: #dcd6ff;
+  }
+  .lu-list :global(.lu-eps) {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: #f2efff;
+  }
+  .lu-list :global(.empty) {
+    color: var(--muted);
+  }
+
+  /* ---------- Hot takes: the black hole ---------- */
+  .takes {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding: 40px var(--gutter) 0;
+  }
+  .takes[hidden] {
+    display: none;
+  }
+  .hole {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 560px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition:
+      transform 0.45s cubic-bezier(0.7, 0, 0.3, 1),
+      opacity 0.45s;
+  }
+  .hole:focus-visible {
+    outline: none;
+  }
+  .hole:focus-visible .hole-title {
+    text-decoration: underline;
+    text-underline-offset: 8px;
+  }
+  .hole.falling {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  .hole-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* the outer disk dissolves into space instead of stopping at the canvas edge */
+    mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  }
+  .hole-title {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-head);
+    font-size: calc(var(--hole-r, 120px) * 0.3);
+    line-height: 1.02;
+    font-weight: 700;
+    text-align: center;
+    color: #f4f1ff;
+    text-shadow:
+      0 0 18px rgba(154, 140, 245, 0.8),
+      0 0 40px rgba(48, 216, 240, 0.35);
+    pointer-events: none;
+  }
+  .hole-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    transform: translateX(-50%);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--label);
+    white-space: nowrap;
+  }
+
+  /* ---------- Hot takes: the constellation dialog ---------- */
+  :global(html.tk-open),
+  :global(html.tk-open body) {
+    overflow: hidden;
+  }
+  .takes-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    background: rgba(3, 3, 10, 0.55);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: tk-fade 0.35s ease both;
+  }
+  .takes-dialog[hidden] {
+    display: none;
+  }
+  .takes-dialog.closing {
+    animation: tk-fade 0.28s ease reverse both;
+  }
+  @keyframes tk-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  .tk-panel {
+    position: relative;
+    width: 90vw;
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 32px;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #1a1240, #07061a 60%, #03030a);
+    border: 1px solid rgba(154, 140, 245, 0.3);
+    box-shadow: 0 0 80px rgba(91, 75, 196, 0.35);
+    animation: tk-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .takes-dialog.closing .tk-panel {
+    animation: tk-in 0.28s ease reverse both;
+  }
+  @keyframes tk-in {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+      border-radius: 50%;
+    }
+  }
+  .tk-head {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    padding: 20px 76px 16px 28px;
+    background: linear-gradient(rgba(7, 6, 26, 0.9), rgba(7, 6, 26, 0));
+    pointer-events: none;
+  }
+  .tk-head > * {
+    pointer-events: auto;
+  }
+  .tk-head h2 {
+    margin: 0;
+    font-size: 30px;
+  }
+  .tk-hint {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--label);
+  }
+  .tk-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .tk-chip {
+    min-height: 38px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(154, 140, 245, 0.3);
+    background: rgba(11, 10, 30, 0.6);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tk-chip[aria-pressed='true'] {
+    background: linear-gradient(100deg, rgba(154, 140, 245, 0.5), rgba(91, 75, 196, 0.65));
+    border-color: rgba(212, 204, 255, 0.7);
+  }
+  .tk-close,
+  .tk-card-close {
+    position: absolute;
+    right: 18px;
+    top: 18px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 204, 255, 0.35);
+    background: rgba(11, 10, 30, 0.7);
+    color: var(--text);
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+    pointer-events: auto;
+  }
+  .tk-space {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .tk-space.grabbing {
+    cursor: grabbing;
+  }
+  .tk-space:focus-visible {
+    box-shadow: inset 0 0 0 2px rgba(120, 240, 252, 0.6);
+  }
+  /* two dotted star layers drifting at different speeds */
+  .tk-sky {
+    position: absolute;
+    inset: -60%;
+    pointer-events: none;
+    background-repeat: repeat;
+  }
+  .tk-sky.far {
+    opacity: 0.55;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, #e6fbff, transparent),
+      radial-gradient(1px 1px at 120px 80px, #d4ccff, transparent),
+      radial-gradient(1px 1px at 200px 160px, #a8f7fd, transparent),
+      radial-gradient(1px 1px at 60px 190px, #ffffff, transparent);
+    background-size: 240px 220px;
+  }
+  .tk-sky.near {
+    opacity: 0.8;
+    background-image:
+      radial-gradient(1.5px 1.5px at 40px 60px, #ffffff, transparent),
+      radial-gradient(2px 2px at 260px 210px, #9a8cf5, transparent),
+      radial-gradient(1.5px 1.5px at 180px 330px, #78f0fc, transparent);
+    background-size: 380px 400px;
+  }
+  .tk-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    will-change: transform;
+  }
+  .tk-lines {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .tk-lines :global(line) {
+    stroke: rgba(154, 140, 245, 0.28);
+    stroke-width: 1.2;
+    stroke-dasharray: 3 6;
+    transition:
+      stroke 0.3s,
+      stroke-width 0.3s;
+  }
+  .tk-lines :global(line.on) {
+    stroke: rgba(120, 240, 252, 0.9);
+    stroke-width: 2;
+  }
+  .tk-world :global(.tk-star) {
+    position: absolute;
+    width: 160px;
+    margin-left: -80px;
+    margin-top: calc(var(--s) / -2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: opacity 0.35s;
+  }
+  .tk-world :global(.tk-star.dim) {
+    opacity: 0.12;
+    pointer-events: none;
+  }
+  .tk-world :global(.tk-orb) {
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, #d4ccff, #5b4bc4 70%) center / cover;
+    border: 2px solid rgba(212, 204, 255, 0.55);
+    box-shadow:
+      0 0 18px rgba(154, 140, 245, 0.7),
+      0 0 46px rgba(48, 216, 240, 0.25);
+    animation: tk-twinkle var(--tw, 4s) ease-in-out var(--td, 0s) infinite;
+    transition:
+      transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3),
+      box-shadow 0.3s;
+  }
+  @keyframes tk-twinkle {
+    0%,
+    100% {
+      box-shadow:
+        0 0 14px rgba(154, 140, 245, 0.55),
+        0 0 36px rgba(48, 216, 240, 0.18);
+    }
+    50% {
+      box-shadow:
+        0 0 26px rgba(212, 204, 255, 0.95),
+        0 0 64px rgba(48, 216, 240, 0.35);
+    }
+  }
+  .tk-world :global(.tk-star:hover .tk-orb),
+  .tk-world :global(.tk-star:focus-visible .tk-orb),
+  .tk-world :global(.tk-star.on .tk-orb) {
+    transform: scale(1.18);
+    border-color: #e6fbff;
+  }
+  .tk-world :global(.tk-name) {
+    max-width: 150px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-shadow: 0 2px 8px #03030a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .tk-world :global(.tk-rate) {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #ffd27a;
+    text-shadow: 0 0 8px rgba(255, 210, 122, 0.5);
+  }
+  .tk-card {
+    position: absolute;
+    left: 50%;
+    bottom: 24px;
+    z-index: 4;
+    width: min(640px, calc(100% - 32px));
+    transform: translateX(-50%);
+    display: flex;
+    gap: 18px;
+    padding: 20px 60px 20px 20px;
+    border-radius: 26px;
+    background: linear-gradient(160deg, rgba(26, 18, 64, 0.94), rgba(6, 10, 24, 0.96));
+    border: 1px solid rgba(212, 204, 255, 0.3);
+    box-shadow: 0 20px 60px rgba(3, 3, 10, 0.7);
+    cursor: auto;
+    animation: tk-card-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .tk-card[hidden] {
+    display: none;
+  }
+  @keyframes tk-card-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 24px);
+    }
+  }
+  .tk-card .tk-card-close {
+    top: 12px;
+    right: 12px;
+    width: 38px;
+    height: 38px;
+    font-size: 20px;
+  }
+  .tk-poster {
+    flex: none;
+    width: 84px;
+    height: 120px;
+    border-radius: 14px;
+    background: radial-gradient(circle at 35% 25%, #9a8cf5, #1a1240 75%) center / cover;
+    box-shadow: 0 8px 24px rgba(3, 3, 10, 0.6);
+  }
+  .tk-card-body {
     display: flex;
     flex-direction: column;
     gap: 6px;
     min-width: 0;
   }
-  .rv-wall :global(.rv-title) {
+  .tk-card h3 {
+    margin: 0;
     font-family: var(--font-head);
-    font-size: 15px;
-    line-height: 1.25;
+    font-size: 20px;
+    line-height: 1.2;
     color: var(--heading);
   }
-  .rv-wall :global(.rv-stars) {
-    font-size: 15px;
+  .tk-stars {
+    font-size: 16px;
     letter-spacing: 2px;
     color: rgba(212, 204, 255, 0.25);
   }
-  .rv-wall :global(.rv-stars .on) {
+  .tk-stars :global(.on) {
     color: #ffd27a;
     text-shadow: 0 0 10px rgba(255, 210, 122, 0.5);
   }
-  .rv-wall :global(.rv-stars .half) {
+  .tk-stars :global(.half) {
     background: linear-gradient(90deg, #ffd27a 50%, rgba(212, 204, 255, 0.25) 50%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .rv-wall :global(.rv-text) {
-    margin: 0;
-    font-size: 15px;
+  .tk-text {
+    margin: 2px 0 0;
+    max-height: 30vh;
+    overflow: auto;
+    font-size: 16px;
     line-height: 1.55;
-    color: #dfe6f5;
+    color: #e9e6ff;
     white-space: pre-line;
-    display: -webkit-box;
-    -webkit-line-clamp: 5;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
   }
-  .rv-wall :global(.rv-card[aria-expanded='true'] .rv-text) {
-    -webkit-line-clamp: unset;
-  }
-  .rv-wall :global(.rv-text.spoiler) {
+  .tk-text.spoiler {
     filter: blur(6px);
-    transition: filter 0.4s;
+    cursor: pointer;
   }
-  .rv-wall :global(.rv-card[aria-expanded='true'] .rv-text.spoiler) {
-    filter: none;
-  }
-  .rv-wall :global(.rv-date) {
-    font-family: var(--font-mono);
+  .tk-date {
     font-size: 12px;
     color: var(--label);
   }
-  .rv-wall :global(.empty) {
-    color: var(--muted);
-  }
-  .rv-more {
-    display: block;
-    margin: 10px auto 0;
-    min-height: 46px;
-    padding: 0 24px;
-    border-radius: 999px;
-    border: 1px solid rgba(154, 140, 245, 0.4);
-    background: rgba(11, 10, 30, 0.5);
-    color: var(--text);
-    font: inherit;
-    cursor: pointer;
-  }
-  .rv-more[hidden] {
-    display: none;
-  }
+
   .panel-review {
     margin: 4px 0 0;
     padding: 12px 16px;
@@ -744,8 +1143,70 @@ const stats = [
       margin-top: 24px;
     }
   }
+  @media (max-width: 767px) {
+    .hole {
+      height: 420px;
+    }
+    .lu-list :global(li) {
+      gap: 10px;
+    }
+    .lu-list :global(.lu-rank) {
+      width: 22px;
+      font-size: 16px;
+    }
+    .lu-list :global(.lu-art) {
+      width: 34px;
+      height: 48px;
+    }
+    .lu-list :global(.lu-bar) {
+      height: 48px;
+    }
+    .lu-list :global(.lu-text) {
+      padding: 0 14px;
+      font-size: 14px;
+    }
+    .tk-panel {
+      width: 94vw;
+      height: 88vh;
+      border-radius: 24px;
+    }
+    .tk-head {
+      padding: 16px 64px 12px 18px;
+    }
+    .tk-head h2 {
+      font-size: 22px;
+    }
+    .tk-hint {
+      display: none;
+    }
+    .tk-filters {
+      margin-left: 0;
+    }
+    .tk-chip {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+    .tk-card {
+      bottom: 12px;
+      padding: 14px 52px 14px 14px;
+      gap: 12px;
+    }
+    .tk-poster {
+      width: 60px;
+      height: 86px;
+    }
+    .tk-text {
+      font-size: 15px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .rv-wall :global(.rv-card),
+    .lu-list :global(.lu-art),
+    .hole,
+    .takes-dialog,
+    .tk-panel,
+    .tk-card,
+    .tk-world :global(.tk-orb),
     .river,
     .river :global(.ep),
     .panel {

@@ -93,6 +93,9 @@ if (ok(showsRes)) {
     if (seen.has(k)) continue;
     seen.add(k);
     const r = { title: clean(h.grandparentTitle), season: Number(h.parentIndex) || 0, episode: Number(h.index) || 0, watchedAt: iso(h.viewedAt), monthEpisodes: monthCount[k] || 1 };
+    // overall progress through the show (all time): episodes watched / episodes in the library
+    const sh = showByKey[String(showKeyOf(h))];
+    if (sh && Number(sh.leafCount)) { r.showWatched = Number(sh.viewedLeafCount) || 0; r.showTotal = Number(sh.leafCount); }
     const c = coverFor(showKeyOf(h), h.grandparentTitle);
     if (c) r.cover = c;
     recent.push(r);

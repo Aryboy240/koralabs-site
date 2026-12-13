@@ -1,6 +1,7 @@
 // /anime runtime: fills the page from stats.json and runs the Hall of fame camera.
 // Ported from Anime.dc.html renderVals() (spots, palette, hallZoom).
 import { loadStats, renderSynced, type Stats } from '../lib/stats';
+import { initHotTakes } from './hot-takes';
 
 type Attrs = Record<string, string | number | boolean | undefined>;
 function h(tag: string, attrs: Attrs = {}, ...kids: (Node | string)[]) {
@@ -245,99 +246,57 @@ function bindHall() {
   });
 }
 
-/* ---------------- Hot takes: my Plex reviews ---------------- */
-type Review = NonNullable<NonNullable<Stats['anime']>['reviews']>[number];
-const PAGE = 12;
-let allReviews: Review[] = [];
-let rvFilter = 'all';
-let rvShown = PAGE;
-
-/** Plex stars ×2 -> five stars with halves */
-function stars(rating?: number) {
-  const wrap = h('span', { class: 'rv-stars', 'aria-label': rating == null ? 'No star rating' : `${rating / 2} out of 5 stars` });
-  for (let i = 1; i <= 5; i++) {
-    const v = (rating ?? 0) / 2;
-    wrap.append(h('span', { class: v >= i ? 'on' : v >= i - 0.5 ? 'half' : '', 'aria-hidden': 'true' }, '★'));
-  }
-  return wrap;
-}
-
-function inFilter(r: Review) {
-  const st = (r.rating ?? 0) / 2;
-  if (rvFilter === 'high') return st >= 4;
-  if (rvFilter === 'mid') return st >= 3 && st < 4;
-  if (rvFilter === 'low') return st < 3;
-  return true;
-}
-
-function renderReviews() {
-  const wall = document.querySelector<HTMLElement>('[data-reviews]');
-  const more = document.querySelector<HTMLButtonElement>('[data-rv-more]');
-  if (!wall) return;
-  wall.replaceChildren();
-  const list = allReviews.filter(inFilter);
-  if (!list.length) {
-    wall.append(h('li', { class: 'empty' }, allReviews.length ? 'Nothing in that range.' : 'No reviews yet.'));
-    if (more) more.hidden = true;
+/* ---------------- Binged this month: the 10 most recently watched shows, bar = how far through each show I am ---------------- */
+function fillLineup(s: Stats | null) {
+  const list = document.querySelector<HTMLElement>('[data-lineup]');
+  if (!list) return;
+  list.replaceChildren();
+  const shows = [...(s?.anime?.recent ?? [])].sort((x, y) => +new Date(y.watchedAt) - +new Date(x.watchedAt)).slice(0, 10);
+  if (!shows.length) {
+    list.append(h('li', { class: 'empty' }, 'Nothing watched yet this month.'));
     return;
   }
-  list.slice(0, rvShown).forEach((r, i) => {
-    const text = h('p', { class: `rv-text${r.spoilers ? ' spoiler' : ''}` }, r.text);
-    const card = h(
-      'button',
-      {
-        type: 'button',
-        class: 'rv-card',
-        'aria-expanded': 'false',
-        style: `animation-duration:${(6 + (i % 4) * 0.8).toFixed(1)}s;animation-delay:${(-i * 0.6).toFixed(1)}s`,
-      },
-      h('span', { class: 'rv-poster', 'aria-hidden': 'true', style: safeCover(r.cover) ? `background-image:url("${r.cover}")` : undefined }),
+  shows.forEach((x, i) => {
+    // all-time progress: watched / episodes in the library (smaller over bigger)
+    const total = x.showTotal ?? 0;
+    const seen = Math.min(x.showWatched ?? 0, total || Infinity);
+    const frac = total ? seen / total : 0;
+    const c = PAL[i % 3];
+    list.append(
       h(
-        'span',
-        { class: 'rv-body' },
-        h('span', { class: 'rv-title' }, r.title),
-        stars(r.rating),
-        text,
-        h('span', { class: 'rv-date' }, `${fmtDate(r.date)}${r.spoilers ? ' · spoilers, tap to reveal' : ''}`),
+        'li',
+        { 'data-reveal': 'left', style: `--d:${(0.05 + i * 0.06).toFixed(2)}s` },
+        h(
+          'span',
+          { class: 'lu-art', 'aria-hidden': 'true', style: `animation-duration:${(5.5 + (i % 4) * 0.9).toFixed(1)}s;animation-delay:${(-i * 0.7).toFixed(1)}s` },
+          h('span', { class: 'lu-disc', style: safeCover(x.cover) ? `background-image:url("${x.cover}")` : undefined }),
+        ),
+        h('span', { class: 'lu-rank', style: `color:${i === 0 ? '#D4CCFF' : i < 3 ? '#A8F7FD' : '#8E86B0'}` }, String(i + 1)),
+        h(
+          'div',
+          { class: 'lu-bar' },
+          h('div', { class: 'lu-fill', style: `width:${Math.max(6, Math.round(frac * 100))}%;background:linear-gradient(90deg, ${c[1]}aa, ${c[2]})` }),
+          h(
+            'div',
+            { class: 'lu-text' },
+            h('span', { class: 'lu-title' }, x.title, h('span', {}, ` · S${x.season} E${x.episode}`)),
+            h('span', { class: 'lu-eps', 'aria-label': total ? `${seen} of ${total} episodes watched` : undefined }, total ? `${seen} / ${total} eps` : ''),
+          ),
+        ),
       ),
     );
-    card.addEventListener('click', () => card.setAttribute('aria-expanded', String(card.getAttribute('aria-expanded') !== 'true')));
-    wall.append(h('li', { 'data-reveal': '', style: `--d:${((i % PAGE) * 0.04).toFixed(2)}s` }, card));
-  });
-  if (more) more.hidden = list.length <= rvShown;
-  document.dispatchEvent(new CustomEvent('koralabs:reveal-refresh'));
-}
-
-function fillReviews(s: Stats | null) {
-  allReviews = s?.anime?.reviews ?? [];
-  rvShown = PAGE;
-  const section = document.querySelector<HTMLElement>('[data-reviews-section]');
-  if (section) section.hidden = !allReviews.length;
-  renderReviews();
-}
-
-function bindReviews() {
-  document.querySelectorAll<HTMLButtonElement>('[data-rv-filter]').forEach((b) =>
-    b.addEventListener('click', () => {
-      rvFilter = b.dataset.rvFilter || 'all';
-      rvShown = PAGE;
-      document.querySelectorAll('[data-rv-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      renderReviews();
-    }),
-  );
-  document.querySelector('[data-rv-more]')?.addEventListener('click', () => {
-    rvShown += PAGE;
-    renderReviews();
   });
 }
+
+let takesAbort: AbortController | null = null;
 
 let resizeBound = false;
 async function init() {
   if (!document.querySelector('[data-anime]')) return;
   focus = null;
-  rvFilter = 'all';
   bindHall();
-  bindReviews();
+  takesAbort?.abort();
+  takesAbort = new AbortController();
   if (!resizeBound) {
     resizeBound = true;
     addEventListener('resize', () => document.querySelector('[data-anime]') && applyFocus(), { passive: true });
@@ -346,7 +305,10 @@ async function init() {
   renderSynced(res);
   fillHero(res.stats, res.fresh);
   fillRiver(res.stats);
-  fillReviews(res.stats);
+  fillLineup(res.stats);
+  initHotTakes(res.stats?.anime?.reviews ?? [], takesAbort.signal);
   fillHall(res.stats);
 }
 document.addEventListener('astro:page-load', init);
+// stop the black hole and constellation listeners when the page is swapped out
+document.addEventListener('astro:before-swap', () => takesAbort?.abort());
