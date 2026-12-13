@@ -75,7 +75,8 @@
               "season": { "type": "integer", "minimum": 0 },
               "episode": { "type": "integer", "minimum": 0 },
               "watchedAt": { "$ref": "#/$defs/time" },
-              "cover": { "$ref": "#/$defs/coverPath" }
+              "cover": { "$ref": "#/$defs/coverPath" },
+              "monthEpisodes": { "type": "integer", "minimum": 1, "description": "Episodes of this show watched this month." }
             }
           }
         },

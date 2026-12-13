@@ -83,13 +83,16 @@ if (Object.keys(now).length) out.now = now;
 
 // ---------- anime ----------
 if (ok(showsRes)) {
+  // episodes of each show watched this month (the river and the This month list use it)
+  const monthCount = {};
+  for (const h of animeHist) { const k = String(showKeyOf(h) || h.grandparentTitle); monthCount[k] = (monthCount[k] || 0) + 1; }
   const seen = new Set();
   const recent = [];
   for (const h of animeHist) {
     const k = String(showKeyOf(h) || h.grandparentTitle);
     if (seen.has(k)) continue;
     seen.add(k);
-    const r = { title: clean(h.grandparentTitle), season: Number(h.parentIndex) || 0, episode: Number(h.index) || 0, watchedAt: iso(h.viewedAt) };
+    const r = { title: clean(h.grandparentTitle), season: Number(h.parentIndex) || 0, episode: Number(h.index) || 0, watchedAt: iso(h.viewedAt), monthEpisodes: monthCount[k] || 1 };
     const c = coverFor(showKeyOf(h), h.grandparentTitle);
     if (c) r.cover = c;
     recent.push(r);
