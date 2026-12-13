@@ -23,12 +23,16 @@
     { "id": "lidarr", "name": "Lidarr", "abbr": "LID", "group": "media", "x": 1000, "y": 610, "runtime": "docker", "desc": "Tracks artists and albums and keeps the music library complete." },
     { "id": "beets", "name": "beets", "abbr": "BTS", "group": "media", "x": 870, "y": 690, "runtime": "docker", "desc": "Tags, renames and organises new music so the library stays tidy before it reaches Plex." },
     { "id": "slskd", "name": "slskd", "abbr": "SLS", "group": "media", "x": 1130, "y": 690, "runtime": "docker", "desc": "A web-based Soulseek client for finding music, especially rarer releases." },
-    { "id": "spotify-to-plex", "name": "spotify-to-plex", "abbr": "S2P", "group": "media", "x": 640, "y": 640, "runtime": "docker", "desc": "Mirrors my Spotify playlists into Plex so I can play them from my own library." }
+    { "id": "spotify-to-plex", "name": "spotify-to-plex", "abbr": "S2P", "group": "media", "x": 640, "y": 640, "runtime": "docker", "desc": "Mirrors my Spotify playlists into Plex so I can play them from my own library." },
+    { "id": "ddns", "name": "Cloudflare DDNS", "abbr": "DNS", "group": "edge", "x": 300, "y": 470, "runtime": "docker", "desc": "Keeps my domain's DNS records pointed at home whenever my connection's address changes." },
+    { "id": "docker-proxy", "name": "Docker API (read-only)", "abbr": "DKR", "group": "auto", "x": 470, "y": 240, "runtime": "docker", "desc": "A read-only window into Docker. n8n reads container status through it for the live stats on this site; it can't start, stop or change anything." },
+    { "id": "byparr", "name": "Byparr", "abbr": "BYP", "group": "auto", "x": 930, "y": 100, "runtime": "docker", "desc": "A second Cloudflare-challenge solver for Prowlarr, for the indexers FlareSolverr can't get through." },
+    { "id": "waha", "name": "WAHA", "abbr": "WA", "group": "auto", "x": 520, "y": 510, "runtime": "docker", "desc": "A WhatsApp API for n8n, so my automations can message me, and I can message them back." },
+    { "id": "seerr", "name": "Seerr", "abbr": "SRR", "group": "media", "x": 1000, "y": 440, "runtime": "docker", "desc": "Where friends and family request films and shows. Requests go straight to Sonarr and Radarr, then land in Plex when they are ready." },
+    { "id": "miku", "name": "Miku", "abbr": "MIK", "group": "home", "x": 90, "y": 680, "runtime": "docker", "desc": "My self-hosted Discord music bot, with Lavalink doing the audio. More about it on the Projects page." },
+    { "id": "deunhealth", "name": "deunhealth", "abbr": "HEAL", "group": "home", "x": 290, "y": 700, "runtime": "docker", "desc": "Watches every container's health check and restarts anything that gets stuck, so things fix themselves overnight." }
   ],
   "links": [
-    ["web", "cloudflare"], ["cloudflare", "nginx"], ["nginx", "site"], ["nginx", "n8n"], ["n8n", "site"],
-    ["n8n", "ollama"], ["n8n", "plex"], ["web", "pihole"], ["nginx", "immich"],
-    ["prowlarr", "flaresolverr"], ["prowlarr", "sonarr"], ["prowlarr", "radarr"], ["prowlarr", "lidarr"],
-    ["sonarr", "plex"], ["radarr", "plex"], ["lidarr", "plex"], ["slskd", "beets"], ["beets", "plex"], ["spotify-to-plex", "plex"]
+    ["web", "cloudflare"], ["cloudflare", "nginx"], ["nginx", "site"], ["nginx", "n8n"], ["n8n", "site"], ["n8n", "ollama"], ["n8n", "plex"], ["web", "pihole"], ["nginx", "immich"], ["prowlarr", "flaresolverr"], ["prowlarr", "sonarr"], ["prowlarr", "radarr"], ["prowlarr", "lidarr"], ["sonarr", "plex"], ["radarr", "plex"], ["lidarr", "plex"], ["slskd", "beets"], ["beets", "plex"], ["spotify-to-plex", "plex"], ["cloudflare", "ddns"], ["n8n", "docker-proxy"], ["prowlarr", "byparr"], ["n8n", "waha"], ["seerr", "sonarr"], ["seerr", "radarr"], ["seerr", "plex"], ["web", "miku"]
   ]
 }

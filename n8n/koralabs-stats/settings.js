@@ -21,7 +21,9 @@ return [{ json: {
     'flaresolverr': 'flaresolverr',
     'prowlarr': 'prowlarr', 'sonarr': 'sonarr', 'radarr': 'radarr', 'lidarr': 'lidarr',
     'beets': 'beets', 'slskd': 'slskd', 'spotify-to-plex': 'spotify-to-plex',
-    'plex': 'plex'
+    'plex': 'plex',
+    'seerr': 'seerr', 'byparr': 'byparr', 'waha': 'waha', 'miku-bot': 'miku', 'deunhealth': 'deunhealth',
+    'docker-socket-proxy': 'docker-proxy', 'cloudflare-ddns-root': 'ddns'
   },
   // Hall of fame: rank -> exact Plex show title. Pinned shows take that rank; the rest keep their rating order
   // (a show bumped off a pinned rank drops below the 6 that are shown).

@@ -39,7 +39,7 @@ Every top-level block except `updatedAt` is optional: if one source fails, leave
 - `month`: total plays, hours (sum of track durations), distinct artists, and albums Lidarr added this month.
 
 ### homelab
-- `services[].id` must be one of the ids in `app/src/data/homelab.json`: `nginx, site, pihole, immich, n8n, ollama, flaresolverr, prowlarr, sonarr, radarr, plex, lidarr, beets, slskd, spotify-to-plex` (`web` and `cloudflare` are always-on edge nodes with no status). Map container names to these ids and drop everything else.
+- `services[].id` must be one of the ids in `app/src/data/homelab.json`: `nginx, site, pihole, immich, n8n, ollama, flaresolverr, prowlarr, sonarr, radarr, plex, lidarr, beets, slskd, spotify-to-plex, ddns, docker-proxy, byparr, waha, seerr, miku, deunhealth` (`web` and `cloudflare` are always-on edge nodes with no status). Map container names to these ids and drop everything else.
 - `status`: `running`, `stopped`, or `unhealthy` (Docker health check failing). `upSince`: container start time.
 - Ollama runs natively, not in Docker: report it from its own health check, or leave it out.
 - `containersUp/Total` and `uptimeDays` (longest-running container) from the read-only `docker-socket-proxy`. `cpuPct` comes from Plex's `/statistics/resources` (host CPU) and is optional. `storagePct` comes from `data/host-disk.json`, which a scheduled task on the host writes every 15 min (`{updatedAt, storagePct, totalTB, drives[]}`; private, never served). n8n copies only `storagePct` (rounded) and skips it if that file's `updatedAt` is over an hour old. The site hides whichever is missing. Never expose the Docker socket to the site container.
