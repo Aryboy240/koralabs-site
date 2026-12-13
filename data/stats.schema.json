@@ -103,8 +103,8 @@
         },
         "reviews": {
           "type": "array",
-          "maxItems": 60,
-          "description": "My reviews from the Plex community feed, newest first, anime-library shows only.",
+          "maxItems": 400,
+          "description": "All my reviews from the Plex community feed, newest first.",
           "items": {
             "type": "object",
             "additionalProperties": false,

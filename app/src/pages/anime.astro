@@ -38,7 +38,7 @@ const stats = [
           durA={700}
           durB={500}
           delay={600}
-          sub="Konnichiwa! 逃げちゃダメだ、逃げちゃダメだ、逃げちゃダメだ！ But on a real note, everything here streams straight out of my Plex server and is refreshed every 15 minutes. Ratings are mine, out of 10, and they are final."
+          sub="Konnichiwa! 逃げちゃダメだ、逃げちゃダメだ、逃げちゃダメだ！ But on a real note, everything here streams straight out of my Plex server and is refreshed every 15 minutes."
         />
         <p class="synced mono" data-reveal data-hero-follow><span data-synced><span class="skeleton"></span></span></p>
       </div>
@@ -665,6 +665,12 @@ const stats = [
   :global(html.tk-open body) {
     overflow: hidden;
   }
+  /* everything behind the blur holds still while the panel is open, so the blur isn't recomputed every frame */
+  :global(html.tk-open .page *),
+  :global(html.tk-open .page *::before),
+  :global(html.tk-open .page *::after) {
+    animation-play-state: paused !important;
+  }
   .takes-dialog {
     position: fixed;
     inset: 0;
@@ -703,11 +709,11 @@ const stats = [
   .takes-dialog.closing .tk-panel {
     animation: tk-in 0.28s ease reverse both;
   }
+  /* transform + opacity only, so the zoom stays on the compositor */
   @keyframes tk-in {
     from {
       opacity: 0;
       transform: scale(0.2);
-      border-radius: 50%;
     }
   }
   .tk-head {
@@ -774,6 +780,7 @@ const stats = [
     position: absolute;
     inset: 0;
     overflow: hidden;
+    contain: strict;
     cursor: grab;
     touch-action: none;
     outline: none;
@@ -787,9 +794,13 @@ const stats = [
   /* two dotted star layers drifting at different speeds */
   .tk-sky {
     position: absolute;
-    inset: -60%;
+    /* one star tile bigger than the panel on each side; hot-takes.ts wraps the offset so this is all it needs */
+    inset: -400px auto auto -400px;
+    width: calc(100% + 800px);
+    height: calc(100% + 800px);
     pointer-events: none;
     background-repeat: repeat;
+    will-change: transform;
   }
   .tk-sky.far {
     opacity: 0.55;
@@ -812,7 +823,9 @@ const stats = [
     position: absolute;
     left: 0;
     top: 0;
+    /* its own GPU layer: panning moves it without repainting the stars and lines */
     will-change: transform;
+    transform: translate3d(0, 0, 0);
   }
   .tk-lines {
     position: absolute;
@@ -820,15 +833,13 @@ const stats = [
     top: 0;
     overflow: visible;
   }
-  .tk-lines :global(line) {
+  .tk-lines :global(path) {
+    fill: none;
     stroke: rgba(154, 140, 245, 0.28);
     stroke-width: 1.2;
     stroke-dasharray: 3 6;
-    transition:
-      stroke 0.3s,
-      stroke-width 0.3s;
   }
-  .tk-lines :global(line.on) {
+  .tk-lines :global(path.on) {
     stroke: rgba(120, 240, 252, 0.9);
     stroke-width: 2;
   }
@@ -849,35 +860,42 @@ const stats = [
     cursor: pointer;
     transition: opacity 0.35s;
   }
+  /* stars far from the view are taken out of rendering entirely, twinkle and all (hot-takes.ts culls them as you pan) */
+  .tk-world :global(.tk-star.far) {
+    display: none;
+  }
   .tk-world :global(.tk-star.dim) {
     opacity: 0.12;
     pointer-events: none;
   }
   .tk-world :global(.tk-orb) {
+    position: relative;
     width: var(--s);
     height: var(--s);
     border-radius: 50%;
     background: radial-gradient(circle at 35% 25%, #d4ccff, #5b4bc4 70%) center / cover;
     border: 2px solid rgba(212, 204, 255, 0.55);
     box-shadow:
-      0 0 18px rgba(154, 140, 245, 0.7),
-      0 0 46px rgba(48, 216, 240, 0.25);
+      0 0 14px rgba(154, 140, 245, 0.55),
+      0 0 36px rgba(48, 216, 240, 0.18);
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+  /* the twinkle is a brighter glow layer fading in and out: opacity only, so it costs nothing to animate */
+  .tk-world :global(.tk-orb::after) {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    box-shadow:
+      0 0 26px rgba(212, 204, 255, 0.95),
+      0 0 64px rgba(48, 216, 240, 0.35);
+    opacity: 0;
     animation: tk-twinkle var(--tw, 4s) ease-in-out var(--td, 0s) infinite;
-    transition:
-      transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3),
-      box-shadow 0.3s;
+    pointer-events: none;
   }
   @keyframes tk-twinkle {
-    0%,
-    100% {
-      box-shadow:
-        0 0 14px rgba(154, 140, 245, 0.55),
-        0 0 36px rgba(48, 216, 240, 0.18);
-    }
     50% {
-      box-shadow:
-        0 0 26px rgba(212, 204, 255, 0.95),
-        0 0 64px rgba(48, 216, 240, 0.35);
+      opacity: 1;
     }
   }
   .tk-world :global(.tk-star:hover .tk-orb),
@@ -1147,6 +1165,16 @@ const stats = [
     .hole {
       height: 420px;
     }
+    /* the panel fills almost the whole phone screen, so a full-screen blur behind it is cost for nothing */
+    .takes-dialog {
+      background: rgba(3, 3, 10, 0.82);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    /* and the page under that dark border needn't be rendered at all while the panel is up */
+    :global(html.tk-open .page) {
+      visibility: hidden;
+    }
     .lu-list :global(li) {
       gap: 10px;
     }
@@ -1206,7 +1234,7 @@ const stats = [
     .takes-dialog,
     .tk-panel,
     .tk-card,
-    .tk-world :global(.tk-orb),
+    .tk-world :global(.tk-orb::after),
     .river,
     .river :global(.ep),
     .panel {

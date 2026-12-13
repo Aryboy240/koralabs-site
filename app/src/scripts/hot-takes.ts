@@ -29,14 +29,32 @@ interface Mote {
   r: number;
   a: number;
   w: number;
-  size: number;
-  hue: number;
-  light: number;
+  /** colour band (0..BANDS-1, inner hot cyan -> outer magenta) */
+  band: number;
+  /** 0 = fine streak, 1 = thick streak */
+  thick: number;
 }
+
+// Streaks are batched: one path per (pass, colour band, thickness, brightness step) instead of one stroke per particle.
+const BANDS = 12;
+const STEPS = 4;
+const PASS_ALPHA = [0.55, 0.32, 0.75]; // far side, lensed halo, near side
+const STYLES = PASS_ALPHA.map((pa) =>
+  Array.from({ length: BANDS }, (_, b) => {
+    const t = (b + 0.5) / BANDS;
+    const hue = Math.round(190 + t * 120);
+    const light = Math.round(88 - t * 30);
+    return Array.from({ length: STEPS }, (_, s) => {
+      const doppler = 0.45 + 0.55 * ((s + 0.5) / STEPS);
+      return `hsla(${hue}, 95%, ${light}%, ${(pa * doppler).toFixed(3)})`;
+    });
+  }),
+);
+const WIDTHS = [0.95, 1.85];
 
 function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSignal) {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) return { pause() {} };
   let W = 0;
   let H = 0;
   let R = 0;
@@ -46,10 +64,16 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
   let raf = 0;
   let last = 0;
   let visible = true;
+  let paused = false;
+  let haze: CanvasGradient | null = null;
+  let shadow: CanvasGradient | null = null;
+  let ring: CanvasGradient | null = null;
+  let hazeR = 0;
+  let hazeY = 1;
   const TILT = 0.23;
 
   const seed = () => {
-    const n = W < 600 ? 700 : 1500;
+    const n = W < 600 ? 650 : 1500;
     motes = Array.from({ length: n }, () => {
       const t = Math.pow(Math.random(), 1.5);
       const r = R * (1.32 + t * 2.7);
@@ -58,17 +82,17 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
         a: Math.random() * Math.PI * 2,
         // Keplerian-ish: inner material laps the outer
         w: 0.9 * Math.pow(R / r, 1.5) * (0.85 + Math.random() * 0.3),
-        size: 0.6 + Math.random() * 1.6,
-        // hot cyan-white inside, violet then magenta further out
-        hue: 190 + t * 120 + (Math.random() - 0.5) * 18,
-        light: 88 - t * 30,
+        // hot cyan-white inside, violet then magenta further out (a little jitter between neighbouring bands)
+        band: Math.max(0, Math.min(BANDS - 1, Math.floor(t * BANDS + (Math.random() - 0.5) * 1.5))),
+        thick: Math.random() < 0.45 ? 1 : 0,
       };
     });
   };
 
   const resize = () => {
     const box = host.getBoundingClientRect();
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    // 1.5x is indistinguishable for soft glowing streaks and saves a lot of fill on phones
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
     W = box.width;
     H = box.height;
     canvas.width = Math.round(W * dpr);
@@ -76,16 +100,46 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     R = Math.max(54, Math.min(128, W * 0.11, H * 0.2));
     host.style.setProperty('--hole-r', `${R}px`);
+    // gradients only depend on the size, so build them once here rather than every frame
+    const cx = W / 2;
+    const cy = H / 2;
+    hazeR = Math.min(W / 2, R * 4.2);
+    hazeY = Math.min(0.6, (H / 2 / hazeR) * 0.95);
+    haze = ctx.createRadialGradient(0, 0, R * 0.8, 0, 0, hazeR);
+    haze.addColorStop(0, 'rgba(154,140,245,0.22)');
+    haze.addColorStop(0.45, 'rgba(91,75,196,0.08)');
+    haze.addColorStop(1, 'rgba(11,10,30,0)');
+    shadow = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.5);
+    shadow.addColorStop(0, 'rgba(0,0,0,1)');
+    shadow.addColorStop(1, 'rgba(0,0,0,0)');
+    ring = ctx.createRadialGradient(cx, cy, R * 0.98, cx, cy, R * 1.16);
+    ring.addColorStop(0, 'rgba(230,251,255,0)');
+    ring.addColorStop(0.35, 'rgba(230,251,255,1)');
+    ring.addColorStop(0.6, 'rgba(120,240,252,0.45)');
+    ring.addColorStop(1, 'rgba(154,140,245,0)');
     seed();
   };
 
-  const streak = (m: Mote, x: number, y: number, px: number, py: number, alpha: number) => {
-    ctx.strokeStyle = `hsla(${m.hue}, 95%, ${m.light}%, ${alpha})`;
-    ctx.lineWidth = m.size;
-    ctx.beginPath();
-    ctx.moveTo(px, py);
-    ctx.lineTo(x, y);
-    ctx.stroke();
+  // one Path2D per bucket, rebuilt each frame
+  const KEYS = BANDS * 2 * STEPS;
+  let paths: (Path2D | null)[] = [];
+  const bucket = (m: Mote, c: number) => {
+    const step = Math.min(STEPS - 1, Math.floor((0.5 - 0.5 * c) * STEPS));
+    const k = (m.band * 2 + m.thick) * STEPS + step;
+    return paths[k] || (paths[k] = new Path2D());
+  };
+  const flush = (pass: number) => {
+    for (let k = 0; k < KEYS; k++) {
+      const p = paths[k];
+      if (!p) continue;
+      const step = k % STEPS;
+      const thick = Math.floor(k / STEPS) % 2;
+      const band = Math.floor(k / (STEPS * 2));
+      ctx.strokeStyle = STYLES[pass][band][step];
+      ctx.lineWidth = WIDTHS[thick];
+      ctx.stroke(p);
+    }
+    paths = [];
   };
 
   const draw = (dt: number) => {
@@ -93,82 +147,86 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
     const cy = H / 2;
     ctx.clearRect(0, 0, W, H);
     // faint violet haze around the whole thing: a flattened ellipse that fades out before any canvas edge
-    const rh = Math.min(W / 2, R * 4.2);
-    const sy = Math.min(0.6, (H / 2 / rh) * 0.95);
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.scale(1, sy);
-    const haze = ctx.createRadialGradient(0, 0, R * 0.8, 0, 0, rh);
-    haze.addColorStop(0, 'rgba(154,140,245,0.22)');
-    haze.addColorStop(0.45, 'rgba(91,75,196,0.08)');
-    haze.addColorStop(1, 'rgba(11,10,30,0)');
-    ctx.fillStyle = haze;
-    ctx.fillRect(-rh, -rh, rh * 2, rh * 2);
+    ctx.scale(1, hazeY);
+    ctx.fillStyle = haze!;
+    ctx.fillRect(-hazeR, -hazeR, hazeR * 2, hazeR * 2);
     ctx.restore();
 
     const speed = 1 + boost * 2.2;
     const tail = 0.07 + boost * 0.05;
+    const TAU = Math.PI * 2;
     ctx.globalCompositeOperation = 'lighter';
     ctx.lineCap = 'round';
-    // far half of the disk (behind the hole), plus its lensed image arching over the top
+    // far half of the disk (behind the hole)
+    const lensed: Mote[] = [];
     for (const m of motes) {
-      m.a = (m.a + m.w * dt * speed) % (Math.PI * 2);
+      m.a = (m.a + m.w * dt * speed) % TAU;
       const s = Math.sin(m.a);
       if (s >= 0) continue;
       const c = Math.cos(m.a);
       const pa = m.a - tail * m.w * 3;
-      const doppler = 0.45 + 0.55 * (0.5 - 0.5 * c);
-      streak(m, cx + m.r * c, cy + m.r * s * TILT, cx + m.r * Math.cos(pa), cy + m.r * Math.sin(pa) * TILT, 0.55 * doppler);
-      const rl = R * 1.1 + (m.r - R * 1.32) * 0.2;
-      streak(m, cx + rl * c, cy + rl * s, cx + rl * Math.cos(pa), cy + rl * Math.sin(pa), 0.32 * doppler);
+      const p = bucket(m, c);
+      p.moveTo(cx + m.r * Math.cos(pa), cy + m.r * Math.sin(pa) * TILT);
+      p.lineTo(cx + m.r * c, cy + m.r * s * TILT);
+      lensed.push(m);
     }
+    flush(0);
+    // ...and its lensed image arching over the top of the hole
+    for (const m of lensed) {
+      const c = Math.cos(m.a);
+      const pa = m.a - tail * m.w * 3;
+      const rl = R * 1.1 + (m.r - R * 1.32) * 0.2;
+      const p = bucket(m, c);
+      p.moveTo(cx + rl * Math.cos(pa), cy + rl * Math.sin(pa));
+      p.lineTo(cx + rl * c, cy + rl * Math.sin(m.a));
+    }
+    flush(1);
     ctx.globalCompositeOperation = 'source-over';
     // the hole itself, with a soft dark shadow
-    const shadow = ctx.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.5);
-    shadow.addColorStop(0, 'rgba(0,0,0,1)');
-    shadow.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = shadow;
+    ctx.fillStyle = shadow!;
     ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.5, 0, Math.PI * 2);
+    ctx.arc(cx, cy, R * 1.5, 0, TAU);
     ctx.fill();
     ctx.fillStyle = '#000';
     ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.arc(cx, cy, R, 0, TAU);
     ctx.fill();
-    // photon ring
+    // photon ring (brighter on hover)
     ctx.globalCompositeOperation = 'lighter';
-    const ring = ctx.createRadialGradient(cx, cy, R * 0.98, cx, cy, R * 1.16);
-    ring.addColorStop(0, 'rgba(230,251,255,0)');
-    ring.addColorStop(0.35, `rgba(230,251,255,${0.75 + boost * 0.25})`);
-    ring.addColorStop(0.6, 'rgba(120,240,252,0.35)');
-    ring.addColorStop(1, 'rgba(154,140,245,0)');
-    ctx.fillStyle = ring;
+    ctx.globalAlpha = 0.75 + boost * 0.25;
+    ctx.fillStyle = ring!;
     ctx.beginPath();
-    ctx.arc(cx, cy, R * 1.16, 0, Math.PI * 2);
-    ctx.arc(cx, cy, R * 0.98, 0, Math.PI * 2, true);
+    ctx.arc(cx, cy, R * 1.16, 0, TAU);
+    ctx.arc(cx, cy, R * 0.98, 0, TAU, true);
     ctx.fill();
+    ctx.globalAlpha = 1;
     // near half of the disk, crossing in front of the hole
     for (const m of motes) {
       const s = Math.sin(m.a);
       if (s < 0) continue;
       const c = Math.cos(m.a);
       const pa = m.a - tail * m.w * 3;
-      const doppler = 0.45 + 0.55 * (0.5 - 0.5 * c);
-      streak(m, cx + m.r * c, cy + m.r * s * TILT, cx + m.r * Math.cos(pa), cy + m.r * Math.sin(pa) * TILT, 0.75 * doppler);
+      const p = bucket(m, c);
+      p.moveTo(cx + m.r * Math.cos(pa), cy + m.r * Math.sin(pa) * TILT);
+      p.lineTo(cx + m.r * c, cy + m.r * s * TILT);
     }
+    flush(2);
     ctx.globalCompositeOperation = 'source-over';
   };
 
+  const running = () => visible && !paused && !document.hidden;
   const frame = (t: number) => {
     raf = 0;
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
     last = t;
     boost += (target - boost) * Math.min(1, dt * 4);
     draw(dt);
-    if (visible && !document.hidden) raf = requestAnimationFrame(frame);
+    if (running()) raf = requestAnimationFrame(frame);
   };
   const wake = () => {
-    if (!raf && visible && !document.hidden) {
+    if (!raf && running()) {
       last = 0;
       raf = requestAnimationFrame(frame);
     }
@@ -189,7 +247,7 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
   }
   const ro = new ResizeObserver(() => {
     resize();
-    if (reduced()) draw(0);
+    if (reduced() || !running()) draw(0);
   });
   ro.observe(host);
   signal.addEventListener('abort', () => {
@@ -203,6 +261,18 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
   host.addEventListener('pointerleave', spin(false), { signal });
   host.addEventListener('focus', spin(true), { signal });
   host.addEventListener('blur', spin(false), { signal });
+  return {
+    /** stop drawing while the constellation covers the page */
+    pause(on: boolean) {
+      paused = on;
+      if (on) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        target = 0;
+        boost = 0;
+      } else if (!reduced()) wake();
+    },
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -213,6 +283,9 @@ interface Star {
   x: number;
   y: number;
   el: HTMLButtonElement;
+  orb: HTMLElement;
+  shown: boolean;
+  loaded: boolean;
 }
 
 function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSignal) {
@@ -235,13 +308,13 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
     b.type = 'button';
     b.style.cssText = `left:${x}px;top:${y}px;--s:${size}px;--tw:${(3 + (i % 5) * 0.7).toFixed(1)}s;--td:${(-i * 0.37).toFixed(2)}s`;
     b.setAttribute('aria-label', `${r.title}, ${starText(r.rating)}. Read my take`);
+    // the poster is only loaded once the star first comes near the view (see cull below)
     const orb = el('span', 'tk-orb');
-    if (safeCover(r.cover)) orb.style.backgroundImage = `url("${r.cover}")`;
     const name = el('span', 'tk-name', r.title);
     const rate = el('span', 'tk-rate', r.rating == null ? '' : `${r.rating / 2}★`);
     b.append(orb, name, rate);
     world.append(b);
-    return { r, x, y, el: b };
+    return { r, x, y, el: b, orb, shown: true, loaded: false };
   });
 
   // constellation lines: each star to its two nearest neighbours
@@ -260,16 +333,15 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
         edges.push([i, j]);
       });
   });
+  // All lines are one <path> (plus one for the lit-up lines): hundreds of separate <line>s made the browser
+  // re-sort hundreds of paint pieces on every frame while panning.
   const NS = 'http://www.w3.org/2000/svg';
-  const lineEls = edges.map(([a, b]) => {
-    const l = document.createElementNS(NS, 'line');
-    l.setAttribute('x1', String(stars[a].x));
-    l.setAttribute('y1', String(stars[a].y));
-    l.setAttribute('x2', String(stars[b].x));
-    l.setAttribute('y2', String(stars[b].y));
-    lines.append(l);
-    return { l, a, b };
-  });
+  const seg = ([a, b]: [number, number]) => `M${stars[a].x} ${stars[a].y}L${stars[b].x} ${stars[b].y}`;
+  const allLines = document.createElementNS(NS, 'path');
+  allLines.setAttribute('d', edges.map(seg).join(''));
+  const litLines = document.createElementNS(NS, 'path');
+  litLines.setAttribute('class', 'on');
+  lines.append(allLines, litLines);
   const extent = stars.reduce((m, s) => Math.max(m, Math.abs(s.x), Math.abs(s.y)), 0) + 140;
 
   // camera
@@ -282,13 +354,50 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
   let raf = 0;
   let glide: { x: number; y: number } | null = null;
   const clamp = (v: number) => Math.max(-extent, Math.min(extent, v));
+  // Only stars near the view are drawn, and a poster is fetched the first time its star comes close.
+  // Re-checked whenever the camera has moved a fair way, not on every frame.
+  let cullX = Infinity;
+  let cullY = Infinity;
+  const cull = (width: number, height: number) => {
+    if (Math.abs(px - cullX) < 80 && Math.abs(py - cullY) < 80) return;
+    cullX = px;
+    cullY = py;
+    const mx0 = -width / 2 - px - 260;
+    const mx1 = width / 2 - px + 260;
+    const my0 = -height / 2 - py - 260;
+    const my1 = height / 2 - py + 260;
+    for (const s of stars) {
+      const near = s.x > mx0 && s.x < mx1 && s.y > my0 && s.y < my1;
+      if (near && !s.loaded) {
+        s.loaded = true;
+        if (safeCover(s.r.cover)) s.orb.style.backgroundImage = `url("${s.r.cover}")`;
+      }
+      if (near !== s.shown) {
+        s.shown = near;
+        s.el.classList.toggle('far', !near);
+      }
+    }
+  };
+  // Layout size, not the on-screen box (the panel zooms in from a dot when it opens). Measured on open and on resize
+  // only: reading it on every pointer move would force a style + layout pass per move.
+  let width = 0;
+  let height = 0;
+  let spaceLeft = 0;
+  let spaceTop = 0;
+  const measure = () => {
+    width = space.offsetWidth;
+    height = space.offsetHeight;
+    const box = space.getBoundingClientRect();
+    spaceLeft = box.left;
+    spaceTop = box.top;
+  };
   const apply = () => {
-    // layout size, not the on-screen box: the panel zooms in from a dot when it opens
-    const width = space.offsetWidth;
-    const height = space.offsetHeight;
-    world.style.transform = `translate(${(width / 2 + px + mx * 14).toFixed(1)}px, ${(height / 2 + py + my * 14).toFixed(1)}px)`;
-    far.style.transform = `translate(${(px * 0.12 + mx * 6).toFixed(1)}px, ${(py * 0.12 + my * 6).toFixed(1)}px)`;
-    near.style.transform = `translate(${(px * 0.3 + mx * 10).toFixed(1)}px, ${(py * 0.3 + my * 10).toFixed(1)}px)`;
+    cull(width, height);
+    world.style.transform = `translate3d(${(width / 2 + px + mx * 14).toFixed(1)}px, ${(height / 2 + py + my * 14).toFixed(1)}px, 0)`;
+    // the star layers are one tile bigger than the panel and wrap, so they stay small however far you fly
+    const wrap = (v: number, tile: number) => (((v % tile) + tile) % tile) - tile;
+    far.style.transform = `translate3d(${wrap(px * 0.12 + mx * 6, 240).toFixed(1)}px, ${wrap(py * 0.12 + my * 6, 220).toFixed(1)}px, 0)`;
+    near.style.transform = `translate3d(${wrap(px * 0.3 + mx * 10, 380).toFixed(1)}px, ${wrap(py * 0.3 + my * 10, 400).toFixed(1)}px, 0)`;
   };
   const tick = () => {
     raf = 0;
@@ -344,10 +453,9 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
   space.addEventListener(
     'pointermove',
     (e) => {
-      const box = space.getBoundingClientRect();
       // gentle parallax towards wherever the pointer is
-      mx = ((e.clientX - box.left) / box.width - 0.5) * -2;
-      my = ((e.clientY - box.top) / box.height - 0.5) * -2;
+      mx = ((e.clientX - spaceLeft) / (width || 1) - 0.5) * -2;
+      my = ((e.clientY - spaceTop) / (height || 1) - 0.5) * -2;
       if (dragging) {
         const dx = e.clientX - lx;
         const dy = e.clientY - ly;
@@ -422,7 +530,7 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
   const show = (s: Star | null) => {
     open = s;
     stars.forEach((o) => o.el.classList.toggle('on', o === s));
-    lineEls.forEach(({ l, a, b }) => l.classList.toggle('on', !!s && (stars[a] === s || stars[b] === s)));
+    litLines.setAttribute('d', s ? edges.filter(([a, b]) => stars[a] === s || stars[b] === s).map(seg).join('') : '');
     card.hidden = !s;
     if (!s) return;
     const r = s.r;
@@ -454,7 +562,9 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
       { signal },
     ),
   );
-  stars.forEach((s) => s.el.addEventListener('focus', () => centreOn(s), { signal }));
+  // keyboard focus flies to the star; a mouse/touch press must not, or the star slides out from under the pointer
+  // before the click lands and the click is lost
+  stars.forEach((s) => s.el.addEventListener('focus', () => s.el.matches(':focus-visible') && centreOn(s), { signal }));
   card.querySelector('[data-tk-text]')?.addEventListener('click', (e) => (e.currentTarget as HTMLElement).classList.remove('spoiler'), { signal });
   card.querySelector('[data-tk-card-close]')?.addEventListener('click', () => show(null), { signal });
 
@@ -476,9 +586,19 @@ function constellation(dialog: HTMLElement, reviews: Review[], signal: AbortSign
     ),
   );
 
+  const ro = new ResizeObserver(() => {
+    measure();
+    cullX = cullY = Infinity;
+    apply();
+  });
+  ro.observe(space);
+  signal.addEventListener('abort', () => ro.disconnect());
+
   return {
     reset() {
       px = py = vx = vy = mx = my = 0;
+      cullX = cullY = Infinity;
+      measure();
       glide = null;
       show(null);
       apply();
@@ -505,7 +625,7 @@ export function initHotTakes(reviews: Review[], signal: AbortSignal) {
   const count = document.querySelector('[data-hole-count]');
   if (count) count.textContent = `${reviews.length} reviews inside · click to fall in`;
 
-  blackHole(canvas, hole, signal);
+  const bh = blackHole(canvas, hole, signal);
   const sky = constellation(dialog, reviews, signal);
   const root = document.documentElement;
 
@@ -515,6 +635,7 @@ export function initHotTakes(reviews: Review[], signal: AbortSignal) {
     const go = () => {
       dialog.hidden = false;
       root.classList.add('tk-open');
+      bh.pause(true);
       sky.reset();
       dialog.querySelector<HTMLElement>('[data-tk-space]')?.focus({ preventScroll: true });
     };
@@ -529,6 +650,7 @@ export function initHotTakes(reviews: Review[], signal: AbortSignal) {
       dialog.classList.remove('closing');
       root.classList.remove('tk-open');
       hole.classList.remove('falling');
+      bh.pause(false);
       hole.focus({ preventScroll: true });
     };
     if (reduced()) done();

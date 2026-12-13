@@ -5,6 +5,8 @@ const path = require('path');
 const S = $('Settings').first().json;
 const ls = $('Load state').first().json;
 const cache = Object.assign({ reviews: [], cursor: null, backfillDone: false }, ls.reviewsCache || {});
+// v2 added posters: walk the history once more so older cached reviews pick theirs up
+if (cache.v !== 2) { cache.v = 2; cache.cursor = null; cache.backfillDone = false; }
 const plan = $('Plan reviews').all().map(i => i.json);
 const res = $input.all().map(i => i.json);
 const byKey = {};
@@ -18,7 +20,8 @@ res.forEach((r, i) => {
     if (!n || !n.userV2 || String(n.userV2.username).toLowerCase() !== S.PLEX_USERNAME || !n.message || !n.metadataItem) continue;
     byKey[n.date + '|' + n.metadataItem.title] = {
       date: n.date, show: n.metadataItem.title, type: n.metadataItem.type,
-      rating: typeof n.rating === 'number' ? n.rating : null, spoilers: !!n.hasSpoilers, text: String(n.message)
+      rating: typeof n.rating === 'number' ? n.rating : null, spoilers: !!n.hasSpoilers, text: String(n.message),
+      poster: (n.metadataItem.images && n.metadataItem.images.coverPoster) || null
     };
   }
   const kind = plan[i] && plan[i].kind;

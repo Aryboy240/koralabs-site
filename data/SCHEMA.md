@@ -31,7 +31,7 @@ Every top-level block except `updatedAt` is optional: if one source fails, leave
 - `finishedThisYear`: shows where `viewedLeafCount == leafCount` and `lastViewedAt` is this year.
 - `avgRating`: mean of `userRating` across rated anime (0–10).
 - `now.watching.watched/total`: viewed vs total episodes in the current season.
-- `reviews`: my reviews from the Plex community feed (`community.plex.tv/api`, GraphQL `activityFeed(types: [REVIEW])`, same Plex token). The feed also carries friends' reviews: keep only mine (`PLEX_USERNAME`), only shows in the anime library, newest first, max 60. Cached privately in `state/reviews.json`; older pages are backfilled one per run. `rating` is Plex stars ×2. Text is published as written; a review that would trip the privacy gate is skipped.
+- `reviews`: my reviews from the Plex community feed (`community.plex.tv/api`, GraphQL `activityFeed(types: [REVIEW])`, same Plex token). The feed also carries friends' reviews: keep only mine (`PLEX_USERNAME`), newest first, max 400. Anime-library shows use their library poster; anything else uses the poster URL from the feed (`images.coverPoster`, TMDB / Plex image hosts only), downloaded through Plex into `covers/rv-<slug>.jpg`. Cached privately in `state/reviews.json`; older pages are backfilled one per run. `rating` is Plex stars ×2. Text is published as written; a review that would trip the privacy gate is skipped.
 - `top[].review`: the text of my review of that show, if any.
 
 ### music

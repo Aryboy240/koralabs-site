@@ -32,7 +32,7 @@ const SYSTEM = [  'You write short, neutral market notes for a personal website.
 const NOTES_BODY = '={{ JSON.stringify({ model: "gemma4:26b", stream: false, think: false, format: "json", keep_alive: "2m", options: { temperature: 0.2 }, messages: [{ role: "system", content: ' + JSON.stringify(SYSTEM) + ' }, { role: "user", content: $json.prompt }] }) }}';
 
 // GraphQL query for my reviews on the Plex community feed (inlined into the Plex reviews node)
-const REVIEWS_QUERY = 'query ($after: String) { activityFeed(first: 100, types: [REVIEW], after: $after) { pageInfo { hasNextPage endCursor } nodes { date userV2 { username } metadataItem { title type year } ... on ActivityReview { message rating hasSpoilers } } } }';
+const REVIEWS_QUERY = 'query ($after: String) { activityFeed(first: 100, types: [REVIEW], after: $after) { pageInfo { hasNextPage endCursor } nodes { date userV2 { username } metadataItem { title type year images { coverPoster } } ... on ActivityReview { message rating hasSpoilers } } } }';
 
 const ts = `import { workflow, node, trigger, sticky, expr } from '@n8n/workflow-sdk';
 
