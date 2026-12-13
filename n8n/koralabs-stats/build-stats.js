@@ -104,6 +104,27 @@ if (ok(showsRes)) {
   const pins = Object.entries(S.HALL_PINS || {})
     .map(([rank, title]) => ({ rank: Number(rank), sh: shows.find(sh => norm(sh.title) === norm(title)) }))
     .filter(p => p.sh && p.rank >= 1 && p.rank <= SHOWN);
+  // ---- my Plex reviews: anime-library shows only (matched by title), newest first, with the show's poster.
+  // A review that would trip the privacy gate in Write stats.json is skipped on its own rather than blocking the file.
+  const showByTitle = {};
+  for (const sh of shows) showByTitle[norm(sh.title)] = sh;
+  const gate = /X-Plex-Token|plex\.tv\/|:32400|token=|\b(?:\d{1,3}\.){3}\d{1,3}\b|localhost|host\.docker\.internal|\.local\b|\.lan\b|\b[a-z0-9-]+\.koralabs\.uk\b|\bCVs?\b|api[_-]?key|bearer\s|[£$€]\s?\d/i;
+  const reviewByKey = {};
+  const reviews = ((($('Merge reviews').first() || {}).json || {}).reviews || [])
+    .map(r => {
+      const sh = showByTitle[norm(String(r.show).replace(/\s*\(\d{4}\)\s*$/, ''))];
+      const text = String(r.text || '').replace(/\r/g, '').trim().slice(0, 1000);
+      if (!sh || !text || gate.test(text)) return null;
+      const o = { title: clean(sh.title), text, date: String(r.date).replace(/\.\d{3}Z$/, 'Z') };
+      if (typeof r.rating === 'number') o.rating = Math.max(0, Math.min(10, r.rating));
+      if (r.spoilers) o.spoilers = true;
+      const c = coverFor(sh.ratingKey, sh.title);
+      if (c) o.cover = c;
+      if (!reviewByKey[String(sh.ratingKey)]) reviewByKey[String(sh.ratingKey)] = o;
+      return o;
+    })
+    .filter(Boolean)
+    .slice(0, 60);
   const pinnedKeys = new Set(pins.map(p => String(p.sh.ratingKey)));
   const rest = byRating.filter(sh => !pinnedKeys.has(String(sh.ratingKey)));
   const bumped = new Set(pins.map(p => rest[p.rank - 1]).filter(Boolean).map(sh => String(sh.ratingKey)));
@@ -126,6 +147,8 @@ if (ok(showsRes)) {
       if (Number(sh.viewedLeafCount) === Number(sh.leafCount) && sh.lastViewedAt) t.finishedAt = iso(sh.lastViewedAt);
       const c = coverFor(sh.ratingKey, sh.title);
       if (c) t.cover = c;
+      const rv = reviewByKey[String(sh.ratingKey)];
+      if (rv) t.review = rv.text;
       return t;
     });
   const ms = animeHist.reduce((a, h) => a + (Number((details[String(h.ratingKey)] || {}).duration) || 0), 0);
@@ -134,7 +157,8 @@ if (ok(showsRes)) {
     finishedThisYear: shows.filter(sh => Number(sh.leafCount) > 0 && Number(sh.viewedLeafCount) === Number(sh.leafCount) && Number(sh.lastViewedAt) >= S.yearStart).length,
     avgRating: rated.length ? round(rated.reduce((a, sh) => a + sh.userRating, 0) / rated.length, 1) : 0,
     recent,
-    top
+    top,
+    reviews
   };
 }
 

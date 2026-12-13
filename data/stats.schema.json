@@ -93,6 +93,25 @@
               "genres": { "type": "array", "maxItems": 4, "items": { "type": "string", "maxLength": 40 } },
               "episodes": { "type": "integer", "minimum": 0 },
               "finishedAt": { "$ref": "#/$defs/time" },
+              "cover": { "$ref": "#/$defs/coverPath" },
+              "review": { "type": "string", "maxLength": 1000, "description": "My Plex review of this show, if I wrote one." }
+            }
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "maxItems": 60,
+          "description": "My reviews from the Plex community feed, newest first, anime-library shows only.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title", "text", "date"],
+            "properties": {
+              "title": { "type": "string", "maxLength": 200 },
+              "text": { "type": "string", "maxLength": 1000 },
+              "date": { "$ref": "#/$defs/time" },
+              "rating": { "type": "number", "minimum": 0, "maximum": 10, "description": "Plex stars ×2 (6 = three stars)." },
+              "spoilers": { "type": "boolean" },
               "cover": { "$ref": "#/$defs/coverPath" }
             }
           }

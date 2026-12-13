@@ -31,6 +31,9 @@ const SYSTEM = [  'You write short, neutral market notes for a personal website.
 // n8n expression for the Ollama /api/chat body (system prompt baked in as a JSON string literal)
 const NOTES_BODY = '={{ JSON.stringify({ model: "gemma4:26b", stream: false, think: false, format: "json", keep_alive: "2m", options: { temperature: 0.2 }, messages: [{ role: "system", content: ' + JSON.stringify(SYSTEM) + ' }, { role: "user", content: $json.prompt }] }) }}';
 
+// GraphQL query for my reviews on the Plex community feed (inlined into the Plex reviews node)
+const REVIEWS_QUERY = 'query ($after: String) { activityFeed(first: 100, types: [REVIEW], after: $after) { pageInfo { hasNextPage endCursor } nodes { date userV2 { username } metadataItem { title type year } ... on ActivityReview { message rating hasSpoilers } } } }';
+
 const ts = `import { workflow, node, trigger, sticky, expr } from '@n8n/workflow-sdk';
 
 const plexCred = { httpHeaderAuth: ${JSON.stringify(CRED.plex)} };
@@ -86,6 +89,26 @@ const ollamaPing = node({
   },
   output: [{ statusCode: 200, body: {} }],
 });
+
+// My Plex reviews (Plex community feed, GraphQL): newest page + one older page per run until backfilled
+const planReviews = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Plan reviews', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('plan-reviews.js')} } }, output: [{ kind: 'latest', after: null }] });
+const plexReviews = node({
+  type: 'n8n-nodes-base.httpRequest',
+  version: 4.2,
+  config: {
+    name: 'Plex reviews',
+    onError: 'continueRegularOutput',
+    parameters: {
+      method: 'POST', url: 'https://community.plex.tv/api', authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth',
+      sendBody: true, specifyBody: 'json',
+      jsonBody: ${JSON.stringify('={{ JSON.stringify({ query: ' + JSON.stringify(REVIEWS_QUERY) + ', variables: { after: $json.after } }) }}')},
+      options: { timeout: 30000, response: { response: { fullResponse: true, neverError: true } } },
+    },
+    credentials: plexCred,
+  },
+  output: [{ statusCode: 200, body: { data: { activityFeed: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: [] } } } }],
+});
+const mergeReviews = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Merge reviews', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('merge-reviews.js')} } }, output: [{ reviews: [] }] });
 
 const buildStats = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Build stats', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('build-stats.js')} } }, output: [{ stats: { updatedAt: '2026-12-12T12:00:00Z' }, covers: {} }] });
 const writeStats = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Write stats.json', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('write-stats.js')} } }, output: [{ written: true }] });
@@ -179,6 +202,9 @@ export default workflow('koralabs-stats', 'koralabs.uk live stats', { settings: 
   .to(plexResources)
   .to(dockerContainers)
   .to(ollamaPing)
+  .to(planReviews)
+  .to(plexReviews)
+  .to(mergeReviews)
   .to(buildStats)
   .to(writeStats)
   .add(buildStats)
@@ -197,6 +223,7 @@ export default workflow('koralabs-stats', 'koralabs.uk live stats', { settings: 
   .add(note)
   .group('Plex', [plexSessions, plexAnimeHistory, plexAnimeShows, plexMusicHistory, plexMusicAlbums, planMetadata, plexMetadata, plexResources], { description: 'Sessions, anime + music history this month, anime library, new albums, durations, host CPU' })
   .group('Homelab', [dockerContainers, ollamaPing], { description: 'Container status from the read-only docker-socket-proxy, Ollama health' })
+  .group('Reviews', [planReviews, plexReviews, mergeReviews], { description: 'My reviews from the Plex community feed, cached in state/reviews.json' })
   .group('Covers', [planCovers, downloadCover, saveCovers], { description: 'Download new or changed show posters from Plex to covers/<slug>.jpg' })
   .group('Holdings and prices', [t212Portfolio, prices], { description: 'Trading 212 positions -> weights and returns in %, TradingView moves and sparklines, RSS' })
   .group('News and notes', [finnhubNews, pickHeadlines, writeNotes, finalizeMarkets, unloadModel], { description: 'Finnhub + RSS headlines, gemma4 summary and takes, save private markets cache' });

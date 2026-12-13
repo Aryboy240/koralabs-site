@@ -155,6 +155,11 @@ function applyFocus() {
   if (e.genres?.length) meta.append(h('span', {}, e.genres.join(' · ')));
   if (e.episodes) meta.append(h('span', {}, `${e.episodes} episodes`));
   if (e.finishedAt) meta.append(h('span', {}, `finished ${fmtDate(e.finishedAt)}`));
+  const review = panel.querySelector<HTMLElement>('[data-p-review]');
+  if (review) {
+    review.hidden = !e.review;
+    review.textContent = e.review ? `“${e.review}”` : '';
+  }
   // restart the rise animation
   panel.style.animation = 'none';
   void panel.offsetWidth;
@@ -240,11 +245,99 @@ function bindHall() {
   });
 }
 
+/* ---------------- Hot takes: my Plex reviews ---------------- */
+type Review = NonNullable<NonNullable<Stats['anime']>['reviews']>[number];
+const PAGE = 12;
+let allReviews: Review[] = [];
+let rvFilter = 'all';
+let rvShown = PAGE;
+
+/** Plex stars ×2 -> five stars with halves */
+function stars(rating?: number) {
+  const wrap = h('span', { class: 'rv-stars', 'aria-label': rating == null ? 'No star rating' : `${rating / 2} out of 5 stars` });
+  for (let i = 1; i <= 5; i++) {
+    const v = (rating ?? 0) / 2;
+    wrap.append(h('span', { class: v >= i ? 'on' : v >= i - 0.5 ? 'half' : '', 'aria-hidden': 'true' }, '★'));
+  }
+  return wrap;
+}
+
+function inFilter(r: Review) {
+  const st = (r.rating ?? 0) / 2;
+  if (rvFilter === 'high') return st >= 4;
+  if (rvFilter === 'mid') return st >= 3 && st < 4;
+  if (rvFilter === 'low') return st < 3;
+  return true;
+}
+
+function renderReviews() {
+  const wall = document.querySelector<HTMLElement>('[data-reviews]');
+  const more = document.querySelector<HTMLButtonElement>('[data-rv-more]');
+  if (!wall) return;
+  wall.replaceChildren();
+  const list = allReviews.filter(inFilter);
+  if (!list.length) {
+    wall.append(h('li', { class: 'empty' }, allReviews.length ? 'Nothing in that range.' : 'No reviews yet.'));
+    if (more) more.hidden = true;
+    return;
+  }
+  list.slice(0, rvShown).forEach((r, i) => {
+    const text = h('p', { class: `rv-text${r.spoilers ? ' spoiler' : ''}` }, r.text);
+    const card = h(
+      'button',
+      {
+        type: 'button',
+        class: 'rv-card',
+        'aria-expanded': 'false',
+        style: `animation-duration:${(6 + (i % 4) * 0.8).toFixed(1)}s;animation-delay:${(-i * 0.6).toFixed(1)}s`,
+      },
+      h('span', { class: 'rv-poster', 'aria-hidden': 'true', style: safeCover(r.cover) ? `background-image:url("${r.cover}")` : undefined }),
+      h(
+        'span',
+        { class: 'rv-body' },
+        h('span', { class: 'rv-title' }, r.title),
+        stars(r.rating),
+        text,
+        h('span', { class: 'rv-date' }, `${fmtDate(r.date)}${r.spoilers ? ' · spoilers, tap to reveal' : ''}`),
+      ),
+    );
+    card.addEventListener('click', () => card.setAttribute('aria-expanded', String(card.getAttribute('aria-expanded') !== 'true')));
+    wall.append(h('li', { 'data-reveal': '', style: `--d:${((i % PAGE) * 0.04).toFixed(2)}s` }, card));
+  });
+  if (more) more.hidden = list.length <= rvShown;
+  document.dispatchEvent(new CustomEvent('koralabs:reveal-refresh'));
+}
+
+function fillReviews(s: Stats | null) {
+  allReviews = s?.anime?.reviews ?? [];
+  rvShown = PAGE;
+  const section = document.querySelector<HTMLElement>('[data-reviews-section]');
+  if (section) section.hidden = !allReviews.length;
+  renderReviews();
+}
+
+function bindReviews() {
+  document.querySelectorAll<HTMLButtonElement>('[data-rv-filter]').forEach((b) =>
+    b.addEventListener('click', () => {
+      rvFilter = b.dataset.rvFilter || 'all';
+      rvShown = PAGE;
+      document.querySelectorAll('[data-rv-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      renderReviews();
+    }),
+  );
+  document.querySelector('[data-rv-more]')?.addEventListener('click', () => {
+    rvShown += PAGE;
+    renderReviews();
+  });
+}
+
 let resizeBound = false;
 async function init() {
   if (!document.querySelector('[data-anime]')) return;
   focus = null;
+  rvFilter = 'all';
   bindHall();
+  bindReviews();
   if (!resizeBound) {
     resizeBound = true;
     addEventListener('resize', () => document.querySelector('[data-anime]') && applyFocus(), { passive: true });
@@ -253,6 +346,7 @@ async function init() {
   renderSynced(res);
   fillHero(res.stats, res.fresh);
   fillRiver(res.stats);
+  fillReviews(res.stats);
   fillHall(res.stats);
 }
 document.addEventListener('astro:page-load', init);

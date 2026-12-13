@@ -8,6 +8,7 @@ return [{ json: {
   ANIME_SECTION: 3,
   MUSIC_SECTION: 5,
   ACCOUNT_ID: 1, // Plex server owner
+  PLEX_USERNAME: 'aryboy240', // whose reviews to publish from the Plex community feed
   DOCKER: 'http://docker-socket-proxy:2375',
   OLLAMA: 'http://host.docker.internal:11434',
   // Docker container name or network alias -> service id on the /homelab map (unlisted containers are ignored)

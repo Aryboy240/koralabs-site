@@ -9,5 +9,7 @@ return [{ json: {
   marketsCache: read('state/markets.json'),
   coverManifest: read('state/covers.json') || {},
   // written every 15 min by a host scheduled task; private (nginx 404s it)
-  hostDisk: read('host-disk.json')
+  hostDisk: read('host-disk.json'),
+  // my Plex reviews + backfill cursor (private)
+  reviewsCache: read('state/reviews.json')
 } }];

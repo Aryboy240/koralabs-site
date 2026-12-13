@@ -17,7 +17,9 @@ export interface Stats {
     avgRating: number;
     recent: { title: string; season: number; episode: number; watchedAt: string; cover?: string }[];
     /** genres / episodes / finishedAt are optional extras for the Hall of fame panel */
-    top: { title: string; rating: number; genres?: string[]; episodes?: number; finishedAt?: string; cover?: string }[];
+    top: { title: string; rating: number; genres?: string[]; episodes?: number; finishedAt?: string; cover?: string; review?: string }[];
+    /** my reviews from the Plex community feed, newest first; rating is Plex stars ×2 */
+    reviews?: { title: string; text: string; date: string; rating?: number; spoilers?: boolean; cover?: string }[];
   };
   music?: {
     /** newAlbums comes from Lidarr */
