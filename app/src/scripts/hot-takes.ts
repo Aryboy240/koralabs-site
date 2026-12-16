@@ -72,8 +72,13 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
   let hazeY = 1;
   const TILT = 0.23;
 
+  // 1 = full disk; drops to 0.5 if the device can't hold the frame rate (see frame below)
+  let density = 1;
+  let frozen = false;
+  let slow = 0;
+  let judged = 0;
   const seed = () => {
-    const n = W < 600 ? 650 : 1500;
+    const n = Math.round((W < 600 ? 650 : 1500) * density);
     motes = Array.from({ length: n }, () => {
       const t = Math.pow(Math.random(), 1.5);
       const r = R * (1.32 + t * 2.7);
@@ -216,13 +221,26 @@ function blackHole(canvas: HTMLCanvasElement, host: HTMLElement, signal: AbortSi
     ctx.globalCompositeOperation = 'source-over';
   };
 
-  const running = () => visible && !paused && !document.hidden;
+  const running = () => visible && !paused && !frozen && !document.hidden;
   const frame = (t: number) => {
     raf = 0;
     const dt = last ? Math.min(0.05, (t - last) / 1000) : 0.016;
     last = t;
     boost += (target - boost) * Math.min(1, dt * 4);
     draw(dt);
+    // adaptive: after a couple of seconds of real frames, a device running under ~45 fps gets half the
+    // particles; if that still struggles, the black hole holds still on its last frame
+    if (dt > 0.022) slow++;
+    if (++judged >= 150) {
+      if (slow > 75) {
+        if (density === 1) {
+          density = 0.5;
+          seed();
+        } else frozen = true;
+      }
+      slow = 0;
+      judged = 0;
+    }
     if (running()) raf = requestAnimationFrame(frame);
   };
   const wake = () => {

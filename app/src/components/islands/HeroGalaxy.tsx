@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import Galaxy from '../bits/Galaxy/Galaxy';
-import { useRichMotion } from './useRichMotion';
+import { useAdaptiveLevel, useRichMotion } from './useRichMotion';
 
 // Home hero background: a slowly turning starfield in the logo's cyans and violets.
 // Stars drift away from the cursor; a click sends them into a short warp.
 export default function HeroGalaxy() {
   const ok = useRichMotion();
+  // full quality on capable machines; a struggling device steps down to 1x resolution and 3 star layers,
+  // then hands over to the CSS background
+  const level = useAdaptiveLevel(ok);
   const [shown, setShown] = useState(false);
   useEffect(() => {
     if (!ok) return setShown(false);
@@ -13,7 +16,7 @@ export default function HeroGalaxy() {
     const t = setTimeout(() => setShown(true), 120);
     return () => clearTimeout(t);
   }, [ok]);
-  if (!ok) return null;
+  if (!ok || level >= 2) return null;
   return (
     <Galaxy
       starColors={['#E6FBFF', '#78F0FC', '#30D8F0', '#9A8CF5', '#D4CCFF']}
@@ -29,7 +32,8 @@ export default function HeroGalaxy() {
       repulsionStrength={2.2}
       clickWarp
       transparent
-      dpr={1.5}
+      dpr={level ? 1 : 1.5}
+      layers={level ? 3 : 4}
       style={{ opacity: shown ? 0.9 : 0, transition: 'opacity 1.6s ease' }}
     />
   );
