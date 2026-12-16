@@ -21,9 +21,6 @@ const email = isTodo(links.email) ? '#' : `mailto:${links.email}`;
   description="Aryan's corner of the internet: things I've built, a homelab that never sleeps, and live stats from what I'm watching and listening to."
   planet="home"
 >
-  <a href="/" class="brand" aria-label="koralabs.uk home" data-leave="fade">
-    <img src="/brand/kl-logo-240.webp" alt="" width="240" height="178" /><span>koralabs<span class="tld">.uk</span></span>
-  </a>
 
   <!-- WebGL starfield (desktop, motion allowed); the CSS blobs underneath are the fallback -->
   <div class="liquid" aria-hidden="true" data-leave="fade">
@@ -53,28 +50,6 @@ const email = isTodo(links.email) ? '#' : `mailto:${links.email}`;
 </Base>
 
 <style>
-  .brand {
-    position: absolute;
-    left: var(--gutter);
-    top: 34px;
-    z-index: 5;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-family: var(--font-mono);
-    font-size: 16px;
-    font-weight: 500;
-    color: var(--text);
-  }
-  .brand img {
-    height: 26px;
-    width: auto;
-    filter: drop-shadow(0 0 8px rgba(48, 216, 240, 0.5));
-  }
-  .brand .tld {
-    color: var(--cyan-bright);
-  }
-
   .hero {
     position: relative;
     height: 900px;
@@ -190,10 +165,6 @@ const email = isTodo(links.email) ? '#' : `mailto:${links.email}`;
     }
   }
   @media (max-width: 767px) {
-    .brand {
-      top: 22px;
-      font-size: 14px;
-    }
     .hero {
       min-height: 0;
       padding-top: 96px;

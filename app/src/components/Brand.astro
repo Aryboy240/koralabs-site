@@ -1,0 +1,37 @@
+---
+// The koralabs.uk wordmark, top left of every page (scrolls with the page). Links home.
+---
+
+<a href="/" class="brand" aria-label="koralabs.uk home" data-leave="fade">
+  <img src="/brand/kl-logo-240.webp" alt="" width="240" height="178" /><span>koralabs<span class="tld">.uk</span></span>
+</a>
+
+<style>
+  .brand {
+    position: absolute;
+    left: var(--gutter);
+    top: 34px;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .brand img {
+    height: 26px;
+    width: auto;
+    filter: drop-shadow(0 0 8px rgba(48, 216, 240, 0.5));
+  }
+  .brand .tld {
+    color: var(--cyan-bright);
+  }
+  @media (max-width: 767px) {
+    .brand {
+      top: 22px;
+      font-size: 14px;
+    }
+  }
+</style>

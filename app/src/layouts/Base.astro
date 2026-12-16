@@ -10,6 +10,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Background, { type Blob } from '../components/Background.astro';
 import Cursor from '../components/Cursor.astro';
+import Brand from '../components/Brand.astro';
 import Starbar from '../components/Starbar.astro';
 import Warp from '../components/Warp.astro';
 import CornerSystem from '../components/CornerSystem.astro';
@@ -55,6 +56,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <Background blobs={blobs} starColor={starColor} />
       {planet !== 'home' && <CornerSystem current={planet} />}
       <div class="near" data-layer="near">
+        <Brand />
         <slot />
       </div>
     </div>
