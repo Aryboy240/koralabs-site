@@ -175,6 +175,7 @@ const blobs = [
       {
         ['left', 'right'].map((side) => (
           <button type="button" class={`neigh ${side}`} data-neigh={side}>
+            <span class="neigh-body">
             <span class="neb" aria-hidden="true">
               <i />
               <i />
@@ -197,6 +198,7 @@ const blobs = [
               {sparkles.map((st) => <i class="spark" style={st} />)}
             </span>
             <span class="neigh-name" data-neigh-label />
+            </span>
           </button>
         ))
       }
@@ -501,34 +503,45 @@ const blobs = [
       transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
     animation: neigh-in 1s ease 0.6s both;
   }
+  /* far out at the edges, leaving the open system room */
   .neigh.left {
-    left: -190px;
+    left: -245px;
   }
   .neigh.right {
-    right: -190px;
+    right: -245px;
   }
   @keyframes neigh-in {
     from {
       opacity: 0;
     }
   }
-  /* a hovered nebula leans in, as if it wants you to come over */
+  /* resting at half strength; a hovered galaxy lights up fully and drifts outwards, beckoning you over */
+  .neigh-body {
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    transition: opacity 0.35s ease;
+  }
+  .neigh:hover .neigh-body,
+  .neigh:focus-visible .neigh-body {
+    opacity: 1;
+  }
   .neigh.left:hover,
   .neigh.left:focus-visible {
-    transform: translateX(18px);
+    transform: translateX(-18px);
   }
   .neigh.right:hover,
   .neigh.right:focus-visible {
-    transform: translateX(-18px);
+    transform: translateX(18px);
   }
   .lab.picked .neigh {
     pointer-events: none;
   }
   /* the galaxies step aside while a service is open, and fade back in once the camera has pulled out */
-  .neigh > * {
+  .neigh-body > * {
     transition: opacity 0.9s ease 0.55s;
   }
-  .lab.picked .neigh > * {
+  .lab.picked .neigh-body > * {
     opacity: 0;
     transition: opacity 0.25s ease;
   }
@@ -734,6 +747,13 @@ const blobs = [
     color: var(--heading);
     white-space: nowrap;
     text-shadow: 0 2px 10px #03030a;
+  }
+  /* labels lean towards the centre so they stay on screen when the galaxy drifts out */
+  .neigh.left .neigh-name {
+    transform: translateX(-30%);
+  }
+  .neigh.right .neigh-name {
+    transform: translateX(-70%);
   }
 
   /* faint orbits behind an open system */
