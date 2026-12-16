@@ -264,7 +264,51 @@ function openSys(g: string) {
   head.style.animation = 'none';
   void head.offsetWidth;
   head.style.animation = '';
+  // the systems either side of this one, as nebulae at the edges
+  const i = RING.indexOf(g);
+  (['left', 'right'] as const).forEach((side) => {
+    const to = RING[(i + (side === 'left' ? RING.length - 1 : 1)) % RING.length];
+    const ng = groups[to] as { label: string; color: string; hi: string; fill: string; icon: string };
+    const el = root.querySelector<HTMLElement>(`[data-neigh="${side}"]`);
+    if (!el || !ng) return;
+    el.dataset.to = to;
+    el.style.setProperty('--c', ng.color);
+    el.style.setProperty('--hi', ng.hi);
+    el.style.setProperty('--fill', ng.fill);
+    el.setAttribute('aria-label', `Float over to ${ng.label}`);
+    el.querySelector<HTMLElement>('[data-neigh-icon]')!.style.setProperty('--icon', `url(/lab-icons/${ng.icon}.svg)`);
+    el.querySelector('[data-neigh-label]')!.textContent = side === 'left' ? `← ${ng.label}` : `${ng.label} →`;
+  });
   start();
+}
+
+// the systems sit in a ring, so every open system has a neighbour on each side
+const RING = ['edge', 'auto', 'media', 'home'];
+let floating = false;
+
+/** Glide sideways to a neighbouring system: this one drifts out, the next drifts in. */
+function float(side: 'left' | 'right') {
+  const zoomer = q<HTMLElement>('[data-zoomer]');
+  const to = q<HTMLElement>(`[data-neigh="${side}"]`)?.dataset.to;
+  if (!zoomer || !to || !open || floating) return;
+  if (reduced()) return openSys(to);
+  floating = true;
+  if (picked) pick(null);
+  // moving the camera left slides the scene right, and the other way round
+  const shift = side === 'left' ? 460 : -460;
+  zoomer
+    .animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${shift}px)`, opacity: 0 }], {
+      duration: 420,
+      easing: 'cubic-bezier(0.6, 0, 0.4, 1)',
+    })
+    .finished.then(() => {
+      openSys(to);
+      return zoomer.animate([{ transform: `translateX(${-shift}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], {
+        duration: 620,
+        easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+      }).finished;
+    })
+    .finally(() => (floating = false));
 }
 
 /** Fly to another system: out to the overview, across, and into it, landing on the service the branch led to. */
@@ -435,6 +479,16 @@ function init() {
       { signal },
     ),
   );
+  root.querySelectorAll<HTMLButtonElement>('[data-neigh]').forEach((el) =>
+    el.addEventListener(
+      'click',
+      (e) => {
+        e.stopPropagation();
+        float(el.dataset.neigh as 'left' | 'right');
+      },
+      { signal },
+    ),
+  );
   q('[data-sys-back]')?.addEventListener(
     'click',
     (e) => {
@@ -447,7 +501,7 @@ function init() {
   root.addEventListener(
     'click',
     (e) => {
-      if ((e.target as Element).closest('[data-lab-panel],[data-node],[data-sys-head],[data-sys],[data-portal-from]')) return;
+      if ((e.target as Element).closest('[data-lab-panel],[data-node],[data-sys-head],[data-sys],[data-portal-from],[data-neigh]')) return;
       if (picked) pick(null);
       else closeSys();
     },
@@ -466,6 +520,11 @@ function init() {
   document.addEventListener(
     'keydown',
     (e) => {
+      // ← / → float to the neighbouring system (not while typing, or while a service is open)
+      if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && open && !picked && !(e.target as Element).closest('input,textarea')) {
+        e.preventDefault();
+        return float(e.key === 'ArrowLeft' ? 'left' : 'right');
+      }
       if (e.key !== 'Escape') return;
       if (picked) {
         const prev = picked;

@@ -157,6 +157,22 @@ const blobs = [
 
       <!-- an open system: its services as a constellation (zooms in from its sun) -->
       <div class="zoomer" data-zoomer>
+      <!-- the systems either side drift at the edges as nebulae; click one (or press ← / →) to float over to it -->
+      {
+        ['left', 'right'].map((side) => (
+          <button type="button" class={`neigh ${side}`} data-neigh={side}>
+            <span class="neb" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span class="neigh-orb" aria-hidden="true">
+              <span class="glyph" data-neigh-icon />
+            </span>
+            <span class="neigh-name" data-neigh-label />
+          </button>
+        ))
+      }
       <div class="stage" data-stage>
         <svg class="edges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
           {
@@ -466,6 +482,131 @@ const blobs = [
       opacity: 0;
     }
   }
+  /* neighbouring systems, peeking in from the sides as nebulae */
+  .neigh {
+    position: absolute;
+    top: 440px;
+    width: 300px;
+    height: 300px;
+    margin-top: -150px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--c);
+    cursor: pointer;
+    z-index: 2;
+    transition:
+      opacity 0.4s,
+      transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: neigh-in 1s ease 0.6s both;
+  }
+  .neigh.left {
+    left: -190px;
+  }
+  .neigh.right {
+    right: -190px;
+  }
+  @keyframes neigh-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* a hovered nebula leans in, as if it wants you to come over */
+  .neigh.left:hover,
+  .neigh.left:focus-visible {
+    transform: translateX(18px);
+  }
+  .neigh.right:hover,
+  .neigh.right:focus-visible {
+    transform: translateX(-18px);
+  }
+  .lab.picked .neigh {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .neb {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  /* three soft clouds in the system's colour, drifting on their own (transform only) */
+  .neb i {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--c), transparent 68%);
+    opacity: 0.22;
+    will-change: transform;
+    animation: neb-drift 14s ease-in-out infinite alternate;
+    transition: opacity 0.4s;
+  }
+  .neb i:nth-child(1) {
+    inset: 30px;
+  }
+  .neb i:nth-child(2) {
+    left: 10px;
+    top: 70px;
+    width: 170px;
+    height: 150px;
+    opacity: 0.16;
+    animation-duration: 11s;
+    animation-delay: -4s;
+  }
+  .neb i:nth-child(3) {
+    right: 0;
+    top: 40px;
+    width: 150px;
+    height: 190px;
+    opacity: 0.14;
+    animation-duration: 17s;
+    animation-delay: -9s;
+  }
+  @keyframes neb-drift {
+    to {
+      transform: translate(14px, -10px) scale(1.12);
+    }
+  }
+  .neigh:hover .neb i,
+  .neigh:focus-visible .neb i {
+    opacity: 0.34;
+  }
+  .neigh-orb {
+    position: absolute;
+    top: 50%;
+    width: 52px;
+    height: 52px;
+    margin-top: -26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, var(--hi), var(--fill) 70%);
+    box-shadow: 0 0 24px var(--c);
+    opacity: 0.85;
+  }
+  .neigh.left .neigh-orb {
+    right: 50px;
+  }
+  .neigh.right .neigh-orb {
+    left: 50px;
+  }
+  .neigh-name {
+    position: absolute;
+    top: calc(50% + 36px);
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--heading);
+    white-space: nowrap;
+    text-shadow: 0 2px 10px #03030a;
+  }
+  .neigh.left .neigh-name {
+    right: 34px;
+  }
+  .neigh.right .neigh-name {
+    left: 34px;
+  }
+
   /* portals: where a picked service branches off to another system */
   .portal-line {
     display: none;
@@ -1134,6 +1275,8 @@ const blobs = [
     }
     .edge-flow,
     .edge-base,
+    .neigh,
+    .neb i,
     .portal,
     .portal-line,
     .portal-orb::after,
