@@ -20,8 +20,10 @@ interface Props {
   planet: PlanetId;
   blobs?: Blob[];
   starColor?: string;
+  /** unlisted pages: keep out of search engines and drop the canonical link */
+  noindex?: boolean;
 }
-const { title, description, planet, blobs, starColor } = Astro.props;
+const { title, description, planet, blobs, starColor, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
@@ -32,7 +34,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, nofollow, noarchive" /> : <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#03030A" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/brand/favicon-32.png" sizes="32x32" type="image/png" />
