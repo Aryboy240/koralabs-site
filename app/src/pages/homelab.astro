@@ -553,9 +553,14 @@ const blobs = [
     opacity: 0;
     pointer-events: none;
   }
+  /* the dust is centred on the galaxy, not on the button around it */
   .neb {
     position: absolute;
-    inset: 0;
+    left: calc(var(--gx, 150px) - 150px);
+    top: 0;
+    width: 300px;
+    height: 300px;
+    transform: scale(1.15);
     pointer-events: none;
   }
   /* three soft clouds in the system's colour, drifting on their own (transform only) */
@@ -612,11 +617,12 @@ const blobs = [
     top: 50%;
     width: 0;
     height: 0;
+    transform: scale(1.45);
     transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
   }
   .neigh:hover .gal,
   .neigh:focus-visible .gal {
-    transform: scale(1.08);
+    transform: scale(1.56);
   }
   .gal-disk {
     position: absolute;
@@ -741,10 +747,10 @@ const blobs = [
   .neigh-name {
     position: absolute;
     left: var(--gx);
-    top: calc(50% + 66px);
+    top: calc(50% + 92px);
     transform: translateX(-50%);
     font-family: var(--font-head);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--heading);
     white-space: nowrap;
