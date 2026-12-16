@@ -1,6 +1,7 @@
 ---
-// /homelab: full-screen service map. Structure from src/data/homelab.json,
-// live status from stats.json; layout physics, zoom and panel in src/scripts/homelab.ts.
+// /homelab: the lab as four solar systems (one per group). The overview shows each system's sun with its
+// services as orbiting planets; opening one zooms into it and lays its services out as a constellation.
+// Structure from src/data/homelab.json, live status from stats.json; zoom, physics and panel in src/scripts/homelab.ts.
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import HeroTitle from '../components/HeroTitle.astro';
@@ -14,8 +15,27 @@ const ALIAS: Record<string, string> = { 'spotify-to-plex': 'spotify', 'docker-pr
 const iconOf = (id: string) => ALIAS[id] ?? (ICONS.has(id) ? id : null);
 const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], size: n.big ? 80 : 60, i, icon: iconOf(n.id) }));
 const byGroup = (Object.keys(groups) as GroupId[]).map((id) => ({ id, ...groups[id], nodes: nodes.filter((n) => n.group === id) }));
-// a node pops in at 0.5s + 0.05s per index (see .node-in below); each link starts drawing once its later end is in
-const popAt = (id: string) => 0.5 + nodes.find((n) => n.id === id)!.i * 0.05;
+const groupOf = (id: string) => nodes.find((n) => n.id === id)!.group as GroupId;
+// position of a node within its own system: nodes pop in (and links draw in) in this order when the system opens
+const kOf = (id: string) => byGroup.find((g) => g.id === groupOf(id))!.nodes.findIndex((n) => n.id === id);
+// links inside a system are drawn in it; links between systems become one line between their suns
+const internal = lab.links.filter(([a, b]) => groupOf(a) === groupOf(b));
+const bridges = [...new Set(lab.links.filter(([a, b]) => groupOf(a) !== groupOf(b)).map(([a, b]) => [groupOf(a), groupOf(b)].sort().join('|')))].map(
+  (k) => k.split('|') as [GroupId, GroupId],
+);
+const bridgePath = ([a, b]: [GroupId, GroupId], i: number) => {
+  const A = groups[a];
+  const B = groups[b];
+  const k = i % 2 ? 0.16 : -0.16;
+  return `M ${A.sx} ${A.sy} Q ${(A.sx + B.sx) / 2 - (B.sy - A.sy) * k} ${(A.sy + B.sy) / 2 + (B.sx - A.sx) * k} ${B.sx} ${B.sy}`;
+};
+// a system's services orbit its sun as planets: the first half on the inner ring, the rest on the outer one
+const planets = (count: number) => {
+  const inner = Math.ceil(count / 2);
+  return Array.from({ length: count }, (_, i) =>
+    i < inner ? { ring: 0, a: (360 / inner) * i } : { ring: 1, a: (360 / (count - inner)) * (i - inner) + 25 },
+  );
+};
 const neighbours = (id: string) =>
   lab.links.filter(([a, b]) => a === id || b === id).map(([a, b]) => nodes.find((n) => n.id === (a === id ? b : a))!.name);
 
@@ -42,13 +62,82 @@ const blobs = [
       />
     </header>
 
+    <!-- the open system's name, in place of the intro -->
+    <header class="sys-head" data-sys-head hidden>
+      <button type="button" class="back" data-sys-back>← All systems</button>
+      <span class="p-group mono" data-sys-count></span>
+      <h2 data-sys-name></h2>
+      <p data-sys-blurb></p>
+    </header>
+
     <!-- Map (≥768px) -->
     <div class="stage-wrap" data-stage-wrap>
+      <!-- overview: one sun per system, its services orbiting as planets -->
+      <div class="systems" data-systems>
+        <svg class="bridges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
+          {
+            bridges.map((b, i) => (
+              <g style={`--ed:${(0.9 + i * 0.12).toFixed(2)}s`}>
+                <path class="edge-base" d={bridgePath(b, i)} fill="none" pathLength="1" />
+                <path class="edge-flow" d={bridgePath(b, i)} fill="none" stroke-linecap="round" style={`animation-duration:${3 + i * 0.5}s`} />
+              </g>
+            ))
+          }
+        </svg>
+        {
+          byGroup.map((g, i) => (
+            <button
+              type="button"
+              class="sun"
+              data-sys={g.id}
+              aria-label={`${g.label}: ${g.nodes.length} services. Open this system`}
+              style={`--c:${g.color};left:${g.sx - 130}px;top:${g.sy - 130}px`}
+            >
+              <span class="sun-in" data-reveal="pop" style={`--d:${(0.5 + i * 0.12).toFixed(2)}s`}>
+                <span class="orbits" aria-hidden="true">
+                  {[0, 1].map((ring) => (
+                    <span class={`orbit o${ring + 1}`} style={`animation-duration:${(ring ? 70 : 46) + i * 6}s`}>
+                      {planets(g.nodes.length)
+                        .filter((pl) => pl.ring === ring)
+                        .map((pl) => (
+                          <i style={`--a:${pl.a}deg;background:${g.hi};box-shadow:0 0 8px ${g.color}`} />
+                        ))}
+                    </span>
+                  ))}
+                </span>
+                <span
+                  class="sun-core"
+                  style={`background:radial-gradient(circle at 35% 30%, ${g.hi}, ${g.fill} 70%);box-shadow:0 0 40px ${g.color}, 0 0 90px ${g.color}55, inset 0 1px 0 rgba(252,252,252,.5)`}
+                >
+                  <span class="glyph" style={`--icon:url(/lab-icons/${g.icon}.svg)`} />
+                </span>
+                <span class="sun-label">
+                  <span class="sun-name">{g.label}</span>
+                  <span class="sun-count mono">
+                    {g.nodes.length} services<span class="sun-down" data-sun-down hidden></span>
+                  </span>
+                </span>
+              </span>
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- an open system: its services as a constellation (zooms in from its sun) -->
+      <div class="zoomer" data-zoomer>
       <div class="stage" data-stage>
         <svg class="edges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
           {
-            lab.links.map(([a, b]) => (
-              <g data-edge={`${a}|${b}`} style={`--ed:${(Math.max(popAt(a), popAt(b)) + 0.35).toFixed(2)}s`}>
+            byGroup.map((g) => (
+              <g class="sys-orbit" data-group={g.id} style={`--c:${g.color}`}>
+                <ellipse cx="600" cy="440" rx="330" ry="200" fill="none" />
+                <ellipse cx="600" cy="440" rx="540" ry="320" fill="none" />
+              </g>
+            ))
+          }
+          {
+            internal.map(([a, b]) => (
+              <g data-edge={`${a}|${b}`} data-group={groupOf(a)} style={`--k:${Math.max(kOf(a), kOf(b))}`}>
                 <path class="edge-base" fill="none" pathLength="1" />
                 <path class="edge-flow" fill="none" stroke-linecap="round" />
               </g>
@@ -61,11 +150,12 @@ const blobs = [
               type="button"
               class="node"
               data-node={n.id}
+              data-group={n.group}
               aria-pressed="false"
               aria-label={`${n.name}, ${n.g.label}`}
-              style={`--c:${n.g.color};left:${n.x - 70}px;top:${n.y - n.size / 2}px`}
+              style={`--c:${n.g.color};--k:${kOf(n.id)};left:${n.x - 70}px;top:${n.y - n.size / 2}px`}
             >
-              <span class="node-in" data-reveal="pop" style={`--d:${(0.5 + n.i * 0.05).toFixed(2)}s`}>
+              <span class="node-in">
                 <span class="orb" style={`animation-duration:${5 + (n.i % 4) * 0.9}s;animation-delay:${-n.i * 0.7}s`}>
                   <span
                     class="core"
@@ -87,10 +177,12 @@ const blobs = [
           ))
         }
       </div>
+      </div>
     </div>
+    <p class="sys-hint mono" data-sys-hint data-reveal style="--d: 1.4s">click a system to explore it</p>
 
     <aside class="panel" data-lab-panel aria-live="polite" hidden>
-      <button type="button" class="back" data-lab-back>← Whole lab</button>
+      <button type="button" class="back" data-lab-back>← Back</button>
       <span class="p-group mono" data-p-group></span>
       <h2 data-p-name></h2>
       <p class="p-desc" data-p-desc></p>
@@ -195,6 +287,59 @@ const blobs = [
   .intro.dim {
     opacity: 0;
   }
+  .sys-head {
+    position: absolute;
+    left: var(--gutter);
+    top: 104px;
+    max-width: 400px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    z-index: 3;
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s both;
+  }
+  .sys-head[hidden] {
+    display: none;
+  }
+  /* zoomed onto one service, the camera fills the screen: the system title steps aside */
+  .lab.picked .sys-head {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sys-head {
+    transition: opacity 0.4s;
+  }
+  .sys-head h2 {
+    margin: 0;
+    font-family: var(--font-head);
+    font-size: 40px;
+    line-height: 1.05;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .sys-head p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #b8c6de;
+  }
+  .sys-hint {
+    position: absolute;
+    left: 50%;
+    bottom: 76px;
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--label);
+    pointer-events: none;
+    z-index: 2;
+    transition: opacity 0.4s;
+  }
+  .lab.sys-open .sys-hint {
+    opacity: 0;
+  }
   .stage-wrap {
     position: absolute;
     left: 50%;
@@ -225,14 +370,8 @@ const blobs = [
     opacity: 0.7;
     /* pathLength=1, so this draws the line from one node to the other whatever its length */
     stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-    transition:
-      opacity 0.6s,
-      stroke-dashoffset 0.9s cubic-bezier(0.6, 0, 0.2, 1) var(--ed, 0s);
-  }
-  /* the nodes reveal on scroll; the links follow them in */
-  .stage:has(:global(.node-in.in)) .edge-base {
     stroke-dashoffset: 0;
+    transition: opacity 0.6s;
   }
   .edge-flow {
     stroke: #30d8f0;
@@ -245,19 +384,210 @@ const blobs = [
       stroke-width 0.4s,
       stroke 0.4s;
   }
-  /* the moving dashes only switch on once their line has been drawn */
-  .stage:not(:has(:global(.node-in.in))) .edge-flow {
-    opacity: 0;
+  /* lines draw in after their nodes have popped in; the moving dashes follow once a line is drawn */
+  .edges g.in-sys .edge-base {
+    animation: draw 0.8s cubic-bezier(0.6, 0, 0.2, 1) calc(0.55s + var(--k, 0) * 0.06s) both;
   }
-  .stage:has(:global(.node-in.in)) g:not(.on) .edge-flow {
+  .edges g.in-sys:not(.on) .edge-flow {
     animation:
       flow 2.6s linear infinite,
-      flow-in 0.6s ease calc(var(--ed, 0s) + 0.7s) both;
+      flow-in 0.6s ease calc(1.2s + var(--k, 0) * 0.06s) both;
+  }
+  .edges g[data-edge]:not(.in-sys),
+  .edges .sys-orbit:not(.in-sys) {
+    display: none;
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
   }
   @keyframes flow-in {
     from {
       opacity: 0;
     }
+  }
+  /* faint orbits behind an open system */
+  .sys-orbit ellipse {
+    stroke: var(--c);
+    stroke-width: 1;
+    stroke-dasharray: 2 7;
+    opacity: 0.22;
+  }
+  .sys-orbit.in-sys {
+    animation: orbit-in 1.2s ease 0.2s both;
+  }
+  @keyframes orbit-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* ---- overview: the suns ---- */
+  .systems,
+  .zoomer {
+    position: absolute;
+    inset: 0;
+    transform-origin: var(--ox, 600px) var(--oy, 380px);
+    transition:
+      transform 0.85s cubic-bezier(0.65, 0, 0.25, 1),
+      opacity 0.6s ease,
+      visibility 0s linear 0.85s;
+  }
+  /* opening a system: the overview flies past the camera while the system grows out of its sun */
+  .lab.sys-open .systems {
+    transform: scale(2.6);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .zoomer {
+    transform: scale(0.28);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .lab.sys-open .zoomer {
+    transform: none;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+  .lab:not(.sys-open) .systems {
+    transition-delay: 0s;
+  }
+  .bridges {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+  }
+  .bridges .edge-base {
+    animation: draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) var(--ed, 0s) both;
+  }
+  .bridges .edge-flow {
+    opacity: 0.4;
+    animation:
+      flow 3s linear infinite,
+      flow-in 0.8s ease calc(var(--ed, 0s) + 0.9s) both;
+  }
+  .sun {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--c);
+    cursor: pointer;
+  }
+  .sun-in {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+  /* the orbits lie flat around the sun (tilted plane); the planets ride them */
+  .orbits {
+    position: absolute;
+    inset: 0;
+    transform: rotateX(68deg);
+    pointer-events: none;
+  }
+  .orbit {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    border: 1px dashed currentColor;
+    opacity: 0.55;
+    animation: spin 46s linear infinite;
+  }
+  .o1 {
+    width: 160px;
+    height: 160px;
+    margin: -80px 0 0 -80px;
+  }
+  .o2 {
+    width: 236px;
+    height: 236px;
+    margin: -118px 0 0 -118px;
+    opacity: 0.35;
+    animation-direction: reverse;
+  }
+  .orbit i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 10px;
+    height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    transform: rotate(var(--a)) translateX(80px);
+  }
+  .o2 i {
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    transform: rotate(var(--a)) translateX(118px);
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .sun-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 96px;
+    height: 96px;
+    margin: -48px 0 0 -48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+    animation: sun-breathe 6s ease-in-out infinite;
+  }
+  @keyframes sun-breathe {
+    50% {
+      filter: brightness(1.12);
+    }
+  }
+  .sun:hover .sun-core,
+  .sun:focus-visible .sun-core {
+    transform: scale(1.1);
+  }
+  .sun:hover .orbit,
+  .sun:focus-visible .orbit {
+    opacity: 0.9;
+  }
+  .sun-label {
+    position: absolute;
+    left: 50%;
+    top: calc(50% + 66px);
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    text-shadow: 0 2px 12px #03030a;
+  }
+  .sun-name {
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .sun-count {
+    font-size: 12px;
+    color: var(--c);
+  }
+  .sun-down {
+    color: var(--amber);
   }
   @keyframes flow {
     to {
@@ -280,6 +610,19 @@ const blobs = [
     animation-duration: 1.2s;
   }
 
+  .node:not(.in-sys) {
+    display: none;
+  }
+  /* each service pops out of the sun's position in turn when its system opens */
+  .node.in-sys .node-in {
+    animation: node-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.25) calc(0.3s + var(--k, 0) * 0.06s) both;
+  }
+  @keyframes node-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3);
+    }
+  }
   .node {
     position: absolute;
     width: 140px;
@@ -564,7 +907,9 @@ const blobs = [
     }
     .stage-wrap,
     .panel,
-    .legend {
+    .legend,
+    .sys-head,
+    .sys-hint {
       display: none !important;
     }
     .ambient {
@@ -652,9 +997,19 @@ const blobs = [
       transition: none;
     }
     .edge-flow,
+    .edge-base,
     .node[aria-pressed='true'] .ring,
+    .node-in,
+    .orbit,
+    .sun-core,
+    .sys-head,
     .panel {
       animation: none !important;
+    }
+    .systems,
+    .zoomer {
+      transition: opacity 0.3s;
+      transform: none !important;
     }
     .stage {
       transition: opacity 0.3s;

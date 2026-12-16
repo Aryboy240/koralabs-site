@@ -1,5 +1,6 @@
-// /homelab runtime: a small force layout (anchored springs + link springs + repulsion) so the map
-// breathes and nodes can be dragged and settle; click-to-zoom camera; info panel; live status.
+// /homelab runtime: the lab as solar systems. The overview shows one sun per group; opening a system zooms into it,
+// where a small force layout (anchored springs + link springs + repulsion) lets its services breathe, be dragged
+// and settle; click a service for the zoom camera and info panel; live status on services and suns.
 // Ported from Homelab.dc.html renderVals() (zoom maths, edge curves, panel contents).
 import lab from '../data/homelab.json';
 import { loadStats, renderSynced, type Stats } from '../lib/stats';
@@ -23,6 +24,7 @@ const groups = lab.groups as Record<string, { label: string; color: string }>;
 let bodies = new Map<string, Body>();
 let edges: { a: Body; b: Body; rest: number; g: SVGGElement; base: SVGPathElement; flow: SVGPathElement; i: number }[] = [];
 let picked: string | null = null;
+let open: string | null = null;
 let fit = 1;
 let raf = 0;
 let visible = true;
@@ -42,11 +44,16 @@ function curve(a: Body, b: Body, i: number) {
   return `M ${a.x.toFixed(1)} ${a.y.toFixed(1)} Q ${(mx - dy * k).toFixed(1)} ${(my + dx * k).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
 }
 
+const groupOf = (id: string) => lab.nodes.find((n) => n.id === id)!.group;
+// only the open system's services move (the others are hidden)
+const active = () => [...bodies.values()].filter((b) => groupOf(b.id) === open);
+const activeEdges = () => edges.filter((e) => groupOf(e.a.id) === open);
+
 function draw() {
-  bodies.forEach((b) => {
+  active().forEach((b) => {
     b.el.style.transform = `translate(${(b.x - b.ax).toFixed(2)}px,${(b.y - b.ay).toFixed(2)}px)`;
   });
-  edges.forEach((e) => {
+  activeEdges().forEach((e) => {
     const d = curve(e.a, e.b, e.i);
     e.base.setAttribute('d', d);
     e.flow.setAttribute('d', d);
@@ -54,7 +61,7 @@ function draw() {
 }
 
 function step(t: number) {
-  const list = [...bodies.values()];
+  const list = active();
   // anchors breathe a little so the web never sits fully still
   list.forEach((b, i) => {
     const bx = b.ax + Math.sin(t * 0.00031 + i * 1.7) * 7;
@@ -80,7 +87,7 @@ function step(t: number) {
       b.vy += dy * f;
     }
   }
-  edges.forEach((e) => {
+  activeEdges().forEach((e) => {
     const dx = e.b.x - e.a.x;
     const dy = e.b.y - e.a.y;
     const d = Math.hypot(dx, dy) || 1;
@@ -104,7 +111,7 @@ function step(t: number) {
 
 function loop(t: number) {
   raf = 0;
-  if (!visible || document.hidden || mobile()) return;
+  if (!visible || document.hidden || mobile() || !open) return;
   step(t);
   draw();
   raf = requestAnimationFrame(loop);
@@ -157,7 +164,6 @@ function pick(id: string | null) {
     if (b === id) linked.add(a);
   });
   root.classList.toggle('picked', !!id);
-  q('[data-lab-intro]')?.classList.toggle('dim', !!id);
   bodies.forEach((b) => {
     b.el.setAttribute('aria-pressed', String(b.id === id));
     b.el.classList.toggle('far', !!id && b.id !== id && !linked.has(b.id));
@@ -200,9 +206,20 @@ function pick(id: string | null) {
     ...[...linked].map((lid) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.textContent = `${lab.nodes.find((x) => x.id === lid)!.name} →`;
+      const other = groupOf(lid) !== n.group;
+      // a service in another system: name the system, and fly over to it
+      btn.textContent = `${lab.nodes.find((x) => x.id === lid)!.name}${other ? ` · ${groups[groupOf(lid)].label}` : ''} →`;
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (other) {
+          pick(null);
+          openSys(groupOf(lid));
+          setTimeout(() => {
+            pick(lid);
+            bodies.get(lid)?.el.focus({ preventScroll: true });
+          }, reduced() ? 0 : 900);
+          return;
+        }
         pick(lid);
         bodies.get(lid)?.el.focus({ preventScroll: true });
       });
@@ -211,11 +228,69 @@ function pick(id: string | null) {
   );
 }
 
+/** Zoom into a system: its sun's spot becomes the origin of the zoom, and its services pop out in turn. */
+function openSys(g: string) {
+  const root = q<HTMLElement>('[data-lab]');
+  const wrap = q<HTMLElement>('[data-stage-wrap]');
+  const head = q<HTMLElement>('[data-sys-head]');
+  const grp = groups[g] as { label: string; color: string; sx: number; sy: number; blurb: string };
+  if (!root || !wrap || !head || !grp) return;
+  if (picked) pick(null);
+  open = g;
+  wrap.style.setProperty('--ox', `${grp.sx}px`);
+  wrap.style.setProperty('--oy', `${grp.sy}px`);
+  // every service starts from its resting spot, and its entrance animation restarts
+  bodies.forEach((b) => {
+    const on = groupOf(b.id) === g;
+    b.el.classList.toggle('in-sys', on);
+    if (on) {
+      b.x = b.ax;
+      b.y = b.ay;
+      b.vx = b.vy = 0;
+    }
+  });
+  root.querySelectorAll<SVGGElement>('.edges [data-group]').forEach((el) => el.classList.toggle('in-sys', el.dataset.group === g));
+  draw();
+  root.classList.add('sys-open');
+  q('[data-lab-intro]')?.classList.add('dim');
+  const count = lab.nodes.filter((n) => n.group === g).length;
+  head.querySelector('[data-sys-count]')!.textContent = `${count} services`;
+  (head.querySelector('[data-sys-count]') as HTMLElement).style.color = grp.color;
+  head.querySelector('[data-sys-name]')!.textContent = grp.label;
+  head.querySelector('[data-sys-blurb]')!.textContent = grp.blurb;
+  head.hidden = false;
+  head.style.animation = 'none';
+  void head.offsetWidth;
+  head.style.animation = '';
+  start();
+}
+
+/** Back out to the overview, onto the sun of the system that was open. */
+function closeSys() {
+  const root = q<HTMLElement>('[data-lab]');
+  if (!root || !open) return;
+  const was = open;
+  if (picked) pick(null);
+  open = null;
+  root.classList.remove('sys-open');
+  q('[data-lab-intro]')?.classList.remove('dim');
+  q<HTMLElement>('[data-sys-head]')!.hidden = true;
+  q<HTMLElement>(`[data-sys="${was}"]`)?.focus({ preventScroll: true });
+}
+
 function applyStatus() {
   bodies.forEach((b) => {
     const s = statusOf(b.id);
     if (s && s.status !== 'running') b.el.dataset.status = s.status;
     else delete b.el.dataset.status;
+  });
+  // a sun says how many of its services are down
+  document.querySelectorAll<HTMLElement>('[data-sys]').forEach((sun) => {
+    const down = lab.nodes.filter((n) => n.group === sun.dataset.sys && (statusOf(n.id)?.status ?? 'running') !== 'running').length;
+    const el = sun.querySelector<HTMLElement>('[data-sun-down]');
+    if (!el) return;
+    el.hidden = !down;
+    el.textContent = down ? ` · ${down} down` : '';
   });
   document.querySelectorAll<HTMLElement>('[data-list-node]').forEach((d) => {
     const s = statusOf(d.dataset.listNode!);
@@ -250,6 +325,7 @@ function init() {
   const root = q<HTMLElement>('[data-lab]');
   if (!root) return;
   picked = null;
+  open = null;
   bodies = new Map();
   root.querySelectorAll<HTMLButtonElement>('[data-node]').forEach((el) => {
     const n = lab.nodes.find((x) => x.id === el.dataset.node)!;
@@ -317,10 +393,33 @@ function init() {
       { signal },
     );
   });
+  root.querySelectorAll<HTMLButtonElement>('[data-sys]').forEach((sun) =>
+    sun.addEventListener(
+      'click',
+      (e) => {
+        e.stopPropagation();
+        openSys(sun.dataset.sys!);
+        // keyboard users land on the system's first service
+        if (e.detail === 0) setTimeout(() => active()[0]?.el.focus({ preventScroll: true }), reduced() ? 0 : 700);
+      },
+      { signal },
+    ),
+  );
+  q('[data-sys-back]')?.addEventListener(
+    'click',
+    (e) => {
+      e.stopPropagation();
+      closeSys();
+    },
+    { signal },
+  );
+  // clicking empty space steps back: first off the picked service, then out of the system
   root.addEventListener(
     'click',
     (e) => {
-      if (!(e.target as Element).closest('[data-lab-panel],[data-node]')) pick(null);
+      if ((e.target as Element).closest('[data-lab-panel],[data-node],[data-sys-head],[data-sys]')) return;
+      if (picked) pick(null);
+      else closeSys();
     },
     { signal },
   );
@@ -337,11 +436,12 @@ function init() {
   document.addEventListener(
     'keydown',
     (e) => {
-      if (e.key === 'Escape' && picked) {
+      if (e.key !== 'Escape') return;
+      if (picked) {
         const prev = picked;
         pick(null);
         bodies.get(prev)?.el.focus({ preventScroll: true });
-      }
+      } else if (open) closeSys();
     },
     { signal },
   );
