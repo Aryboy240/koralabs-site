@@ -8,9 +8,9 @@ import lab from '../data/homelab.json';
 
 type GroupId = keyof typeof lab.groups;
 const groups = lab.groups;
-// service logos in public/lab-icons/ (Simple Icons, CC0, plus a few drawn to match); koralabs.uk uses the KL logo
-const ICONS = new Set(['web', 'cloudflare', 'nginx', 'pihole', 'immich', 'n8n', 'ollama', 'flaresolverr', 'prowlarr', 'sonarr', 'radarr', 'plex', 'lidarr', 'beets', 'slskd', 'ddns', 'byparr', 'waha', 'seerr', 'deunhealth']);
-const ALIAS: Record<string, string> = { 'spotify-to-plex': 'spotify', 'docker-proxy': 'docker', waha: 'whatsapp', miku: 'discord' };
+// service logos in public/lab-icons/ (Simple Icons, CC0, plus a few drawn to match: ddns, deunhealth, miku, web); koralabs.uk uses the KL logo
+const ICONS = new Set(['web', 'cloudflare', 'nginx', 'pihole', 'immich', 'n8n', 'ollama', 'flaresolverr', 'prowlarr', 'sonarr', 'radarr', 'plex', 'lidarr', 'beets', 'slskd', 'ddns', 'byparr', 'waha', 'seerr', 'deunhealth', 'telegram', 'discord', 'miku']);
+const ALIAS: Record<string, string> = { 'spotify-to-plex': 'spotify', 'docker-proxy': 'docker', waha: 'whatsapp' };
 const iconOf = (id: string) => ALIAS[id] ?? (ICONS.has(id) ? id : null);
 const nodes = lab.nodes.map((n, i) => ({ ...n, g: groups[n.group as GroupId], size: n.big ? 80 : 60, i, icon: iconOf(n.id) }));
 const byGroup = (Object.keys(groups) as GroupId[]).map((id) => ({ id, ...groups[id], nodes: nodes.filter((n) => n.group === id) }));
