@@ -61,6 +61,21 @@ const portals = nodes.flatMap((n) => {
     return { from: n.id, to: g, targets, x: best.x, y: best.y, g: B, names: targets.map((t) => nodes.find((m) => m.id === t)!.name) };
   });
 });
+// neighbour galaxies: two logarithmic spiral arms (r = 5e^(0.3θ)), and sparkles scattered around the core
+const arm = (turn: number) =>
+  Array.from({ length: 40 }, (_, i) => {
+    const t = (i / 39) * 3.1 * Math.PI;
+    const r = Math.min(100, 5 * Math.exp(0.3 * t));
+    return `${i ? 'L' : 'M'}${(r * Math.cos(t + turn)).toFixed(1)} ${(r * Math.sin(t + turn)).toFixed(1)}`;
+  }).join(' ');
+const ARMS = [arm(0), arm(Math.PI)];
+const sparkles = Array.from({ length: 11 }, (_, i) => {
+  const r = (n: number) => (((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
+  const a = r(1) * Math.PI * 2;
+  const d = 30 + r(2) * 105;
+  const size = 4 + r(3) * 6;
+  return `left:${(Math.cos(a) * d).toFixed(0)}px;top:${(Math.sin(a) * d * 0.7).toFixed(0)}px;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${(2.2 + r(4) * 2.6).toFixed(1)}s;animation-delay:-${(r(5) * 4).toFixed(1)}s`;
+});
 // a system's services orbit its sun as planets: the first half on the inner ring, the rest on the outer one
 const planets = (count: number) => {
   const inner = Math.ceil(count / 2);
@@ -166,8 +181,21 @@ const blobs = [
               <i />
               <i />
             </span>
-            <span class="neigh-orb" aria-hidden="true">
-              <span class="glyph" data-neigh-icon />
+            <span class="gal" aria-hidden="true">
+              <span class="gal-disk">
+                <svg class="gal-arms" viewBox="-110 -110 220 220">
+                  {ARMS.map((d) => <path class="arm-glow" d={d} />)}
+                  {ARMS.map((d) => <path class="arm-line" d={d} />)}
+                </svg>
+              </span>
+              <span class="gal-orbits">
+                <span class="gorb g1"><i style="--a:20deg" /><i style="--a:200deg" /></span>
+                <span class="gorb g2"><i style="--a:110deg" /></span>
+              </span>
+              <span class="gal-core">
+                <span class="glyph" data-neigh-icon />
+              </span>
+              {sparkles.map((st) => <i class="spark" style={st} />)}
             </span>
             <span class="neigh-name" data-neigh-label />
           </button>
@@ -570,41 +598,157 @@ const blobs = [
   .neigh:focus-visible .neb i {
     opacity: 0.34;
   }
-  .neigh-orb {
+  /* the neighbour as a small galaxy: spinning spiral arms on a tilted disk, a glowing core,
+     planets on tilted orbits and twinkling sparkles; everything moves by transform/opacity only */
+  .neigh.left {
+    --gx: 220px;
+  }
+  .neigh.right {
+    --gx: 80px;
+  }
+  .gal {
     position: absolute;
+    left: var(--gx);
     top: 50%;
-    width: 52px;
-    height: 52px;
-    margin-top: -26px;
+    width: 0;
+    height: 0;
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .neigh:hover .gal,
+  .neigh:focus-visible .gal {
+    transform: scale(1.08);
+  }
+  .gal-disk {
+    position: absolute;
+    left: -110px;
+    top: -110px;
+    width: 220px;
+    height: 220px;
+    transform: rotateX(62deg) rotate(-18deg);
+  }
+  .gal-arms {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    will-change: transform;
+    animation: spin 38s linear infinite;
+  }
+  .arm-glow {
+    stroke: var(--c);
+    stroke-width: 18;
+    opacity: 0.38;
+    filter: blur(5px);
+  }
+  .arm-line {
+    stroke: var(--hi);
+    stroke-width: 1.6;
+    stroke-dasharray: 1 4;
+    opacity: 0.95;
+  }
+  .gal-orbits {
+    position: absolute;
+    left: -90px;
+    top: -90px;
+    width: 180px;
+    height: 180px;
+    transform: rotateX(70deg) rotate(12deg);
+  }
+  .gorb {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    border: 1px dashed var(--hi);
+    opacity: 0.45;
+    animation: spin 16s linear infinite;
+  }
+  .g1 {
+    width: 110px;
+    height: 110px;
+    margin: -55px 0 0 -55px;
+  }
+  .g2 {
+    width: 176px;
+    height: 176px;
+    margin: -88px 0 0 -88px;
+    opacity: 0.3;
+    animation-duration: 26s;
+    animation-direction: reverse;
+  }
+  .gorb i {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: var(--hi);
+    box-shadow: 0 0 8px var(--c);
+    transform: rotate(var(--a)) translateX(55px);
+  }
+  .g2 i {
+    width: 7px;
+    height: 7px;
+    margin: -3.5px 0 0 -3.5px;
+    transform: rotate(var(--a)) translateX(88px);
+  }
+  .gal-core {
+    position: absolute;
+    left: -24px;
+    top: -24px;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: radial-gradient(circle at 35% 30%, var(--hi), var(--fill) 70%);
-    box-shadow: 0 0 24px var(--c);
-    opacity: 0.85;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--hi) 35%, var(--fill) 75%);
+    box-shadow:
+      0 0 18px var(--hi),
+      0 0 46px var(--c),
+      0 0 90px var(--c);
+    animation: core-pulse 5s ease-in-out infinite;
   }
-  .neigh.left .neigh-orb {
-    right: 50px;
+  @keyframes core-pulse {
+    50% {
+      transform: scale(1.08);
+    }
   }
-  .neigh.right .neigh-orb {
-    left: 50px;
+  .spark {
+    position: absolute;
+    margin: -4px 0 0 -4px;
+    background: #fff;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    filter: drop-shadow(0 0 3px var(--hi));
+    opacity: 0;
+    animation: sparkle 3s ease-in-out infinite;
+  }
+  @keyframes sparkle {
+    0%,
+    100% {
+      opacity: 0;
+      transform: scale(0.4) rotate(0deg);
+    }
+    50% {
+      opacity: 0.95;
+      transform: scale(1) rotate(45deg);
+    }
   }
   .neigh-name {
     position: absolute;
-    top: calc(50% + 36px);
+    left: var(--gx);
+    top: calc(50% + 66px);
+    transform: translateX(-50%);
     font-family: var(--font-head);
     font-size: 13px;
     font-weight: 700;
     color: var(--heading);
     white-space: nowrap;
     text-shadow: 0 2px 10px #03030a;
-  }
-  .neigh.left .neigh-name {
-    right: 34px;
-  }
-  .neigh.right .neigh-name {
-    left: 34px;
   }
 
   /* portals: where a picked service branches off to another system */
@@ -1277,6 +1421,10 @@ const blobs = [
     .edge-base,
     .neigh,
     .neb i,
+    .gal-arms,
+    .gorb,
+    .gal-core,
+    .spark,
     .portal,
     .portal-line,
     .portal-orb::after,
