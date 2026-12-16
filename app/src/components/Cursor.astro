@@ -44,9 +44,15 @@ const blobs = [
   :global(html.has-cursor) .cursor {
     display: block;
   }
+  /* the goo filter only covers a box that travels with the pointer (effects.ts moves it), not the whole screen */
   .goo {
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 0;
+    width: 400px;
+    height: 400px;
+    will-change: transform;
+    transform: translate(-600px, -600px);
     filter: url(#goo);
     mix-blend-mode: screen;
     opacity: 0.7;

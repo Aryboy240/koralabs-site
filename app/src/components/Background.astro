@@ -40,7 +40,7 @@ const blobStyle = (b: Blob) =>
     `top:${b.top}px`,
     b.left ? `left:${b.left}` : '',
     b.right ? `right:${b.right}` : '',
-    `background:${b.bg}`,
+    `--blob-bg:${b.bg}`,
     b.opacity != null ? `opacity:${b.opacity}` : '',
     b.dur ? `animation-duration:${b.dur}s` : '',
     b.delay ? `animation-delay:${b.delay}s` : '',
@@ -83,7 +83,7 @@ const blobStyle = (b: Blob) =>
   }
   @media (max-width: 767px) {
     .bg-far :global(.blob) {
-      filter: blur(60px);
+      --blob-blur: 60px;
     }
   }
 </style>

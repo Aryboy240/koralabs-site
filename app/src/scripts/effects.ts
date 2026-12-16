@@ -30,7 +30,7 @@ const mouse = { x: 0, y: 0 };
 const eased = { x: 0, y: 0 };
 let press = 0;
 let layers: { far: HTMLElement | null; mid: HTMLElement | null; near: HTMLElement | null } = { far: null, mid: null, near: null };
-let cursorEls: { blobs: HTMLElement[]; lens: HTMLElement | null; dot: HTMLElement | null } = { blobs: [], lens: null, dot: null };
+let cursorEls: { blobs: HTMLElement[]; lens: HTMLElement | null; dot: HTMLElement | null; goo: HTMLElement | null } = { blobs: [], lens: null, dot: null, goo: null };
 let raf = 0;
 
 function bindLayers() {
@@ -44,6 +44,7 @@ function bindLayers() {
     blobs: c ? [...c.querySelectorAll<HTMLElement>('[data-cb]')] : [],
     lens: c?.querySelector('[data-lens]') ?? null,
     dot: c?.querySelector('[data-dot]') ?? null,
+    goo: c?.querySelector('.goo') ?? null,
   };
 }
 
@@ -56,13 +57,17 @@ function frame() {
     for (const el of [layers.far, layers.mid, layers.near]) if (el) el.style.transform = '';
     return;
   }
+  // the goo box (400px) is centred on the leading blob; the trail is drawn relative to it
+  const gx = trail[0].x - 200;
+  const gy = trail[0].y - 200;
+  if (cursorEls.goo) cursorEls.goo.style.transform = tr(gx, gy);
   trail.forEach((q, i) => {
     const s = i ? trail[i - 1] : target;
     const k = i ? 0.3 : 0.34;
     q.x += (s.x - q.x) * k;
     q.y += (s.y - q.y) * k;
     const el = cursorEls.blobs[i];
-    if (el) el.style.transform = tr(q.x, q.y);
+    if (el) el.style.transform = tr(q.x - gx, q.y - gy);
   });
   if (cursorEls.dot) cursorEls.dot.style.transform = tr(target.x, target.y);
   press *= 0.9;

@@ -95,11 +95,22 @@ a:hover { color: var(--cyan-pale); }
   position: absolute;
   border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%;
   will-change: transform;
-  filter: blur(80px);
   opacity: .5;
   animation: morph 24s ease-in-out infinite;
   mix-blend-mode: screen;
 }
+/* The blur sits on an inner layer, so it is drawn once into the blob's GPU layer and then only moved.
+   On the blob itself the GPU would have to re-blur it every frame while it drifts. */
+.blob::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--blob-bg);
+  filter: blur(var(--blob-blur, 80px));
+}
+/* The parallax layers move on every mouse move: give them their own GPU layers so nothing repaints. */
+[data-layer] { will-change: transform; }
 .liquid-text {
   background: linear-gradient(100deg, var(--cyan-hi), var(--cyan), var(--glass-spec), var(--cyan-deep));
   -webkit-background-clip: text;
