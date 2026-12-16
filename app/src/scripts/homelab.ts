@@ -53,13 +53,6 @@ function draw() {
   active().forEach((b) => {
     b.el.style.transform = `translate(${(b.x - b.ax).toFixed(2)}px,${(b.y - b.ay).toFixed(2)}px)`;
   });
-  // a picked service's branches stay attached to it as it drifts
-  const p = picked ? bodies.get(picked) : null;
-  if (p)
-    document.querySelectorAll<SVGPathElement>('[data-portal-line].show').forEach((l) => {
-      const end = l.getAttribute('d')!.split(' L ')[1];
-      l.setAttribute('d', `M ${p.x.toFixed(1)} ${p.y.toFixed(1)} L ${end}`);
-    });
   activeEdges().forEach((e) => {
     const d = curve(e.a, e.b, e.i);
     e.base.setAttribute('d', d);
@@ -176,9 +169,6 @@ function pick(id: string | null) {
     b.el.classList.toggle('far', !!id && b.id !== id && !linked.has(b.id));
   });
   edges.forEach((e) => e.g.classList.toggle('on', !!id && (e.a.id === id || e.b.id === id)));
-  // a picked service shows where it branches off to other systems
-  root.querySelectorAll<HTMLElement>('[data-portal-from]').forEach((el) => el.classList.toggle('show', !!id && el.dataset.portalFrom === id));
-  root.querySelectorAll<SVGPathElement>('[data-portal-line]').forEach((el) => el.classList.toggle('show', !!id && el.dataset.portalLine!.split('|')[0] === id));
   camera(!reduced());
   if (!id) {
     panel.hidden = true;
@@ -311,7 +301,7 @@ function float(side: 'left' | 'right') {
     .finally(() => (floating = false));
 }
 
-/** Fly to another system: out to the overview, across, and into it, landing on the service the branch led to. */
+/** Fly to another system: out to the overview, across, and into it, landing on the given service. */
 let travelling = 0;
 function travel(g: string, target?: string) {
   clearTimeout(travelling);
@@ -467,18 +457,6 @@ function init() {
       { signal },
     ),
   );
-  // a branch to another system: fly there (straight onto the service when it leads to just one)
-  root.querySelectorAll<HTMLButtonElement>('[data-portal-from]').forEach((pt) =>
-    pt.addEventListener(
-      'click',
-      (e) => {
-        e.stopPropagation();
-        const targets = pt.dataset.portalTargets!.split(',');
-        travel(pt.dataset.portalTo!, targets.length === 1 ? targets[0] : undefined);
-      },
-      { signal },
-    ),
-  );
   root.querySelectorAll<HTMLButtonElement>('[data-neigh]').forEach((el) =>
     el.addEventListener(
       'click',
@@ -501,7 +479,7 @@ function init() {
   root.addEventListener(
     'click',
     (e) => {
-      if ((e.target as Element).closest('[data-lab-panel],[data-node],[data-sys-head],[data-sys],[data-portal-from],[data-neigh]')) return;
+      if ((e.target as Element).closest('[data-lab-panel],[data-node],[data-sys-head],[data-sys],[data-neigh]')) return;
       if (picked) pick(null);
       else closeSys();
     },
