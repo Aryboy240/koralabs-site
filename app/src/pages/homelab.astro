@@ -30,8 +30,9 @@ const bridgePath = ([a, b]: [GroupId, GroupId], i: number) => {
   return `M ${A.sx} ${A.sy} Q ${(A.sx + B.sx) / 2 - (B.sy - A.sy) * k} ${(A.sy + B.sy) / 2 + (B.sx - A.sx) * k} ${B.sx} ${B.sy}`;
 };
 // overview hover cards: one per system, placed in empty space beside its sun (they never show two at once)
-// [left, top, width]: Media lists the most services, so its card is wider (fewer rows) and sits higher
-const CARD_AT: Record<string, [number, number, number]> = { edge: [20, 585, 270], auto: [790, 170, 270], media: [872, 140, 328], home: [750, 585, 270] };
+// [left, top, width]: Media lists the most services, so its card is wider (fewer rows) and sits higher;
+// Edge & web's sits to the left of its sun, slightly narrower so it stays on screen
+const CARD_AT: Record<string, [number, number, number]> = { edge: [-65, 320, 230], auto: [790, 170, 270], media: [872, 140, 328], home: [750, 585, 270] };
 // neighbour galaxies: two logarithmic spiral arms (r = 5e^(0.3θ)), and sparkles scattered around the core
 const arm = (turn: number) =>
   Array.from({ length: 40 }, (_, i) => {
