@@ -1,17 +1,24 @@
 ---
-// Custom scrollbar for mouse users: a dotted constellation line with one star per section of the page.
-// Stars light up as you pass them, and the thumb is a glowing capsule with a star core and a comet tail
-// that stretches with scroll speed. Touch devices keep their native scrollbar (see scripts/starbar.ts).
+// The page's scrollbar for mouse users: a small constellation pinned to the middle of the right edge.
+// Each section of the page is a star, joined by lines that zig-zag down; a bright star travels along
+// them as you scroll, lighting the path behind it. Touch devices keep their native scrollbar
+// (see scripts/starbar.ts).
+
+// faint dust that glints around the constellation (fixed positions, opacity-only twinkle)
+const dust = Array.from({ length: 14 }, (_, i) => {
+  const r = (n: number) => (((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1) + 1) % 1;
+  return `left:${(r(1) * 100).toFixed(1)}%;top:${(r(2) * 100).toFixed(1)}%;animation-duration:${(2.4 + r(3) * 3).toFixed(1)}s;animation-delay:-${(r(4) * 5).toFixed(1)}s`;
+});
 ---
 
 <div class="starbar" data-starbar aria-hidden="true">
-  <div class="sb-line"></div>
-  <div class="sb-lit" data-sb-lit></div>
-  <div class="sb-stars" data-sb-stars></div>
-  <div class="sb-thumb" data-sb-thumb>
-    <span class="sb-tail" data-sb-tail></span>
-    <span class="sb-core"></span>
-  </div>
+  {dust.map((st) => <i class="cs-dust" style={st}></i>)}
+  <svg class="cs-lines">
+    <path class="cs-path" data-cs-path></path>
+    <path class="cs-path lit" data-cs-lit></path>
+  </svg>
+  <div class="cs-stars" data-cs-stars></div>
+  <div class="cs-comet" data-cs-comet><i></i></div>
 </div>
 
 <script>
@@ -29,15 +36,17 @@
 
   .starbar {
     position: fixed;
-    top: 14px;
-    bottom: 14px;
-    right: 3px;
-    width: 16px;
+    right: 10px;
+    top: 50%;
+    width: 44px;
+    height: clamp(200px, 36vh, 340px);
+    transform: translateY(-50%);
     z-index: 60;
     display: none;
-    opacity: 0.5;
+    opacity: 0.6;
     transition: opacity 0.6s ease;
     touch-action: none;
+    cursor: pointer;
   }
   :global(html.has-starbar:not(.tk-open)) .starbar {
     display: block;
@@ -49,77 +58,99 @@
     transition-duration: 0.2s;
   }
 
-  /* the constellation line: faint dots, and the lit part above the thumb */
-  .sb-line,
-  .sb-lit {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    margin-left: -0.5px;
-  }
-  .sb-line {
-    background: repeating-linear-gradient(to bottom, rgba(168, 247, 253, 0.28) 0 1px, transparent 1px 6px);
-  }
-  .sb-lit {
-    background: linear-gradient(to bottom, rgba(154, 140, 245, 0.2), rgba(84, 240, 252, 0.75));
-    box-shadow: 0 0 6px rgba(48, 216, 240, 0.5);
-    transform-origin: top;
-    transform: scaleY(0);
-    will-change: transform;
-  }
-
-  /* section stars */
-  .sb-stars {
+  /* constellation lines: faint dashes for the whole figure, a glowing line over the part travelled */
+  .cs-lines {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
   }
-  .sb-stars :global(.sb-star) {
-    position: absolute;
-    left: 50%;
-    width: 16px;
-    height: 16px;
-    margin: -8px 0 0 -8px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
+  .cs-path {
+    fill: none;
+    stroke: rgba(168, 247, 253, 0.3);
+    stroke-width: 1;
+    stroke-dasharray: 2 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  /* the star itself: a small four-pointed sparkle */
-  .sb-stars :global(.sb-star::before) {
-    content: '';
-    position: absolute;
-    inset: 3px;
-    background: #b9b0ff;
-    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-    opacity: 0.55;
-    transform: scale(0.7);
-    transition:
-      transform 0.4s var(--ease-out),
-      opacity 0.4s ease,
-      background-color 0.4s ease;
-  }
-  .sb-stars :global(.sb-star.lit::before) {
-    background: var(--cyan-hi);
-    opacity: 1;
-    transform: scale(1);
+  .cs-path.lit {
+    stroke: #78f0fc;
+    stroke-width: 1.4;
     filter: drop-shadow(0 0 3px rgba(84, 240, 252, 0.9));
   }
-  .sb-stars :global(.sb-star:hover::before) {
-    transform: scale(1.35) rotate(45deg);
+
+  /* stars: four-pointed sparkles that twinkle; lit ones glow cyan */
+  .cs-stars :global(.cs-star) {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+  }
+  .cs-stars :global(.cs-star::before) {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    background: #b9b0ff;
+    clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+    opacity: 0.6;
+    transform: scale(0.75);
+    animation: cs-twinkle var(--tw, 3s) ease-in-out infinite;
+    animation-delay: var(--twd, 0s);
+    transition: background-color 0.5s ease;
+  }
+  .cs-stars :global(.cs-star.lit::before) {
+    background: #c8fbff;
+    filter: drop-shadow(0 0 3px #54f0fc) drop-shadow(0 0 6px rgba(48, 216, 240, 0.6));
+    animation-name: cs-twinkle-lit;
+  }
+  .cs-stars :global(.cs-star:hover::before) {
+    background: #fff;
+    animation: none;
     opacity: 1;
+    transform: scale(1.4) rotate(45deg);
+    transition:
+      transform 0.3s var(--ease-out),
+      background-color 0.2s ease;
+  }
+  @keyframes cs-twinkle {
+    0%,
+    100% {
+      opacity: 0.45;
+      transform: scale(0.65) rotate(0deg);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(0.85) rotate(20deg);
+    }
+  }
+  @keyframes cs-twinkle-lit {
+    0%,
+    100% {
+      opacity: 0.9;
+      transform: scale(0.95) rotate(0deg);
+    }
+    45% {
+      opacity: 1;
+      transform: scale(1.2) rotate(25deg);
+    }
+    55% {
+      opacity: 0.8;
+      transform: scale(0.9) rotate(30deg);
+    }
   }
   /* section name, shown to the left on hover (clear of the cursor lens) */
-  .sb-stars :global(.sb-star::after) {
+  .cs-stars :global(.cs-star::after) {
     content: attr(data-label);
     position: absolute;
-    right: 46px;
+    right: 48px;
     top: 50%;
-    padding: 4px 9px;
+    padding: 4px 10px;
     border-radius: 999px;
     background: rgba(11, 10, 30, 0.85);
     border: 1px solid rgba(168, 247, 253, 0.25);
+    box-shadow: 0 0 14px rgba(48, 216, 240, 0.15);
     color: var(--cyan-pale);
     font: 500 11px/1.3 var(--font-mono);
     letter-spacing: 0.02em;
@@ -131,81 +162,98 @@
       transform 0.25s var(--ease-out);
     pointer-events: none;
   }
-  .sb-stars :global(.sb-star:hover::after) {
+  .cs-stars :global(.cs-star[data-label]:hover::after) {
     opacity: 1;
     transform: translate(0, -50%);
   }
 
-  /* the thumb: a capsule of light with a star at its core */
-  .sb-thumb {
+  /* where you are: a bright spinning star with a soft halo that travels along the lines */
+  .cs-comet {
     position: absolute;
-    left: 50%;
+    left: 0;
     top: 0;
-    width: 8px;
-    margin-left: -4px;
-    border-radius: 999px;
-    background: linear-gradient(to bottom, rgba(154, 140, 245, 0.05), rgba(48, 216, 240, 0.3) 50%, rgba(154, 140, 245, 0.05));
-    border: 1px solid rgba(168, 247, 253, 0.28);
-    box-shadow:
-      0 0 10px rgba(48, 216, 240, 0.25),
-      inset 0 0 6px rgba(168, 247, 253, 0.2);
-    cursor: grab;
+    width: 0;
+    height: 0;
     will-change: transform;
-    transition:
-      width 0.25s var(--ease-out),
-      margin 0.25s var(--ease-out),
-      border-color 0.25s ease;
+    cursor: grab;
   }
-  .starbar:hover .sb-thumb,
-  .starbar.dragging .sb-thumb {
-    width: 12px;
-    margin-left: -6px;
-    border-color: rgba(168, 247, 253, 0.55);
-  }
-  .starbar.dragging .sb-thumb {
+  .starbar.dragging .cs-comet {
     cursor: grabbing;
   }
-  .sb-core {
+  .cs-comet::before {
+    content: '';
     position: absolute;
-    left: 50%;
-    top: 50%;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(120, 240, 252, 0.45), rgba(154, 140, 245, 0.12) 55%, transparent 70%);
+    animation: cs-halo 2.6s ease-in-out infinite;
+  }
+  .cs-comet i {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    background: #fff;
+    clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%);
+    filter: drop-shadow(0 0 4px #e6fbff);
+    animation: cs-spin 6s linear infinite;
+  }
+  .cs-comet::after {
+    content: '';
+    position: absolute;
     width: 6px;
     height: 6px;
     margin: -3px 0 0 -3px;
     border-radius: 50%;
     background: #fff;
     box-shadow:
-      0 0 4px 1px rgba(230, 251, 255, 0.9),
-      0 0 12px 3px rgba(84, 240, 252, 0.55);
-    animation: sb-pulse 3.2s ease-in-out infinite;
+      0 0 6px 2px rgba(230, 251, 255, 0.9),
+      0 0 14px 4px rgba(84, 240, 252, 0.5);
   }
-  @keyframes sb-pulse {
+  @keyframes cs-halo {
     50% {
-      transform: scale(0.75);
+      transform: scale(1.35);
+      opacity: 0.6;
+    }
+  }
+  @keyframes cs-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .cs-dust {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #e6fbff;
+    box-shadow: 0 0 4px rgba(168, 247, 253, 0.8);
+    opacity: 0;
+    animation: cs-glint 4s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes cs-glint {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
       opacity: 0.8;
     }
   }
-  /* comet tail: grows out of the core, away from the direction of travel */
-  .sb-tail {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 2px;
-    height: 150px;
-    margin-left: -1px;
-    border-radius: 2px;
-    background: linear-gradient(to bottom, rgba(230, 251, 255, 0.9), rgba(84, 240, 252, 0.35) 40%, transparent);
-    transform-origin: top;
-    transform: scaleY(0);
-    will-change: transform;
-  }
 
   @media (prefers-reduced-motion: reduce) {
-    .sb-core {
+    .cs-stars :global(.cs-star::before),
+    .cs-comet::before,
+    .cs-comet i,
+    .cs-dust {
       animation: none;
     }
-    .sb-tail {
-      display: none;
+    .cs-dust {
+      opacity: 0.4;
     }
   }
 </style>
