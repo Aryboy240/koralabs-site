@@ -32,7 +32,7 @@ const SYSTEM = [  'You write short, neutral market notes for a personal website.
 const NOTES_BODY = '={{ JSON.stringify({ model: "gemma4:26b", stream: false, think: false, format: "json", keep_alive: "2m", options: { temperature: 0.2 }, messages: [{ role: "system", content: ' + JSON.stringify(SYSTEM) + ' }, { role: "user", content: $json.prompt }] }) }}';
 
 // GraphQL query for my reviews on the Plex community feed (inlined into the Plex reviews node)
-const REVIEWS_QUERY = 'query ($after: String) { activityFeed(first: 100, types: [REVIEW], after: $after) { pageInfo { hasNextPage endCursor } nodes { date userV2 { username } metadataItem { title type year images { coverPoster } } ... on ActivityReview { message rating hasSpoilers } } } }';
+const REVIEWS_QUERY = 'query ($after: String) { activityFeed(first: 100, types: [REVIEW], after: $after) { pageInfo { hasNextPage endCursor } nodes { date userV2 { username } metadataItem { id title type year images { coverPoster } } ... on ActivityReview { message rating hasSpoilers } } } }';
 
 const ts = `import { workflow, node, trigger, sticky, expr } from '@n8n/workflow-sdk';
 
@@ -131,6 +131,20 @@ const downloadCover = node({
 });
 const saveCovers = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Save covers', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('save-covers.js')} } }, output: [{ saved: [], failed: [] }] });
 
+// Which reviewed titles are animated: genres from Plex's metadata service, looked up once each and cached in state/review-genres.json
+const planGenres = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Plan review genres', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('plan-genres.js')} } }, output: [{ id: '5d9c08324eefaa001f5d7ea9' }] });
+const plexGenres = node({
+  type: 'n8n-nodes-base.httpRequest',
+  version: 4.2,
+  config: {
+    name: 'Plex title genres',
+    onError: 'continueRegularOutput',
+    parameters: { url: expr('https://metadata.provider.plex.tv/library/metadata/{{ $json.id }}'), authentication: 'genericCredentialType', genericAuthType: 'httpHeaderAuth', sendHeaders: true, headerParameters: plexHeaders, options: fullResponse },
+    credentials: plexCred,
+  },
+  output: [{ statusCode: 200, body: { MediaContainer: { Metadata: [{ Genre: [{ tag: 'Animation' }] }] } } }],
+});
+const saveGenres = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Save review genres', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('save-genres.js')} } }, output: [{ saved: 0 }] });
 const marketsSettings = node({ type: 'n8n-nodes-base.code', version: 2, config: { name: 'Markets settings', parameters: { mode: 'runOnceForAllItems', jsCode: ${code('markets-settings.js')} } }, output: [{ OUT_DIR: '/koralabs-data' }] });
 const t212Portfolio = node({
   type: 'n8n-nodes-base.httpRequest',
@@ -211,6 +225,10 @@ export default workflow('koralabs-stats', 'koralabs.uk live stats', { settings: 
   .to(planCovers)
   .to(downloadCover)
   .to(saveCovers)
+  .add(buildStats)
+  .to(planGenres)
+  .to(plexGenres)
+  .to(saveGenres)
   .add(nightly)
   .to(marketsSettings)
   .to(t212Portfolio)
@@ -224,6 +242,7 @@ export default workflow('koralabs-stats', 'koralabs.uk live stats', { settings: 
   .group('Plex', [plexSessions, plexAnimeHistory, plexAnimeShows, plexMusicHistory, plexMusicAlbums, planMetadata, plexMetadata, plexResources], { description: 'Sessions, anime + music history this month, anime library, new albums, durations, host CPU' })
   .group('Homelab', [dockerContainers, ollamaPing], { description: 'Container status from the read-only docker-socket-proxy, Ollama health' })
   .group('Reviews', [planReviews, plexReviews, mergeReviews], { description: 'My reviews from the Plex community feed, cached in state/reviews.json' })
+  .group('Review genres', [planGenres, plexGenres, saveGenres], { description: 'Look up whether each reviewed title is animated (Animation/Anime genre); only those reach the anime page' })
   .group('Covers', [planCovers, downloadCover, saveCovers], { description: 'Download new or changed show posters from Plex to covers/<slug>.jpg' })
   .group('Holdings and prices', [t212Portfolio, prices], { description: 'Trading 212 positions -> weights and returns in %, TradingView moves and sparklines, RSS' })
   .group('News and notes', [finnhubNews, pickHeadlines, writeNotes, finalizeMarkets, unloadModel], { description: 'Finnhub + RSS headlines, gemma4 summary and takes, save private markets cache' });
