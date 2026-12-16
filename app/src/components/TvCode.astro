@@ -46,7 +46,7 @@
         input.focus();
       }
     };
-    btn.addEventListener('click', () => open(pop.hidden), { signal });
+    btn.addEventListener('click', () => open(pop.hasAttribute('hidden')), { signal });
     document.addEventListener('pointerdown', (e) => !pop.hidden && !root.contains(e.target as Node) && open(false), { signal });
     root.addEventListener('keydown', (e) => e.key === 'Escape' && (open(false), btn.focus()), { signal });
 

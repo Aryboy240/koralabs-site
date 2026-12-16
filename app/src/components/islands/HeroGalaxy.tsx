@@ -3,7 +3,7 @@ import Galaxy from '../bits/Galaxy/Galaxy';
 import { useAdaptiveLevel, useRichMotion } from './useRichMotion';
 
 // Home hero background: a slowly turning starfield in the logo's cyans and violets.
-// Stars drift away from the cursor; a click sends them into a short warp.
+// The cursor doesn't distort it; a click sends the stars into a short warp.
 export default function HeroGalaxy() {
   const ok = useRichMotion();
   // full quality on capable machines; a struggling device steps down to 1x resolution and 3 star layers,
@@ -28,8 +28,8 @@ export default function HeroGalaxy() {
       twinkleIntensity={0.5}
       saturation={0.6}
       hueShift={190}
-      mouseRepulsion
-      repulsionStrength={2.2}
+      mouseInteraction={false}
+      mouseRepulsion={false}
       clickWarp
       transparent
       dpr={level ? 1 : 1.5}
