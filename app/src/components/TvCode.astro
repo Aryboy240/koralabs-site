@@ -1,0 +1,188 @@
+---
+// A faint TV in the bottom-right corner of the markets page. Clicking it asks for a four-digit channel.
+// The code is never stored here: it is hashed and the browser tries /v/<hash>, so only a page that
+// exists for the right code (kept out of the repo) answers. Anything else shows "no signal".
+---
+
+<div class="tvc" data-tvc>
+  <button type="button" class="tvc-btn" data-tvc-btn aria-label="Tune in" aria-expanded="false" aria-controls="tvc-pop">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2.5" y="7" width="19" height="13" rx="2.5"></rect>
+      <path d="m8 2.5 4 4.5 4-4.5"></path>
+    </svg>
+  </button>
+  <form class="tvc-pop" id="tvc-pop" data-tvc-pop hidden>
+    <label class="tvc-label mono" for="tvc-code" data-tvc-msg>channel</label>
+    <input id="tvc-code" class="tvc-input mono" data-tvc-input inputmode="numeric" autocomplete="off" maxlength="4" pattern="[0-9]*" placeholder="····" />
+  </form>
+</div>
+
+<script>
+  let abort: AbortController | null = null;
+
+  async function slug(code: string) {
+    const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`koralabs:${code}`));
+    return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+  }
+
+  function init() {
+    abort?.abort();
+    const root = document.querySelector<HTMLElement>('[data-tvc]');
+    if (!root) return;
+    abort = new AbortController();
+    const { signal } = abort;
+    const btn = root.querySelector<HTMLButtonElement>('[data-tvc-btn]')!;
+    const pop = root.querySelector<HTMLFormElement>('[data-tvc-pop]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-tvc-input]')!;
+    const msg = root.querySelector<HTMLElement>('[data-tvc-msg]')!;
+
+    const open = (on: boolean) => {
+      pop.hidden = !on;
+      btn.setAttribute('aria-expanded', String(on));
+      root.classList.toggle('open', on);
+      if (on) {
+        input.value = '';
+        msg.textContent = 'channel';
+        input.focus();
+      }
+    };
+    btn.addEventListener('click', () => open(pop.hidden), { signal });
+    document.addEventListener('pointerdown', (e) => !pop.hidden && !root.contains(e.target as Node) && open(false), { signal });
+    root.addEventListener('keydown', (e) => e.key === 'Escape' && (open(false), btn.focus()), { signal });
+
+    let busy = false;
+    const tune = async () => {
+      const code = input.value;
+      if (busy || !/^\d{4}$/.test(code)) return;
+      busy = true;
+      msg.textContent = 'tuning…';
+      try {
+        const url = `/v/${await slug(code)}`;
+        const res = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+        if (res.ok) return void (location.href = url);
+      } catch {}
+      busy = false;
+      msg.textContent = 'no signal';
+      root.classList.remove('static');
+      void root.offsetWidth;
+      root.classList.add('static');
+      input.value = '';
+    };
+    input.addEventListener(
+      'input',
+      () => {
+        input.value = input.value.replace(/\D/g, '').slice(0, 4);
+        if (input.value.length === 4) tune();
+      },
+      { signal },
+    );
+    pop.addEventListener('submit', (e) => (e.preventDefault(), tune()), { signal });
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .tvc {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 26px;
+    z-index: 5;
+  }
+  .tvc-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--cyan-pale);
+    opacity: 0.18;
+    cursor: pointer;
+    transition:
+      opacity 0.3s ease,
+      filter 0.3s ease;
+  }
+  .tvc-btn:hover,
+  .tvc-btn:focus-visible,
+  .tvc.open .tvc-btn {
+    opacity: 0.75;
+    filter: drop-shadow(0 0 6px rgba(84, 240, 252, 0.6));
+  }
+
+  .tvc-pop {
+    position: absolute;
+    right: 0;
+    bottom: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 16px 14px;
+    border-radius: 16px;
+    background: rgba(11, 10, 30, 0.85);
+    border: 1px solid rgba(168, 247, 253, 0.22);
+    box-shadow:
+      0 0 24px rgba(48, 216, 240, 0.12),
+      0 14px 40px rgba(3, 3, 10, 0.6);
+    backdrop-filter: blur(10px);
+    animation: tvc-in 0.25s var(--ease-out);
+  }
+  .tvc-pop[hidden] {
+    display: none;
+  }
+  @keyframes tvc-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.96);
+    }
+  }
+  .tvc-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+  .tvc-input {
+    width: 112px;
+    padding: 6px 0;
+    border: 0;
+    border-bottom: 1px solid rgba(168, 247, 253, 0.3);
+    background: none;
+    color: var(--cyan-pale);
+    font-size: 22px;
+    letter-spacing: 0.4em;
+    text-indent: 0.4em;
+    text-align: center;
+    outline: none;
+    user-select: text;
+  }
+  .tvc-input:focus {
+    border-bottom-color: var(--cyan-bright);
+  }
+  .tvc-input::placeholder {
+    color: rgba(168, 247, 253, 0.25);
+  }
+  /* wrong code: a burst of static */
+  .tvc.static .tvc-pop {
+    animation: tvc-static 0.4s steps(2) 1;
+  }
+  .tvc.static .tvc-label {
+    color: #ff8fa3;
+  }
+  @keyframes tvc-static {
+    25% {
+      transform: translateX(-5px);
+      filter: contrast(1.6) brightness(1.3);
+    }
+    50% {
+      transform: translateX(4px);
+    }
+    75% {
+      transform: translateX(-2px);
+      filter: none;
+    }
+  }
+</style>
