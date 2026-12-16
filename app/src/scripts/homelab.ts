@@ -344,6 +344,15 @@ function applyStatus() {
     el.hidden = !down;
     el.textContent = down ? ` · ${down} down` : '';
   });
+  // hover cards: how many of the system's services are up right now
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+    const list = lab.nodes.filter((n) => n.group === card.dataset.card);
+    const down = list.filter((n) => (statusOf(n.id)?.status ?? 'running') !== 'running').length;
+    const el = card.querySelector<HTMLElement>('[data-card-up]');
+    if (!el || !live) return;
+    el.textContent = `${list.length - down}/${list.length} up`;
+    el.style.color = down ? 'var(--amber)' : '';
+  });
   document.querySelectorAll<HTMLElement>('[data-list-node]').forEach((d) => {
     const s = statusOf(d.dataset.listNode!);
     const el = d.querySelector('[data-list-status]');
@@ -444,6 +453,19 @@ function init() {
       },
       { signal },
     );
+  });
+  // hovering (or tabbing to) a sun brings up its card and steps the other suns back
+  const systemsEl = root.querySelector<HTMLElement>('[data-systems]');
+  const hover = (g: string | null) => {
+    systemsEl?.classList.toggle('hovering', !!g);
+    root.querySelectorAll<HTMLElement>('[data-sys]').forEach((el) => el.classList.toggle('hot', el.dataset.sys === g));
+    root.querySelectorAll<HTMLElement>('[data-card]').forEach((el) => el.classList.toggle('show', el.dataset.card === g));
+  };
+  root.querySelectorAll<HTMLButtonElement>('[data-sys]').forEach((sun) => {
+    sun.addEventListener('pointerenter', () => hover(sun.dataset.sys!), { signal });
+    sun.addEventListener('pointerleave', () => hover(null), { signal });
+    sun.addEventListener('focus', () => hover(sun.dataset.sys!), { signal });
+    sun.addEventListener('blur', () => hover(null), { signal });
   });
   root.querySelectorAll<HTMLButtonElement>('[data-sys]').forEach((sun) =>
     sun.addEventListener(

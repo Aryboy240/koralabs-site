@@ -29,6 +29,9 @@ const bridgePath = ([a, b]: [GroupId, GroupId], i: number) => {
   const k = i % 2 ? 0.16 : -0.16;
   return `M ${A.sx} ${A.sy} Q ${(A.sx + B.sx) / 2 - (B.sy - A.sy) * k} ${(A.sy + B.sy) / 2 + (B.sx - A.sx) * k} ${B.sx} ${B.sy}`;
 };
+// overview hover cards: one per system, placed in empty space beside its sun (they never show two at once)
+// [left, top, width]: Media lists the most services, so its card is wider (fewer rows) and sits higher
+const CARD_AT: Record<string, [number, number, number]> = { edge: [20, 585, 270], auto: [790, 170, 270], media: [872, 140, 328], home: [750, 585, 270] };
 // neighbour galaxies: two logarithmic spiral arms (r = 5e^(0.3θ)), and sparkles scattered around the core
 const arm = (turn: number) =>
   Array.from({ length: 40 }, (_, i) => {
@@ -134,6 +137,34 @@ const blobs = [
                 </span>
               </span>
             </button>
+          ))
+        }
+        {
+          byGroup.map((g) => (
+            <div class="sys-card" data-card={g.id} aria-hidden="true" style={`--c:${g.color};left:${CARD_AT[g.id][0]}px;top:${CARD_AT[g.id][1]}px;width:${CARD_AT[g.id][2]}px`}>
+              <div class="card-top">
+                <span class="card-name">{g.label}</span>
+                <span class="card-up mono" data-card-up>
+                  {g.nodes.length} services
+                </span>
+              </div>
+              <p class="card-blurb">{g.blurb}</p>
+              <ul class="card-chips">
+                {g.nodes.map((n) => (
+                  <li>
+                    <span class="chip-orb" style={`background:radial-gradient(circle at 35% 30%, ${g.hi}, ${g.fill} 70%)`}>
+                      {n.id === 'site' ? (
+                        <span class="glyph glyph-logo" style="--icon:url(/brand/kl-logo-240.webp)" />
+                      ) : n.icon ? (
+                        <span class="glyph" style={`--icon:url(/lab-icons/${n.icon}.svg)`} />
+                      ) : null}
+                    </span>
+                    {n.name}
+                  </li>
+                ))}
+              </ul>
+              <span class="card-go mono">Click to explore →</span>
+            </div>
           ))
         }
       </div>
@@ -886,6 +917,98 @@ const blobs = [
   }
   .sun-down {
     color: var(--amber);
+  }
+  /* hovering a sun brings up its card; the other suns step back */
+  .sun {
+    transition: opacity 0.35s ease;
+  }
+  .systems.hovering .sun:not(.hot) {
+    opacity: 0.5;
+  }
+  .sys-card {
+    position: absolute;
+    width: 270px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 18px 14px;
+    border-radius: 22px;
+    background: rgba(11, 10, 30, 0.84);
+    border: 1px solid rgba(84, 240, 252, 0.14);
+    border-top: 2px solid var(--c);
+    box-shadow:
+      0 18px 50px rgba(3, 3, 10, 0.55),
+      0 0 30px color-mix(in srgb, var(--c) 18%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+    transition:
+      opacity 0.3s ease,
+      transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    z-index: 3;
+  }
+  .sys-card.show {
+    opacity: 1;
+    transform: none;
+  }
+  .card-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-name {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .card-up {
+    font-size: 11px;
+    color: var(--c);
+    white-space: nowrap;
+  }
+  .card-blurb {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #b8c6de;
+  }
+  .card-chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card-chips li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px 3px 3px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    font-size: 11.5px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .chip-orb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .chip-orb .glyph {
+    width: 62%;
+    height: 62%;
+  }
+  .card-go {
+    font-size: 11px;
+    color: var(--label);
   }
   @keyframes flow {
     to {
