@@ -1,0 +1,211 @@
+---
+// Custom scrollbar for mouse users: a dotted constellation line with one star per section of the page.
+// Stars light up as you pass them, and the thumb is a glowing capsule with a star core and a comet tail
+// that stretches with scroll speed. Touch devices keep their native scrollbar (see scripts/starbar.ts).
+---
+
+<div class="starbar" data-starbar aria-hidden="true">
+  <div class="sb-line"></div>
+  <div class="sb-lit" data-sb-lit></div>
+  <div class="sb-stars" data-sb-stars></div>
+  <div class="sb-thumb" data-sb-thumb>
+    <span class="sb-tail" data-sb-tail></span>
+    <span class="sb-core"></span>
+  </div>
+</div>
+
+<script>
+  import '../scripts/starbar';
+</script>
+
+<style>
+  /* the native scrollbar is hidden only while this one is active */
+  :global(html.has-starbar) {
+    scrollbar-width: none;
+  }
+  :global(html.has-starbar::-webkit-scrollbar) {
+    display: none;
+  }
+
+  .starbar {
+    position: fixed;
+    top: 14px;
+    bottom: 14px;
+    right: 3px;
+    width: 16px;
+    z-index: 60;
+    display: none;
+    opacity: 0.5;
+    transition: opacity 0.6s ease;
+    touch-action: none;
+  }
+  :global(html.has-starbar:not(.tk-open)) .starbar {
+    display: block;
+  }
+  .starbar:hover,
+  .starbar.awake,
+  .starbar.dragging {
+    opacity: 1;
+    transition-duration: 0.2s;
+  }
+
+  /* the constellation line: faint dots, and the lit part above the thumb */
+  .sb-line,
+  .sb-lit {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    margin-left: -0.5px;
+  }
+  .sb-line {
+    background: repeating-linear-gradient(to bottom, rgba(168, 247, 253, 0.28) 0 1px, transparent 1px 6px);
+  }
+  .sb-lit {
+    background: linear-gradient(to bottom, rgba(154, 140, 245, 0.2), rgba(84, 240, 252, 0.75));
+    box-shadow: 0 0 6px rgba(48, 216, 240, 0.5);
+    transform-origin: top;
+    transform: scaleY(0);
+    will-change: transform;
+  }
+
+  /* section stars */
+  .sb-stars {
+    position: absolute;
+    inset: 0;
+  }
+  .sb-stars :global(.sb-star) {
+    position: absolute;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  /* the star itself: a small four-pointed sparkle */
+  .sb-stars :global(.sb-star::before) {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    background: #b9b0ff;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    opacity: 0.55;
+    transform: scale(0.7);
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.4s ease,
+      background-color 0.4s ease;
+  }
+  .sb-stars :global(.sb-star.lit::before) {
+    background: var(--cyan-hi);
+    opacity: 1;
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px rgba(84, 240, 252, 0.9));
+  }
+  .sb-stars :global(.sb-star:hover::before) {
+    transform: scale(1.35) rotate(45deg);
+    opacity: 1;
+  }
+  /* section name, shown to the left on hover (clear of the cursor lens) */
+  .sb-stars :global(.sb-star::after) {
+    content: attr(data-label);
+    position: absolute;
+    right: 46px;
+    top: 50%;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(11, 10, 30, 0.85);
+    border: 1px solid rgba(168, 247, 253, 0.25);
+    color: var(--cyan-pale);
+    font: 500 11px/1.3 var(--font-mono);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(6px, -50%);
+    transition:
+      opacity 0.2s ease,
+      transform 0.25s var(--ease-out);
+    pointer-events: none;
+  }
+  .sb-stars :global(.sb-star:hover::after) {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  /* the thumb: a capsule of light with a star at its core */
+  .sb-thumb {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 8px;
+    margin-left: -4px;
+    border-radius: 999px;
+    background: linear-gradient(to bottom, rgba(154, 140, 245, 0.05), rgba(48, 216, 240, 0.3) 50%, rgba(154, 140, 245, 0.05));
+    border: 1px solid rgba(168, 247, 253, 0.28);
+    box-shadow:
+      0 0 10px rgba(48, 216, 240, 0.25),
+      inset 0 0 6px rgba(168, 247, 253, 0.2);
+    cursor: grab;
+    will-change: transform;
+    transition:
+      width 0.25s var(--ease-out),
+      margin 0.25s var(--ease-out),
+      border-color 0.25s ease;
+  }
+  .starbar:hover .sb-thumb,
+  .starbar.dragging .sb-thumb {
+    width: 12px;
+    margin-left: -6px;
+    border-color: rgba(168, 247, 253, 0.55);
+  }
+  .starbar.dragging .sb-thumb {
+    cursor: grabbing;
+  }
+  .sb-core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow:
+      0 0 4px 1px rgba(230, 251, 255, 0.9),
+      0 0 12px 3px rgba(84, 240, 252, 0.55);
+    animation: sb-pulse 3.2s ease-in-out infinite;
+  }
+  @keyframes sb-pulse {
+    50% {
+      transform: scale(0.75);
+      opacity: 0.8;
+    }
+  }
+  /* comet tail: grows out of the core, away from the direction of travel */
+  .sb-tail {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 150px;
+    margin-left: -1px;
+    border-radius: 2px;
+    background: linear-gradient(to bottom, rgba(230, 251, 255, 0.9), rgba(84, 240, 252, 0.35) 40%, transparent);
+    transform-origin: top;
+    transform: scaleY(0);
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb-core {
+      animation: none;
+    }
+    .sb-tail {
+      display: none;
+    }
+  }
+</style>

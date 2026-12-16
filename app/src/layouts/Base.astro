@@ -10,6 +10,7 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Background, { type Blob } from '../components/Background.astro';
 import Cursor from '../components/Cursor.astro';
+import Starbar from '../components/Starbar.astro';
 import Warp from '../components/Warp.astro';
 import CornerSystem from '../components/CornerSystem.astro';
 import type { PlanetId } from '../data/planets';
@@ -44,6 +45,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:image" content={new URL('/brand/icon-512.png', Astro.site)} />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // hide the native scrollbar before first paint when the custom one will take over (no width jump)
+      if (matchMedia('(hover: hover) and (pointer: fine)').matches) document.documentElement.classList.add('has-starbar');
     </script>
     <ClientRouter />
   </head>
@@ -56,6 +59,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </div>
     </div>
     <Warp />
+    <Starbar />
     <Cursor />
     <script>
       import '../scripts/effects';
