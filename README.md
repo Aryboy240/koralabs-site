@@ -80,6 +80,31 @@ The file is public, so the workflow and the validator both refuse to publish tok
 
 See [`deploy/DEPLOY.md`](deploy/DEPLOY.md): build, `docker compose up -d` in `deploy/`, mount `data/` into n8n, add a proxy host, and a Cloudflare rule to bypass caching for `/data/*`.
 
+### Updating the live site
+
+On the server, local git hooks (`.git/hooks/post-commit` and `post-merge`, not part of this repo) rebuild the site whenever a commit or pull touches `app/`. They build into `app/dist-next` and only swap it into `app/dist` (which nginx serves) if the build succeeds, so a broken build never takes the site down. Don't run `npm run build` by hand: it writes straight into the live folder.
+
+Normal changes, from the repo root:
+
+```powershell
+git add app
+git commit -m "What changed"
+git push origin main    # only updates GitHub; the site is already live after the commit
+```
+
+The commit prints `koralabs: rebuilding site...`, takes about a minute, then `built and published (N pages)`. Hard refresh (Ctrl+F5) to see it.
+
+Changes to files git ignores don't make a commit, so the hook never runs. Run its script directly instead, from the repo root:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .git\hooks\rebuild-site.ps1
+Get-Content .git\hooks\rebuild-site.log -Tail 1
+```
+
+The script prints nothing; the log line says `built and published` or `BUILD FAILED, live site unchanged` (use `-Tail 20` for the error).
+
+If builds start failing with errors like `Tsconfig not found astro/tsconfigs/strict`, `app/node_modules` is broken. Stop the dev server first (it locks those files, which is what makes `npm ci` fail with permission errors), then run `npm ci` in `app/` and rebuild.
+
 ## React Bits licence
 
 The two WebGL effects (Galaxy and Meta Balls) are from React Bits, licensed MIT + Commons Clause. That allows using them in a site like this, but not redistributing the components themselves, so they're not in this repo. `npm run fetch:bits` downloads them into `app/src/components/bits/` with their licence header.
