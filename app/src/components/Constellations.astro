@@ -79,7 +79,7 @@ const FIGURES: Figure[] = [
 <div class="constellations" aria-hidden="true">
   {
     FIGURES.map((f) => (
-      <div class={`cst cst-${f.name.toLowerCase().replace(/s+/g, '-')}`} style={`left:${f.left};top:${f.top};width:${f.w}px;height:${f.h}px;animation-duration:${f.dur}s;animation-delay:${f.delay}s`}>
+      <div class={`cst cst-${f.name.toLowerCase().replace(/\s+/g, '-')}`} style={`left:${f.left};top:${f.top};width:${f.w}px;height:${f.h}px;animation-duration:${f.dur}s;animation-delay:${f.delay}s`}>
         <svg viewBox="-4 -4 108 108" preserveAspectRatio="none">
           {f.lines.map(([a, b]) => (
             <line x1={f.stars[a][0]} y1={f.stars[a][1]} x2={f.stars[b][0]} y2={f.stars[b][1]} />
