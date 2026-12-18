@@ -68,7 +68,8 @@ for (const x of parsed) {
   const rate = fxToGbp(listing.currency);
   if (rate === null) { missingFx.push(listing.currency); continue; }
   const value = Number(x.p.quantity) * Number(x.p.currentPrice) * rate;
-  const pnl = Number(x.p.ppl || 0) + Number(x.p.fxPpl || 0);
+  // ppl is the whole P/L in GBP, currency effect included (fxPpl is only the FX part of it, so adding it double-counts)
+  const pnl = Number(x.p.ppl || 0);
   rows.push({ x, listing, value, pnl, cost: value - pnl });
 }
 if (missingFx.length) throw new Error('No FX rate for: ' + [...new Set(missingFx)].join(', ') + ' (add it to FX in Markets settings)');
