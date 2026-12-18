@@ -123,7 +123,9 @@ function start() {
 function layoutFit() {
   const wrap = q<HTMLElement>('[data-stage-wrap]');
   if (!wrap) return;
-  fit = Math.min(1, (innerWidth - 32) / 1200, (Math.max(innerHeight, 880) - 60) / 800);
+  // the map grows on big screens (up to 1.35x); on wide ones the side panels keep their columns clear
+  const sides = innerWidth >= 1800 && innerHeight >= 760 ? 2 * 340 : 32;
+  fit = Math.min(1.35, (innerWidth - sides) / 1200, (Math.max(innerHeight, 880) - 60) / 800);
   wrap.style.transform = `scale(${fit.toFixed(3)})`;
 }
 
@@ -375,9 +377,94 @@ function fillAmbient(h: Stats['homelab'] | undefined, fresh: boolean) {
     el.parentElement!.hidden = !!h && typeof v !== 'number';
   };
   optional('cpu', h?.cpuPct);
+  optional('ram', h?.ramPct);
   optional('storage', h?.storagePct);
   const synced = q<HTMLElement>('.ambient [data-synced]');
   if (synced) synced.hidden = fresh;
+}
+
+const ago = (t: number) => {
+  const m = Math.max(0, Math.round((Date.now() - t) / 6e4));
+  if (m < 60) return m <= 1 ? 'just now' : `${m}m ago`;
+  const h = Math.round(m / 60);
+  return h < 48 ? `${h}h ago` : `${Math.round(h / 24)}d ago`;
+};
+
+/** Wide screens: the instruments on the left and the activity feed on the right. */
+function fillSides(h: Stats['homelab'] | undefined, updatedAt: Date | null) {
+  if (!h) return;
+  const set = (sel: string, v: string) => {
+    const el = q(sel);
+    if (el) el.textContent = v;
+  };
+  const pct = h.containersTotal ? (h.containersUp / h.containersTotal) * 100 : 0;
+  const ring = q<SVGCircleElement>('[data-g-ring]');
+  if (ring) {
+    ring.style.strokeDashoffset = String(100 - pct);
+    ring.style.stroke = pct < 100 ? 'var(--amber)' : '';
+  }
+  set('[data-g-up]', `${h.containersUp}/${h.containersTotal}`);
+  set('[data-g-days]', String(Math.round(h.uptimeDays)));
+  (
+    [
+      ['cpu', h.cpuPct, 85],
+      ['ram', h.ramPct, 90],
+      ['storage', h.storagePct, 90],
+    ] as const
+  ).forEach(([k, v, hot]) => {
+    const m = q<HTMLElement>(`[data-meter="${k}"]`);
+    if (!m) return;
+    m.hidden = typeof v !== 'number';
+    if (typeof v !== 'number') return;
+    m.querySelector<SVGPathElement>('[data-arc]')!.style.strokeDashoffset = String(100 - v);
+    m.querySelector('[data-v]')!.textContent = String(Math.round(v));
+    // a meter running hot turns amber
+    if (v >= hot) m.style.setProperty('--c', 'var(--amber)');
+  });
+
+  // the feed: problems first, then what happened lately, newest first
+  const nameOf = (id: string) => lab.nodes.find((n) => n.id === id)?.name;
+  const colourOf = (id: string) => groups[groupOf(id)]?.color ?? '#5EEAD4';
+  const svc = h.services
+    .map((s) => ({ ...s, name: nameOf(s.id), t: s.upSince ? Date.parse(s.upSince) : NaN }))
+    .filter((s) => s.name);
+  const items: { text: string; t: number; c: string; warn?: boolean }[] = [];
+  svc.filter((s) => s.status !== 'running').forEach((s) => items.push({ text: `${s.name} is ${s.status}`, t: Date.now(), c: '#F5C26B', warn: true }));
+  // containers that came up together at the start are the lab booting; anything later is a restart
+  const starts = svc.filter((s) => s.status === 'running' && Number.isFinite(s.t)).map((s) => s.t);
+  const boot = starts.length ? Math.min(...starts) : NaN;
+  if (Number.isFinite(boot)) items.push({ text: 'Lab came online', t: boot, c: '#E6FBFF' });
+  svc
+    .filter((s) => s.status === 'running' && s.t > boot + 15 * 6e4)
+    .forEach((s) => items.push({ text: `${s.name} restarted`, t: s.t, c: colourOf(s.id) }));
+  if (updatedAt) items.push({ text: 'Live stats synced', t: updatedAt.getTime(), c: '#5EEAD4' });
+  items.sort((a, b) => Number(!!b.warn) - Number(!!a.warn) || b.t - a.t);
+  const feed = q('[data-feed]');
+  if (!feed) return;
+  feed.replaceChildren(
+    ...items.slice(0, 7).map((it) => {
+      const li = document.createElement('li');
+      if (it.warn) li.className = 'warn';
+      li.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="feed-t"></span><span class="feed-ago mono"></span>';
+      li.querySelector<HTMLElement>('.dot')!.style.setProperty('--c', it.c);
+      li.querySelector('.feed-t')!.textContent = it.text;
+      li.querySelector('.feed-ago')!.textContent = it.warn ? 'now' : ago(it.t);
+      return li;
+    }),
+  );
+}
+
+// the overview drifts a little against the mouse, for depth (eased, and only while it's on screen)
+let driftRaf = 0;
+const drift = { x: 0, y: 0, tx: 0, ty: 0 };
+function driftStep() {
+  driftRaf = 0;
+  const el = q<HTMLElement>('[data-drift]');
+  if (!el) return;
+  drift.x += (drift.tx - drift.x) * 0.06;
+  drift.y += (drift.ty - drift.y) * 0.06;
+  el.style.transform = `translate3d(${drift.x.toFixed(2)}px,${drift.y.toFixed(2)}px,0)`;
+  if (Math.abs(drift.tx - drift.x) > 0.05 || Math.abs(drift.ty - drift.y) > 0.05) driftRaf = requestAnimationFrame(driftStep);
 }
 
 function init() {
@@ -534,6 +621,17 @@ function init() {
     },
     { signal },
   );
+  addEventListener(
+    'pointermove',
+    (e) => {
+      if (open || reduced() || mobile() || e.pointerType !== 'mouse') return;
+      drift.tx = -((e.clientX / innerWidth) * 2 - 1) * 16;
+      drift.ty = -((e.clientY / innerHeight) * 2 - 1) * 10;
+      if (!driftRaf) driftRaf = requestAnimationFrame(driftStep);
+    },
+    { signal, passive: true },
+  );
+  signal.addEventListener('abort', () => cancelAnimationFrame(driftRaf));
   document.addEventListener('visibilitychange', start, { signal });
   const io = new IntersectionObserver((ents) => {
     visible = ents.some((x) => x.isIntersecting);
@@ -552,6 +650,7 @@ function init() {
   loadStats().then((res) => {
     live = res.fresh ? res.stats?.homelab : undefined;
     renderSynced(res);
+    if (res.fresh) fillSides(res.stats?.homelab, res.updatedAt);
     fillAmbient(res.fresh ? res.stats?.homelab : undefined, res.fresh);
     applyStatus();
   });

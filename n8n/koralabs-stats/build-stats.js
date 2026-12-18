@@ -274,6 +274,7 @@ if (dockerRes && dockerRes.statusCode === 200 && Array.isArray(dockerRes.body)) 
   if (Array.isArray(rows) && rows.length) {
     const last = rows[rows.length - 1];
     if (typeof last.hostCpuUtilization === 'number') h.cpuPct = round(Math.max(0, Math.min(100, last.hostCpuUtilization)), 0);
+    if (typeof last.hostMemoryUtilization === 'number') h.ramPct = round(Math.max(0, Math.min(100, last.hostMemoryUtilization)), 0);
   }
   // host disk usage from host-disk.json, only if the host task wrote it within the last hour
   const disk = state.hostDisk;

@@ -58,6 +58,8 @@ export interface Stats {
     containersTotal: number;
     /** host CPU from Plex's resource stats; optional */
     cpuPct?: number;
+    /** host memory in use, from the same Plex resource stats; optional */
+    ramPct?: number;
     /** no source wired up yet; optional */
     storagePct?: number;
     services: { id: string; status: 'running' | 'stopped' | 'unhealthy'; upSince?: string }[];

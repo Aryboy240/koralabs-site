@@ -185,6 +185,7 @@
         "containersUp": { "type": "integer", "minimum": 0 },
         "containersTotal": { "type": "integer", "minimum": 0 },
         "cpuPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "ramPct": { "type": "number", "minimum": 0, "maximum": 100 },
         "storagePct": { "type": "number", "minimum": 0, "maximum": 100 },
         "services": {
           "type": "array",

@@ -93,6 +93,7 @@ const blobs = [
     <div class="stage-wrap" data-stage-wrap>
       <!-- overview: one sun per system, its services orbiting as planets -->
       <div class="systems" data-systems>
+      <div class="sys-drift" data-drift>
         <svg class="bridges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
           {
             bridges.map((b, i) => (
@@ -168,6 +169,7 @@ const blobs = [
             </div>
           ))
         }
+      </div>
       </div>
 
       <!-- an open system: its services as a constellation (zooms in from its sun) -->
@@ -279,9 +281,55 @@ const blobs = [
       <span><span class="dot" aria-hidden="true" style="--c:#5EEAD4"></span><span data-amb="containers"><span class="skeleton"></span></span> containers up</span>
       <span><span data-amb="uptime">—</span> days uptime</span>
       <span>CPU <span data-amb="cpu">—</span>%</span>
+      <span>RAM <span data-amb="ram">—</span>%</span>
       <span>Storage <span data-amb="storage">—</span>%</span>
       <span class="synced" data-synced hidden></span>
     </div>
+    <!-- wide screens: live instruments on the left, recent activity on the right (filled from stats.json) -->
+    <aside class="side side-left" data-reveal style="--d: 1.1s" aria-label="Lab at a glance">
+      <h2 class="side-h mono">Lab at a glance</h2>
+      <div class="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="50" />
+          <circle class="ring-fg" data-g-ring cx="60" cy="60" r="50" pathLength="100" />
+        </svg>
+        <div class="gauge-mid">
+          <span class="gauge-num" data-g-up>—</span>
+          <span class="gauge-l mono">containers up</span>
+        </div>
+      </div>
+      <div class="meters">
+        {
+          [
+            ['cpu', 'CPU', '#30D8F0'],
+            ['ram', 'RAM', '#5EEAD4'],
+            ['storage', 'Storage', '#9A8CF5'],
+          ].map(([k, label, c]) => (
+            <div class="meter" data-meter={k} style={`--c:${c}`}>
+              <svg viewBox="0 0 100 58" aria-hidden="true">
+                <path class="arc-bg" d="M 8 52 A 42 42 0 0 1 92 52" />
+                <path class="arc-fg" data-arc d="M 8 52 A 42 42 0 0 1 92 52" pathLength="100" />
+              </svg>
+              <span class="meter-v">
+                <span data-v>—</span>%
+              </span>
+              <span class="meter-l mono">{label}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="uptime">
+        <span class="uptime-num" data-g-days>—</span>
+        <span class="mono">days of uptime</span>
+      </div>
+    </aside>
+    <aside class="side side-right" data-reveal style="--d: 1.2s" aria-label="Recent activity">
+      <h2 class="side-h mono">Recent activity</h2>
+      <ol class="feed" data-feed>
+        <li class="feed-empty mono">Waiting for live stats…</li>
+      </ol>
+    </aside>
+
     <ul class="legend" data-reveal style="--d: 1.3s" aria-label="Legend">
       {
         byGroup.map((g) => (
@@ -1332,6 +1380,224 @@ const blobs = [
 
   .list {
     display: none;
+  }
+
+  /* the overview drifts gently against the mouse (homelab.ts), for a little depth */
+  .sys-drift {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+
+  /* ---- side panels: only on wide screens, where the map would otherwise float in empty sky ---- */
+  .side {
+    display: none;
+  }
+  @media (min-width: 1800px) and (min-height: 760px) {
+    .ambient {
+      display: none;
+    }
+    .side {
+      position: absolute;
+      top: 50%;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      padding: 24px 26px;
+      border-radius: 28px;
+      background: rgba(11, 10, 30, 0.55);
+      border: 1px solid rgba(84, 240, 252, 0.12);
+      border-top-color: rgba(120, 240, 252, 0.26);
+      z-index: 2;
+      transform: translateY(-38%);
+      transition:
+        opacity 0.5s ease,
+        transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .side-left {
+      left: var(--gutter);
+    }
+    .side-right {
+      right: var(--gutter);
+    }
+    /* opening a system clears the sides for it (and its neighbour galaxies) */
+    .lab.sys-open .side {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .lab.sys-open .side-left {
+      transform: translate(-40px, -38%);
+    }
+    .lab.sys-open .side-right {
+      transform: translate(40px, -38%);
+    }
+  }
+  .side-h {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--label);
+  }
+  .gauge {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    align-self: center;
+  }
+  .gauge svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+  .ring-bg,
+  .ring-fg {
+    fill: none;
+    stroke-width: 8;
+  }
+  .ring-bg {
+    stroke: rgba(168, 247, 253, 0.1);
+  }
+  .ring-fg {
+    stroke: #5eead4;
+    stroke-linecap: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 6px rgba(94, 234, 212, 0.6));
+    transition:
+      stroke-dashoffset 1.4s cubic-bezier(0.2, 0.8, 0.2, 1),
+      stroke 0.4s;
+  }
+  .gauge-mid {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .gauge-num {
+    font-family: var(--font-head);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .gauge-l,
+  .meter-l,
+  .uptime .mono {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .meters {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .meter {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .meter[hidden] {
+    display: none;
+  }
+  .meter svg {
+    width: 100%;
+    overflow: visible;
+  }
+  .arc-bg,
+  .arc-fg {
+    fill: none;
+    stroke-width: 7;
+    stroke-linecap: round;
+  }
+  .arc-bg {
+    stroke: rgba(168, 247, 253, 0.1);
+  }
+  .arc-fg {
+    stroke: var(--c);
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    filter: drop-shadow(0 0 5px var(--c));
+    transition: stroke-dashoffset 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
+  }
+  .meter-v {
+    margin-top: -22px;
+    font-family: var(--font-head);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--heading);
+  }
+  .uptime {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(168, 247, 253, 0.08);
+  }
+  .uptime-num {
+    font-family: var(--font-head);
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--cyan-bright);
+    text-shadow: 0 0 18px rgba(48, 216, 240, 0.45);
+  }
+  .feed {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .feed :global(li) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 10px 1fr;
+    column-gap: 12px;
+    padding: 9px 0;
+  }
+  /* a faint timeline joining the entries */
+  .feed :global(li:not(:last-child))::after {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 24px;
+    bottom: -9px;
+    width: 1px;
+    background: rgba(168, 247, 253, 0.12);
+  }
+  /* feed entries are built by homelab.ts, so their dots need a global rule */
+  .feed :global(.dot) {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: var(--c, #5eead4);
+    box-shadow: 0 0 10px var(--c, #5eead4);
+  }
+  .feed :global(.feed-t) {
+    font-size: 14px;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .feed :global(.feed-ago) {
+    grid-column: 2;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .feed :global(.warn .feed-t) {
+    color: var(--amber);
+  }
+  .feed :global(.feed-empty) {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
   }
 
   @media (max-width: 767px) {
