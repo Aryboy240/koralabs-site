@@ -5,6 +5,7 @@
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import HeroTitle from '../components/HeroTitle.astro';
+import Constellations from '../components/Constellations.astro';
 import lab from '../data/homelab.json';
 
 type GroupId = keyof typeof lab.groups;
@@ -72,6 +73,7 @@ const blobs = [
   blobs={blobs}
 >
   <section class="lab" data-lab>
+    <Constellations />
     <header class="intro" data-lab-intro data-leave="text">
       <p class="prompt" data-reveal style="--d: .2s">~/aryan/homelab $ docker ps</p>
       <HeroTitle
