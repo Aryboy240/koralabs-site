@@ -1409,8 +1409,8 @@ const blobs = [
       background: rgba(11, 10, 30, 0.55);
       border: 1px solid rgba(84, 240, 252, 0.12);
       border-top-color: rgba(120, 240, 252, 0.26);
+      top: max(330px, 34vh);
       z-index: 2;
-      transform: translateY(-38%);
       transition:
         opacity 0.5s ease,
         transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -1427,10 +1427,16 @@ const blobs = [
       pointer-events: none;
     }
     .lab.sys-open .side-left {
-      transform: translate(-40px, -38%);
+      transform: translateX(-40px);
     }
     .lab.sys-open .side-right {
-      transform: translate(40px, -38%);
+      transform: translateX(40px);
+    }
+    /* with the left panel showing, the Edge & web card goes back under its sun instead of beside it */
+    .sys-card[data-card="edge"] {
+      left: 20px !important;
+      top: 585px !important;
+      width: 270px !important;
     }
   }
   .side-h {
@@ -1527,7 +1533,7 @@ const blobs = [
     transition: stroke-dashoffset 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s;
   }
   .meter-v {
-    margin-top: -22px;
+    margin-top: 2px;
     font-family: var(--font-head);
     font-size: 17px;
     font-weight: 700;
