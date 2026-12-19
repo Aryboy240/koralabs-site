@@ -77,6 +77,10 @@ if (listenSrc && listenSrc.title) {
     playing: !!(musicSession && (!musicSession.Player || musicSession.Player.state === 'playing'))
   };
   if (listenSrc.parentTitle) l.album = clean(listenSrc.parentTitle);
+  // album art for the vinyl label, whatever is playing (same file name as the top-tracks art, so it's shared)
+  const ld = details[String(listenSrc.ratingKey)] || {};
+  const art = squareCover('album', l.artist + ' ' + (l.album || l.track), listenSrc.parentThumb || ld.parentThumb || listenSrc.thumb || ld.thumb);
+  if (art) l.cover = art;
   now.listening = l;
 }
 if (Object.keys(now).length) out.now = now;
