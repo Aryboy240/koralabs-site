@@ -25,9 +25,21 @@ return [{ json: {
     'seerr': 'seerr', 'byparr': 'byparr', 'waha': 'waha', 'miku-bot': 'miku', 'deunhealth': 'deunhealth',
     'docker-socket-proxy': 'docker-proxy', 'cloudflare-ddns-root': 'ddns'
   },
-  // Hall of fame: rank -> exact Plex show title. Pinned shows take that rank; the rest keep their rating order
-  // (a show bumped off a pinned rank drops below the 6 that are shown).
-  HALL_PINS: { 2: 'Love Unseen Beneath the Clear Night Sky', 4: 'Witch Hat Atelier' },
+  // Hall of fame: how many are shown, and rank -> exact Plex show title. Pinned shows take that rank; any rank
+  // left unpinned is filled in rating order (a show bumped off a pinned rank drops below the ones shown).
+  HALL_SIZE: 10,
+  HALL_PINS: {
+    1: 'Re: Zero - Starting Life in Another World',
+    2: 'Love Unseen Beneath the Clear Night Sky',
+    3: 'Attack on Titan',
+    4: 'Witch Hat Atelier',
+    5: 'Rascal Does Not Dream of Bunny Girl Senpai',
+    6: 'My Teen Romantic Comedy SNAFU',
+    7: 'Your Lie in April',
+    8: 'Kaguya-sama: Love Is War',
+    9: 'Code Geass: Lelouch of the Rebellion',
+    10: 'Cyberpunk: Edgerunners'
+  },
   monthStart: Math.floor(now.startOf('month').toSeconds()),
   yearStart: Math.floor(now.startOf('year').toSeconds()),
   nowIso: now.toUTC().toISO({ suppressMilliseconds: true })

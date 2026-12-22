@@ -29,6 +29,10 @@ const SPOTS = [
   [380, 450, 140],
   [860, 455, 150],
   [1110, 330, 130],
+  [135, 310, 120],
+  [620, 515, 112],
+  [1150, 115, 112],
+  [125, 495, 108],
 ];
 const RING = 955; // 2π·152
 // covers are files n8n saved next to stats.json; only ever use those local paths in CSS
@@ -159,7 +163,9 @@ function applyFocus() {
   const review = panel.querySelector<HTMLElement>('[data-p-review]');
   if (review) {
     review.hidden = !e.review;
-    review.textContent = e.review ? `“${e.review}”` : '';
+    // add quotation marks unless the review is already a quote
+    const quoted = !!e.review && /^["“‘']/.test(e.review.trim());
+    review.textContent = e.review ? (quoted ? e.review : `“${e.review}”`) : '';
   }
   // restart the rise animation
   panel.style.animation = 'none';

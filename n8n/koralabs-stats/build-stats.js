@@ -107,9 +107,9 @@ if (ok(showsRes)) {
   }
   const rated = shows.filter(sh => typeof sh.userRating === 'number' && sh.userRating > 0);
   const byRating = [...rated].sort((a, b) => b.userRating - a.userRating || String(a.title).localeCompare(String(b.title)));
-  // HALL_PINS (rank -> title) override the rating order for the 6 shown spots; the show that was at a pinned rank
-  // drops below them, everything else keeps its place
-  const SHOWN = 6;
+  // HALL_PINS (rank -> title) override the rating order for the HALL_SIZE shown spots; the show that was at a pinned
+  // rank drops below them, everything else keeps its place
+  const SHOWN = S.HALL_SIZE || 6;
   const norm = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
   const pins = Object.entries(S.HALL_PINS || {})
     .map(([rank, title]) => ({ rank: Number(rank), sh: shows.find(sh => norm(sh.title) === norm(title)) }))
