@@ -187,8 +187,8 @@ function fillHall(s: Stats | null) {
     const [x, y, size] = SPOTS[i];
     const c = PAL[i === 0 ? 0 : i < 3 ? 1 : 2];
     // the smallest bubbles show the title up to its colon ('Code Geass'); the panel has the full name
-    const small = size < 125;
-    const title = small ? e.title.split(/s*:s+/)[0] : e.title;
+    const small = size < 135;
+    const title = small ? e.title.split(/\s*:\s+/)[0] : e.title;
     const btn = h(
       'button',
       {
