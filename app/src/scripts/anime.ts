@@ -186,6 +186,9 @@ function fillHall(s: Stats | null) {
   entries.forEach((e, i) => {
     const [x, y, size] = SPOTS[i];
     const c = PAL[i === 0 ? 0 : i < 3 ? 1 : 2];
+    // the smallest bubbles show the title up to its colon ('Code Geass'); the panel has the full name
+    const small = size < 125;
+    const title = small ? e.title.split(/s*:s+/)[0] : e.title;
     const btn = h(
       'button',
       {
@@ -211,8 +214,8 @@ function fillHall(s: Stats | null) {
                 ? `background:radial-gradient(circle at 35% 28%, ${c[0]}55, ${c[1]}dd 72%), url("${e.cover}") center / cover`
                 : `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%)`,
             },
-            h('span', { class: 'bub-rank', style: `font-size:${i === 0 ? 52 : i < 3 ? 40 : 30}px` }, `#${i + 1}`),
-            h('span', { class: 'bub-title', style: `font-size:${i === 0 ? 17 : 14}px` }, e.title),
+            h('span', { class: 'bub-rank', style: `font-size:${i === 0 ? 52 : i < 3 ? 40 : small ? 24 : 30}px` }, `#${i + 1}`),
+            h('span', { class: 'bub-title', style: `font-size:${i === 0 ? 17 : small ? 12 : 14}px` }, title),
             h('span', { class: 'bub-rating' }, `${e.rating}/10`),
           ),
         ),
