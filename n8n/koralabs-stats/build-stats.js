@@ -43,7 +43,8 @@ const coverFor = (showKey, title) => {
 };
 // square art for music: album covers and artist photos, keyed by a prefixed slug
 const squareCover = (prefix, name, thumb) => {
-  if (!thumb || !name) return undefined;
+  // Plex gives .../thumb/-1 when there is no picture
+  if (!thumb || !name || String(thumb).endsWith('/-1')) return undefined;
   const slug = (prefix + '-' + slugify(name)).slice(0, 70);
   covers[slug] = { thumb, w: 300, h: 300 };
   return '/data/covers/' + slug + '.jpg';
@@ -80,7 +81,9 @@ if (listenSrc && listenSrc.title) {
   // album art for the vinyl label, whatever is playing (same file name as the top-tracks art, so it's shared)
   const ld = details[String(listenSrc.ratingKey)] || {};
   const art = squareCover('album', l.artist + ' ' + (l.album || l.track), listenSrc.parentThumb || ld.parentThumb || listenSrc.thumb || ld.thumb);
-  if (art) l.cover = art;
+  // some singles have no art in Plex, so the artist's photo stands in
+  const cover = art || squareCover('artist', l.artist, listenSrc.grandparentThumb || ld.grandparentThumb);
+  if (cover) l.cover = cover;
   now.listening = l;
 }
 if (Object.keys(now).length) out.now = now;
