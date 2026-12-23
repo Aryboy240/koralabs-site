@@ -82,15 +82,23 @@ a:hover { color: var(--cyan-pale); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes unspin { to { transform: rotate(-360deg); } }
 @keyframes twinkle { 0%, 100% { opacity: .12; } 50% { opacity: .8; } }
+/* grows from the top, then shrinks into the bottom (transform-origin: top; animating the origin itself would repaint the page) */
 @keyframes drip {
-  0% { transform: scaleY(0); transform-origin: top; }
-  50% { transform: scaleY(1); transform-origin: top; }
-  51% { transform-origin: bottom; }
-  100% { transform: scaleY(0); transform-origin: bottom; }
+  0% { transform: translateY(0) scaleY(0); }
+  50%, 51% { transform: translateY(0) scaleY(1); }
+  100% { transform: translateY(100%) scaleY(0); }
 }
 @keyframes skeleton { 0%, 100% { opacity: .35; } 50% { opacity: .7; } }
 
 /* ---------- Shared classes ---------- */
+/* loops that are out of view (scripts/offscreen.ts) */
+[data-off], [data-off]::before, [data-off]::after,
+[data-off] *, [data-off] *::before, [data-off] *::after { animation-play-state: paused !important; }
+/* canvas-drawn lines (scripts/waves.ts): the canvas reaches 28px past the box on each side, room for the glow */
+.wave-box { pointer-events: none; }
+.wave-box > svg { display: block; overflow: visible; }
+.wave-box > canvas { position: absolute; left: -28px; top: -28px; width: calc(100% + 56px); height: calc(100% + 56px); }
+.wave-box.drawn > svg { display: none; }
 .blob {
   position: absolute;
   border-radius: 42% 58% 63% 37% / 45% 38% 62% 55%;

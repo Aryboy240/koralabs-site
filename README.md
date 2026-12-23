@@ -2,7 +2,7 @@
 
 Source for [koralabs.uk](https://koralabs.uk), my personal site: things I've built, the homelab that runs them, and live stats from what I'm watching, listening to and holding.
 
-It's a static Astro site with a few React islands. A self-hosted n8n workflow refreshes the live stats every 15 minutes by writing one JSON file next to it.
+It's a static Astro site with no framework shipped to the browser. A self-hosted n8n workflow refreshes the live stats every 15 minutes by writing one JSON file next to it.
 
 ![The home page: a starfield hero with the page planets orbiting the KL logo](docs/screenshots/home.webp)
 
@@ -30,7 +30,7 @@ It's a static Astro site with a few React islands. A self-hosted n8n workflow re
 ## Stack
 
 - **Astro 7** with view transitions, content collections and plain CSS (no framework CSS)
-- **React islands** for two WebGL effects from [React Bits](https://reactbits.dev): a starfield behind the home hero that warps when you click, and the Meta Balls on the Anime page. They only load on larger screens with motion allowed, and start after first interaction
+- **Two WebGL effects** from [React Bits](https://reactbits.dev): a starfield behind the home hero that warps when you click, and the Meta Balls on the Anime page. They draw in a web worker, on a tiny stand-in for React (`app/src/fx/`), so the page itself does no work per frame. They only load on larger screens with motion allowed, and start after first interaction
 - **TypeScript** throughout
 - **n8n** for the live data: Plex, a read-only Docker API, Trading 212 (read-only), TradingView, BBC / FT RSS and a local LLM via Ollama for neutral market notes
 - **Nginx** in a read-only container behind a reverse proxy and Cloudflare

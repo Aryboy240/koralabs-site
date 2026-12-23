@@ -56,6 +56,8 @@ const planets = (count: number) => {
     i < inner ? { ring: 0, a: (360 / inner) * i } : { ring: 1, a: (360 / (count - inner)) * (i - inner) + 25 },
   );
 };
+/** seconds until a bridge between two systems starts to draw */
+const bridgeDelay = (i: number) => Number((0.9 + i * 0.12).toFixed(2));
 const neighbours = (id: string) =>
   lab.links.filter(([a, b]) => a === id || b === id).map(([a, b]) => nodes.find((n) => n.id === (a === id ? b : a))!.name);
 
@@ -99,13 +101,27 @@ const blobs = [
         <svg class="bridges" aria-hidden="true" width="1200" height="760" viewBox="0 0 1200 760">
           {
             bridges.map((b, i) => (
-              <g style={`--ed:${(0.9 + i * 0.12).toFixed(2)}s`}>
-                <path class="edge-base" d={bridgePath(b, i)} fill="none" pathLength="1" />
-                <path class="edge-flow" d={bridgePath(b, i)} fill="none" stroke-linecap="round" style={`animation-duration:${3 + i * 0.5}s`} />
-              </g>
+              <path class="edge-base" d={bridgePath(b, i)} fill="none" pathLength="1" style={`--ed:${bridgeDelay(i)}s`} />
             ))
           }
         </svg>
+        <!-- the dashes travelling along the bridges (scripts/waves.ts) -->
+        <div
+          class="wave-box bridge-flow"
+          aria-hidden="true"
+          data-wave={JSON.stringify({
+            box: [1200, 760],
+            dashes: bridges.map((b, i) => ({ d: bridgePath(b, i), dur: 3 + i * 0.5, delay: bridgeDelay(i) + 0.9 })),
+          })}
+        >
+          <svg width="1200" height="760" viewBox="0 0 1200 760">
+            {
+              bridges.map((b, i) => (
+                <path class="edge-flow" d={bridgePath(b, i)} fill="none" stroke-linecap="round" style={`--ed:${bridgeDelay(i)}s`} />
+              ))
+            }
+          </svg>
+        </div>
         {
           byGroup.map((g, i) => (
             <button
@@ -188,10 +204,12 @@ const blobs = [
             </span>
             <span class="gal" aria-hidden="true">
               <span class="gal-disk">
-                <svg class="gal-arms" viewBox="-110 -110 220 220">
+                <span class="gal-arms">
+                <svg viewBox="-110 -110 220 220">
                   {ARMS.map((d) => <path class="arm-glow" d={d} />)}
                   {ARMS.map((d) => <path class="arm-line" d={d} />)}
                 </svg>
+                </span>
               </span>
               <span class="gal-orbits">
                 <span class="gorb g1"><i style="--a:20deg" /><i style="--a:200deg" /></span>
@@ -388,6 +406,7 @@ const blobs = [
 
 <script>
   import '../scripts/homelab';
+  import '../scripts/waves';
 </script>
 
 <style>
@@ -679,11 +698,16 @@ const blobs = [
     display: block;
     width: 100%;
     height: 100%;
+    will-change: transform;
+    animation: spin 38s linear infinite;
+  }
+  .gal-arms svg {
+    display: block;
+    width: 100%;
+    height: 100%;
     overflow: visible;
     fill: none;
     stroke-linecap: round;
-    will-change: transform;
-    animation: spin 38s linear infinite;
   }
   .arm-glow {
     stroke: var(--c);
@@ -866,11 +890,21 @@ const blobs = [
   .bridges .edge-base {
     animation: draw 1.1s cubic-bezier(0.6, 0, 0.2, 1) var(--ed, 0s) both;
   }
-  .bridges .edge-flow {
+  .bridge-flow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1200px;
+    height: 760px;
+  }
+  .bridge-flow .edge-flow {
     opacity: 0.4;
-    animation:
-      flow 3s linear infinite,
-      flow-in 0.8s ease calc(var(--ed, 0s) + 0.9s) both;
+    animation: flow-in 0.8s ease calc(var(--ed, 0s) + 0.9s) both;
+  }
+  /* whichever of the two is hidden holds still: loops in a hidden box still cost a full frame each tick */
+  .lab.sys-open .systems :is(.orbit, .sun-core),
+  .lab:not(.sys-open) .zoomer :is(.neb i, .gal-arms, .gorb, .gal-core, .spark, .orb, .edge-flow) {
+    animation-play-state: paused;
   }
   .sun {
     position: absolute;

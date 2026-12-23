@@ -1,6 +1,7 @@
 // /anime runtime: fills the page from stats.json and runs the Hall of fame camera.
 // Ported from Anime.dc.html renderVals() (spots, palette, hallZoom).
 import { loadStats, renderSynced, type Stats } from '../lib/stats';
+import { lazyCovers } from '../lib/covers';
 import { initHotTakes } from './hot-takes';
 
 type Attrs = Record<string, string | number | boolean | undefined>;
@@ -100,7 +101,8 @@ function fillRiver(s: Stats | null) {
       },
       h('span', {
         class: 'ep-orb',
-        style: `background:${safeCover(r.cover) ? `url("${r.cover}") center / cover, ` : ''}radial-gradient(circle at 35% 30%, ${c[0]}, ${c[1]} 70%);box-shadow:0 0 18px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.4)`,
+        'data-cover': safeCover(r.cover) && `background:url("${r.cover}") center / cover, radial-gradient(circle at 35% 30%, ${c[0]}, ${c[1]} 70%)`,
+        style: `background:radial-gradient(circle at 35% 30%, ${c[0]}, ${c[1]} 70%);box-shadow:0 0 18px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.4)`,
       }),
       h(
         'span',
@@ -114,6 +116,7 @@ function fillRiver(s: Stats | null) {
   recent.forEach((r, i) => list.append(item(r, i, false)));
   if (!reduced()) recent.forEach((r, i) => list.append(item(r, i, true)));
   else list.style.animation = 'none';
+  lazyCovers(list.parentElement!);
 }
 
 let focus: number | null = null;
@@ -210,9 +213,8 @@ function fillHall(s: Stats | null) {
               class: 'bub-core',
               'data-glow': c[2],
               // poster behind a tinted glass so the rank and title stay readable
-              style: safeCover(e.cover)
-                ? `background:radial-gradient(circle at 35% 28%, ${c[0]}55, ${c[1]}dd 72%), url("${e.cover}") center / cover`
-                : `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%)`,
+              'data-cover': safeCover(e.cover) && `background:radial-gradient(circle at 35% 28%, ${c[0]}55, ${c[1]}dd 72%), url("${e.cover}") center / cover`,
+              style: `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%)`,
             },
             h('span', { class: 'bub-rank', style: `font-size:${i === 0 ? 52 : i < 3 ? 40 : small ? 24 : 30}px` }, `#${i + 1}`),
             h('span', { class: 'bub-title', style: `font-size:${i === 0 ? 17 : small ? 12 : 14}px` }, title),
@@ -229,6 +231,7 @@ function fillHall(s: Stats | null) {
     zoom.append(btn);
   });
   applyFocus();
+  lazyCovers(zoom.parentElement!);
   // new [data-reveal] nodes: let the shared observer pick them up
   document.dispatchEvent(new CustomEvent('koralabs:reveal-refresh'));
 }
@@ -278,7 +281,7 @@ function fillLineup(s: Stats | null) {
         h(
           'span',
           { class: 'lu-art', 'aria-hidden': 'true', style: `animation-duration:${(5.5 + (i % 4) * 0.9).toFixed(1)}s;animation-delay:${(-i * 0.7).toFixed(1)}s` },
-          h('span', { class: 'lu-disc', style: safeCover(x.cover) ? `background-image:url("${x.cover}")` : undefined }),
+          h('span', { class: 'lu-disc', 'data-cover': safeCover(x.cover) && `background-image:url("${x.cover}")` }),
         ),
         h('span', { class: 'lu-rank', style: `color:${i === 0 ? '#D4CCFF' : i < 3 ? '#A8F7FD' : '#8E86B0'}` }, String(i + 1)),
         h(
@@ -295,6 +298,7 @@ function fillLineup(s: Stats | null) {
       ),
     );
   });
+  lazyCovers(list);
 }
 
 let takesAbort: AbortController | null = null;

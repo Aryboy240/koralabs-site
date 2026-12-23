@@ -6,7 +6,7 @@ import LiveStrip from '../components/LiveStrip.astro';
 import ProjectStream from '../components/ProjectStream.astro';
 import Footer from '../components/Footer.astro';
 import HeroTitle from '../components/HeroTitle.astro';
-import HeroGalaxy from '../components/islands/HeroGalaxy';
+import Fx from '../components/Fx.astro';
 import site from '../data/site.json';
 
 const home = (await getEntry('pages', 'home'))!.data;
@@ -24,7 +24,7 @@ const email = isTodo(links.email) ? '#' : `mailto:${links.email}`;
 
   <!-- WebGL starfield (desktop, motion allowed); the CSS blobs underneath are the fallback -->
   <div class="liquid" aria-hidden="true" data-leave="fade">
-    <HeroGalaxy client:media="(min-width: 768px)" />
+    <Fx effect="galaxy" />
   </div>
 
   <section class="hero">
@@ -150,6 +150,7 @@ const email = isTodo(links.email) ? '#' : `mailto:${links.email}`;
     width: 2px;
     height: 48px;
     background: linear-gradient(#78f0fc, transparent);
+    transform-origin: top;
     animation: drip 2.4s ease-in-out infinite;
   }
 

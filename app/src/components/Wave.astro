@@ -1,0 +1,34 @@
+---
+// Glowing lines that slowly sway between two shapes. The SVG is the still fallback;
+// scripts/waves.ts replaces it with a canvas animated off the main thread.
+import type { WaveLine } from '../fx/waves.worker';
+
+interface Props {
+  box: [number, number];
+  lines: WaveLine[];
+  class?: string;
+  'data-reveal'?: boolean;
+}
+const { box, lines, class: cls, ...rest } = Astro.props;
+---
+
+<div class:list={['wave-box', cls]} aria-hidden="true" data-wave={JSON.stringify({ box, waves: lines })} {...rest}>
+  <svg width="100%" height="100%" viewBox={`0 0 ${box[0]} ${box[1]}`} preserveAspectRatio="none">
+    {
+      lines.map((l) => (
+        <path
+          fill="none"
+          stroke={l.color}
+          stroke-width={l.width}
+          opacity={l.opacity}
+          style={l.glow ? `filter:drop-shadow(0 0 ${l.glow}px ${l.color})` : undefined}
+          d={l.from}
+        />
+      ))
+    }
+  </svg>
+</div>
+
+<script>
+  import '../scripts/waves';
+</script>

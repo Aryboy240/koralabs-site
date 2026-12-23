@@ -4,7 +4,8 @@
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import HeroTitle from '../components/HeroTitle.astro';
-import NowMetaBalls from '../components/islands/NowMetaBalls';
+import Fx from '../components/Fx.astro';
+import Wave from '../components/Wave.astro';
 
 const blobs = [
   { w: 860, top: -200, right: '-160px', bg: 'radial-gradient(circle at 40% 40%, #3B2A8F, #1A1240 60%, transparent 75%)' },
@@ -45,7 +46,7 @@ const stats = [
 
       <div class="now-wrap" data-reveal="pop" style="--d: .6s">
         <div class="now-halo" aria-hidden="true"></div>
-        <div class="meta-slot" aria-hidden="true"><NowMetaBalls client:media="(min-width: 768px)" /></div>
+        <div class="meta-slot" aria-hidden="true"><Fx effect="metaballs" /></div>
         <div class="now bob" data-now>
           <svg class="ring" aria-hidden="true" width="320" height="320" viewBox="0 0 320 320">
             <circle cx="160" cy="160" r="152" fill="none" stroke="rgba(84,240,252,.12)" stroke-width="6"></circle>
@@ -87,16 +88,20 @@ const stats = [
         <p class="lede" data-reveal style="--d: .15s">Newest on the left, drifting into the past. Hover to hold the current.</p>
       </div>
       <div class="river-wrap" data-reveal="right" style="--d: .3s">
-        <svg class="river-wave" aria-hidden="true" viewBox="0 0 1440 220" preserveAspectRatio="none">
-          <path fill="none" stroke="#9A8CF5" stroke-width="1.5" opacity=".4" d="M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120">
-            <animate
-              attributeName="d"
-              dur="10s"
-              repeatCount="indefinite"
-              values="M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120;M0,120 C240,170 480,70 720,120 C960,170 1200,70 1440,120;M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120"
-            ></animate>
-          </path>
-        </svg>
+        <Wave
+          class="river-wave"
+          box={[1440, 220]}
+          lines={[
+            {
+              from: 'M0,120 C240,70 480,170 720,120 C960,70 1200,170 1440,120',
+              to: 'M0,120 C240,170 480,70 720,120 C960,170 1200,70 1440,120',
+              color: '#9A8CF5',
+              width: 1.5,
+              opacity: 0.4,
+              dur: 10,
+            },
+          ]}
+        />
         <ol class="river" data-river aria-label="Episodes watched this month, newest first"></ol>
       </div>
     </section>
@@ -330,7 +335,7 @@ const stats = [
     height: 220px;
     overflow: hidden;
   }
-  .river-wave {
+  .river-wrap > :global(.river-wave) {
     position: absolute;
     inset: 0;
     width: 100%;

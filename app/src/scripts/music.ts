@@ -1,5 +1,6 @@
 // /music runtime: fills now playing, month stats, top-track bars and the artist cluster from stats.json.
 // Ported from Music.dc.html renderVals() (spots, palette, bar colours).
+import { lazyCovers } from '../lib/covers';
 import { loadStats, renderSynced, type Stats } from '../lib/stats';
 
 type Artist = NonNullable<Stats['music']>['topArtists'][number];
@@ -86,7 +87,7 @@ function fillTracks(s: Stats | null) {
     art.setAttribute('aria-hidden', 'true');
     art.style.cssText = `animation-duration:${(5.5 + (i % 4) * 0.9).toFixed(1)}s;animation-delay:${(-i * 0.7).toFixed(1)}s`;
     const disc = el('span', 'art-disc');
-    if (safeCover(t.cover)) disc.style.backgroundImage = `url("${t.cover}")`;
+    if (safeCover(t.cover)) disc.dataset.cover = `background-image:url("${t.cover}")`;
     else disc.classList.add('no-art');
     art.append(disc);
     const rank = el('span', 'rank', String(i + 1));
@@ -103,6 +104,7 @@ function fillTracks(s: Stats | null) {
     li.append(art, rank, bar);
     list.append(li);
   });
+  lazyCovers(list);
 }
 
 let artists: Artist[] = [];
@@ -167,9 +169,8 @@ function fillArtists(s: Stats | null) {
     bob.style.cssText = `animation-duration:${6 + (i % 3)}s;animation-delay:${-i * 0.8}s`;
     const core = el('span', 'acore');
     // photo under a tinted glass, like the anime Hall of fame
-    core.style.cssText = safeCover(a.cover)
-      ? `background:radial-gradient(circle at 35% 28%, ${c[0]}44, ${c[1]}cc 74%), url("${a.cover}") center / cover;box-shadow:0 0 ${i === 0 ? 50 : 26}px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.45)`
-      : `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%);box-shadow:0 0 ${i === 0 ? 50 : 26}px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.45)`;
+    if (safeCover(a.cover)) core.dataset.cover = `background:radial-gradient(circle at 35% 28%, ${c[0]}44, ${c[1]}cc 74%), url("${a.cover}") center / cover`;
+    core.style.cssText = `background:radial-gradient(circle at 35% 28%, ${c[0]}, ${c[1]} 72%);box-shadow:0 0 ${i === 0 ? 50 : 26}px ${c[2]}, inset 0 1px 0 rgba(252,252,252,.45)`;
     const name = el('span', 'aname', a.artist);
     name.style.fontSize = `${Math.round(Math.max(13, size / 9))}px`;
     name.setAttribute('aria-hidden', 'true');
@@ -186,6 +187,7 @@ function fillArtists(s: Stats | null) {
     list.append(li);
   });
   scaleCluster();
+  lazyCovers(list);
 }
 
 function scaleCluster() {

@@ -1,12 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const dataDir = fileURLToPath(new URL('../data/', import.meta.url));
+const reactShim = fileURLToPath(new URL('./src/fx/react-shim.ts', import.meta.url));
 
 /**
  * Dev only: serve ../data at /data, like Nginx does in production.
@@ -46,10 +46,12 @@ function serveData() {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://koralabs.uk',
-  integrations: [react()],
   prefetch: { defaultStrategy: 'hover' },
   devToolbar: { enabled: false },
   vite: {
     plugins: [serveData()],
+    // the React Bits effects run in a worker on a tiny stand-in, so no React runtime is shipped
+    resolve: { alias: [{ find: /^react(\/jsx(-dev)?-runtime)?$/, replacement: reactShim }] },
+    worker: { format: 'es' },
   },
 });

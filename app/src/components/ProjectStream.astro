@@ -1,6 +1,7 @@
 ---
 // Home: projects floating above and below a glowing animated wave.
 import { getCollection } from 'astro:content';
+import Wave from './Wave.astro';
 
 interface Props {
   prompt: string;
@@ -16,6 +17,26 @@ const items = all.map((p, i) => ({
   from: i === 0 ? 'left' : i === all.length - 1 ? 'right' : '',
   d: 0.1 + i * 0.15,
 }));
+
+const lines = [
+  {
+    from: 'M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60',
+    to: 'M0,60 C160,110 320,10 480,60 C640,110 800,10 960,60 C1080,95 1180,40 1248,60',
+    color: '#30D8F0',
+    width: 2,
+    opacity: 0.55,
+    glow: 8,
+    dur: 9,
+  },
+  {
+    from: 'M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70',
+    to: 'M0,50 C200,20 380,110 620,50 C840,15 1020,100 1248,50',
+    color: '#9A8CF5',
+    width: 1,
+    opacity: 0.35,
+    dur: 13,
+  },
+];
 ---
 
 <section id="projects" class="projects">
@@ -26,31 +47,7 @@ const items = all.map((p, i) => ({
   </p>
 
   <div class="stream">
-    <svg class="wave" data-reveal aria-hidden="true" viewBox="0 0 1248 120" preserveAspectRatio="none">
-      <path
-        fill="none"
-        stroke="#30D8F0"
-        stroke-width="2"
-        opacity=".55"
-        style="filter: drop-shadow(0 0 8px #30D8F0)"
-        d="M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60"
-      >
-        <animate
-          attributeName="d"
-          dur="9s"
-          repeatCount="indefinite"
-          values="M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60;M0,60 C160,110 320,10 480,60 C640,110 800,10 960,60 C1080,95 1180,40 1248,60;M0,60 C160,10 320,110 480,60 C640,10 800,110 960,60 C1080,25 1180,80 1248,60"
-        ></animate>
-      </path>
-      <path fill="none" stroke="#9A8CF5" stroke-width="1" opacity=".35" d="M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70">
-        <animate
-          attributeName="d"
-          dur="13s"
-          repeatCount="indefinite"
-          values="M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70;M0,50 C200,20 380,110 620,50 C840,15 1020,100 1248,50;M0,70 C200,110 380,20 620,70 C840,115 1020,30 1248,70"
-        ></animate>
-      </path>
-    </svg>
+    <Wave class="wave" box={[1248, 120]} lines={lines} data-reveal />
 
     <div class="grid">
       {
@@ -111,13 +108,12 @@ const items = all.map((p, i) => ({
     position: relative;
     margin-top: 40px;
   }
-  .wave {
+  .stream > :global(.wave) {
     position: absolute;
     left: 0;
     top: 330px;
     width: 100%;
     height: 120px;
-    overflow: visible;
   }
   .grid {
     position: relative;
@@ -207,7 +203,7 @@ const items = all.map((p, i) => ({
 
   /* Below ~1100px the four columns no longer fit: two rows, wave between them. */
   @media (max-width: 1150px) {
-    .wave {
+    .stream > :global(.wave) {
       display: none;
     }
     .drop.below {

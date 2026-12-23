@@ -2,6 +2,7 @@
 // /projects: five numbered planets that jump to each chapter, one chapter per project,
 // then the build-time "More on my GitHub" grid.
 import { getCollection } from 'astro:content';
+import Wave from '../components/Wave.astro';
 import Base from '../layouts/Base.astro';
 import Footer from '../components/Footer.astro';
 import HeroTitle from '../components/HeroTitle.astro';
@@ -88,16 +89,20 @@ const blobs = [
       const flip = i % 2 === 1;
       return (
         <section id={p.slug} class="chapter">
-          <svg class="divider" aria-hidden="true" viewBox="0 0 1248 40" preserveAspectRatio="none">
-            <path fill="none" stroke={c.glow} stroke-width="1.5" opacity=".4" d="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20">
-              <animate
-                attributeName="d"
-                dur={`${9 + i}s`}
-                repeatCount="indefinite"
-                values="M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20;M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20;M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20"
-              />
-            </path>
-          </svg>
+          <Wave
+            class="divider"
+            box={[1248, 40]}
+            lines={[
+              {
+                from: 'M0,20 C200,0 400,40 624,20 C850,0 1050,40 1248,20',
+                to: 'M0,20 C200,40 400,0 624,20 C850,40 1050,0 1248,20',
+                color: c.glow,
+                width: 1.5,
+                opacity: 0.4,
+                dur: 9 + i,
+              },
+            ]}
+          />
           <div class:list={['row', { flip }]}>
             <div class="visual" data-reveal="pop" style="--d: .15s">
               <div class="planet bob" style="animation-duration: 8s">
@@ -275,13 +280,12 @@ const blobs = [
     padding: 90px var(--gutter);
     scroll-margin-top: 20px;
   }
-  .divider {
+  .chapter > :global(.divider) {
     position: absolute;
     left: var(--gutter);
     top: 0;
     width: calc(100% - 2 * var(--gutter));
     height: 40px;
-    overflow: visible;
   }
   .row {
     display: flex;

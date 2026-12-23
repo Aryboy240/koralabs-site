@@ -6,6 +6,7 @@
 // Runs once per full load; per-page parts re-bind on `astro:page-load`.
 import { navigate } from 'astro:transitions/client';
 import { prefetch } from 'astro:prefetch';
+import './offscreen';
 
 const root = document.documentElement;
 const reduceMq = matchMedia('(prefers-reduced-motion: reduce)');

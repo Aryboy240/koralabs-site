@@ -127,6 +127,7 @@ function layoutFit() {
   const sides = innerWidth >= 1800 && innerHeight >= 760 ? 2 * 340 : 32;
   fit = Math.min(1.35, (innerWidth - sides) / 1200, (Math.max(innerHeight, 880) - 60) / 800);
   wrap.style.transform = `scale(${fit.toFixed(3)})`;
+  wrap.querySelector<HTMLElement>('[data-wave]')!.dataset.waveScale = fit.toFixed(3);
 }
 
 /** Move the camera onto the picked node (or back out). */
@@ -246,6 +247,7 @@ function openSys(g: string) {
   root.querySelectorAll<SVGGElement>('.edges [data-group]').forEach((el) => el.classList.toggle('in-sys', el.dataset.group === g));
   draw();
   root.classList.add('sys-open');
+  root.querySelector('[data-wave]')!.toggleAttribute('data-wave-paused', true);
   q('[data-lab-intro]')?.classList.add('dim');
   const count = lab.nodes.filter((n) => n.group === g).length;
   head.querySelector('[data-sys-count]')!.textContent = `${count} services`;
@@ -327,6 +329,7 @@ function closeSys() {
   if (picked) pick(null);
   open = null;
   root.classList.remove('sys-open');
+  root.querySelector('[data-wave]')!.toggleAttribute('data-wave-paused', false);
   q('[data-lab-intro]')?.classList.remove('dim');
   q<HTMLElement>('[data-sys-head]')!.hidden = true;
   q<HTMLElement>(`[data-sys="${was}"]`)?.focus({ preventScroll: true });

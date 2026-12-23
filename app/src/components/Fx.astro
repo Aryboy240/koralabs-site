@@ -1,0 +1,44 @@
+---
+// A WebGL effect drawn in a worker (fx/fx.worker.ts). Stays empty on phones, with reduced motion
+// and on weak devices, where the CSS background shows instead.
+import type { EffectName } from '../fx/fx.worker';
+
+interface Props {
+  effect: EffectName;
+}
+const { effect } = Astro.props;
+---
+
+<div class={`fx ${effect}`} data-fx={effect}></div>
+
+<script>
+  import '../scripts/fx';
+</script>
+
+<style>
+  .fx {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    opacity: 0;
+  }
+  .galaxy.shown {
+    opacity: 0.9;
+    transition: opacity 1.6s ease;
+  }
+  .metaballs {
+    overflow: visible;
+    filter: blur(3px);
+  }
+  .metaballs.shown {
+    opacity: 0.7;
+  }
+  .fx :global(canvas) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
